@@ -1,25 +1,19 @@
-// v1.10.81 - on Support & About: the update rhythm (v1.10.88: features monthly on
-// the first Saturday, bug fixes weekly, decided with the maintainer), where to report problems and ask
-// for features (GitHub issue forms), and "What's new" from the CHANGELOG.md
-// that ships with the app. The changelog is shown as text (changelog.js
-// parses it), never as HTML.
-// v1.10.86 - What's new lists only the main titles, with a link to each
-// version's full notes on GitHub.
-// v1.10.86 - "See what's new" opens the slides shown once after an update.
+// On About & Support: how updates arrive, how to report a problem or ask for a
+// change, and "What's new" from the CHANGELOG.md that ships with the app. The
+// changelog is shown as text (changelog.js parses it), never as HTML.
+//
+// WEBILL is internal to WEFIK, so reports go to the team by email rather than
+// to a public issue tracker, and the changelog that ships with the app is the
+// only release-notes source: there is no public releases page to link to.
 import { useEffect, useState } from 'react';
-import { Bug, Lightbulb, CalendarClock, ListChecks, Sparkles, Play } from 'lucide-react';
+import { Bug, Lightbulb, CalendarClock, Sparkles, Play } from 'lucide-react';
 import { parseChangelog, releaseTitles } from '../utils/changelog';
 import HelpButton from './HelpButton';
 import WhatsNewSlides from './WhatsNewSlides';
 import { APP_VERSION } from '../utils/problemLog';
+import { APP_NAME, COMPANY, SUPPORT_EMAIL } from '../brand';
 
-const REPO = 'https://github.com/IamRamgarhia/Free-GST-Billing-Software';
-const CHANGELOG_URL = `${REPO}/blob/main/CHANGELOG.md`;
 const card = { padding: '1.25rem 1.5rem' };
-
-// v1.10.86 - only each version's main titles here (maintainer, 14 Nov: "it
-// looks too big"); "Read the full notes" opens that version on GitHub.
-const notesUrl = (version) => `${REPO}/releases/tag/v${encodeURIComponent(version)}`;
 
 function Release({ entry }) {
   return (
@@ -33,9 +27,6 @@ function Release({ entry }) {
           </ul>
         </div>
       ))}
-      <a href={notesUrl(entry.version)} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', marginTop: '0.5rem', color: 'var(--primary)', fontWeight: 600 }}>
-        Read the full notes
-      </a>
     </div>
   );
 }
@@ -60,41 +51,30 @@ export default function WhatsNew() {
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <CalendarClock size={26} style={{ color: 'var(--primary)', flexShrink: 0, marginTop: 2 }} />
           <div style={{ flex: '1 1 300px', minWidth: 0 }}>
-            <h3 id="weekly-title" style={{ margin: '0 0 0.35rem', fontSize: '1rem' }}>New features every month, bug fixes every week <HelpButton title="New features every month, bug fixes every week" doc="support#weekly" size={16} /></h3>
+            <h3 id="weekly-title" style={{ margin: '0 0 0.35rem', fontSize: '1rem' }}>Updates, problems and requests <HelpButton title="Updates" doc="support#updates" size={16} /></h3>
             <p style={{ margin: '0 0 0.5rem', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '72ch' }}>
-              New features come in one update a month, on the first Saturday. Bug fixes come every week, and anything
-              urgent, such as the app not opening, is fixed straight away. The app tells you when an update is ready: click
-              <b>Update</b> in the sidebar, and your invoices and settings are kept.
+              The app tells you when an update is ready: click <b>Update</b> in the sidebar, and your invoices
+              and settings are kept. Urgent fixes, such as the app not opening, are dealt with straight away.
             </p>
             <p style={{ margin: '0 0 0.9rem', fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: 1.55, maxWidth: '72ch' }}>
-              Tell us on GitHub what is wrong or what you need. We read every request, the ones most people ask
-              for come first, and you get a reply there when it is done.
+              Something wrong, or something you need the app to do? Email the {COMPANY} team. For a problem the
+              app noticed itself, <b>Report</b> in the Problem log below fills in the version and the details for you.
             </p>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <a className="btn btn-primary" href={`${REPO}/issues/new?template=bug_report.yml`} target="_blank" rel="noopener noreferrer"
-                title="Open GitHub to tell us about a problem">
+              <a className="btn btn-primary" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`[${APP_NAME}] Problem`)}`}
+                title={`Email ${SUPPORT_EMAIL} about a problem`}>
                 <Bug size={16} /> Report a problem
               </a>
-              <a className="btn btn-secondary" href={`${REPO}/issues/new?template=feature_request.yml`} target="_blank" rel="noopener noreferrer"
-                title="Open GitHub to ask for a new feature">
-                <Lightbulb size={16} /> Ask for a feature
+              <a className="btn btn-secondary" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`[${APP_NAME}] Request`)}`}
+                title={`Email ${SUPPORT_EMAIL} to ask for a change`}>
+                <Lightbulb size={16} /> Ask for a change
               </a>
-              <a className="btn btn-secondary" href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer"
-                title="Open GitHub to see what others have asked for">
-                <ListChecks size={16} /> See all requests
-              </a>
-              {/* The changelog: the list below, or every version on GitHub. */}
-              {entries && entries.length > 0 ? (
+              {entries && entries.length > 0 && (
                 <button type="button" className="btn btn-secondary"
                   onClick={() => document.getElementById('whats-new')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   title="Scroll down to the latest updates">
                   <Sparkles size={16} /> What&apos;s new
                 </button>
-              ) : (
-                <a className="btn btn-secondary" href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer"
-                  title="Open the list of every update on GitHub">
-                  <Sparkles size={16} /> Changelog
-                </a>
               )}
             </div>
           </div>
@@ -113,7 +93,7 @@ export default function WhatsNew() {
             </button>
           </div>
           <p style={{ margin: '0 0 0.75rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            The latest updates. Every version since the first is in the <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>full changelog</a>, and the downloads are on <a href={`${REPO}/releases`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
+            The latest updates, read from the changelog that ships with this copy of {APP_NAME}.
           </p>
           {entries.map((e, i) => (
             <details key={e.version} open={i === 0} style={{ borderTop: '1px solid var(--border-color)', padding: '0.65rem 0' }}>

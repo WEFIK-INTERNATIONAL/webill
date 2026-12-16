@@ -8,6 +8,7 @@ import { toast } from './components/Toast.jsx'
 import { logProblem } from './utils/problemLog'
 import { isChunkLoadError } from './utils/errorReport'
 import { restorePrefs, startMirroring } from './utils/prefsMirror'
+import { migrateBrandPrefs } from './utils/brandMigrate'
 import { applyAppLook } from './utils/appLook'
 import { startTooltips } from './utils/tooltips'
 import { startSpelling } from './utils/spelling'
@@ -22,8 +23,8 @@ import './index.css'
 
 // v1.10.83 - the app's code loaded: tell public/boot-guard.js, and let it
 // try again next time something goes wrong.
-window.__fgsbBooted = true;
-try { sessionStorage.removeItem('fgsb-boot-retry'); } catch { /* storage blocked */ }
+window.__webillBooted = true;
+try { sessionStorage.removeItem('webill-boot-retry'); } catch { /* storage blocked */ }
 
 // v1.10.2 — Deferred SW update. Prior code called `updateSW(true)`
 // inside `onNeedRefresh` which triggers `location.reload()` immediately.
@@ -46,7 +47,7 @@ try { sessionStorage.removeItem('fgsb-boot-retry'); } catch { /* storage blocked
 //      `contenteditable`, `<input>`, or `<textarea>` with a non-empty
 //      value — if none, we're not editing.
 let __updateSW = null;
-window.__fgsbSwUpdateReady = false;
+window.__webillSwUpdateReady = false;
 
 const hasUnsavedInput = () => {
   try {
@@ -61,35 +62,35 @@ const hasUnsavedInput = () => {
 
 __updateSW = registerSW({
   onNeedRefresh() {
-    window.__fgsbSwUpdateReady = true;
-    window.dispatchEvent(new CustomEvent('fgsb-sw-update-ready'));
+    window.__webillSwUpdateReady = true;
+    window.dispatchEvent(new CustomEvent('webill-sw-update-ready'));
     // If user is on a read-only view, apply immediately — no white-screen
     // risk from stale hash-mismatched bundle.
     if (!hasUnsavedInput()) {
-      setTimeout(() => window.__fgsbApplyUpdate?.(), 500);
+      setTimeout(() => window.__webillApplyUpdate?.(), 500);
       return;
     }
     // Otherwise wait 20s — enough to finish typing a line or two, then
     // auto-apply. User can also blur / navigate to trigger it sooner.
-    setTimeout(() => window.__fgsbApplyUpdate?.(), 20_000);
+    setTimeout(() => window.__webillApplyUpdate?.(), 20_000);
   },
   onOfflineReady() {
     // Prior console.log removed — production hygiene (v1.9.15 audit L1).
-    window.dispatchEvent(new CustomEvent('fgsb-sw-offline-ready'));
+    window.dispatchEvent(new CustomEvent('webill-sw-offline-ready'));
   },
 });
 
 // Called by whichever UI component (or auto-defer logic) decides now is
 // the right moment to activate the pending SW and reload.
-window.__fgsbApplyUpdate = () => {
-  if (!window.__fgsbSwUpdateReady) return;
-  window.__fgsbSwUpdateReady = false;
+window.__webillApplyUpdate = () => {
+  if (!window.__webillSwUpdateReady) return;
+  window.__webillSwUpdateReady = false;
   if (__updateSW) __updateSW(true);
 };
 
 // Auto-apply on blur (user tabbed away from the app) — safe moment.
 window.addEventListener('blur', () => {
-  if (window.__fgsbSwUpdateReady) window.__fgsbApplyUpdate();
+  if (window.__webillSwUpdateReady) window.__webillApplyUpdate();
 });
 
 // v1.10.35 — Nuclear defensive path for the "still white screen on
@@ -188,6 +189,10 @@ window.addEventListener('unhandledrejection', (e) => {
 // throwing (storage blocked by a privacy setting, say) used to leave a blank
 // window with no message.
 const safely = (fn) => { try { fn() } catch (err) { try { logProblem({ kind: 'start-up', message: err?.message || String(err), stack: err?.stack }) } catch { /* never throw here */ } } }
+// Settings saved under the previous owner's key prefixes come across to
+// webill_ before anything reads them, so an existing install keeps its
+// appearance, layout and dismissed notices (utils/brandMigrate.js).
+safely(migrateBrandPrefs)
 restorePrefs().catch(() => false).then((restored) => {
   safely(() => startMirroring(restored))
   // v1.10.86 - App colour, Text size and Compact lists (Settings ->

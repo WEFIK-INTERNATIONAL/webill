@@ -86,7 +86,7 @@ testing in `pwsh` gives a false pass.
 **Symptom:** launcher window shows `â€"` and garbled button icons
 instead of `—` and emoji.
 
-**Cause:** `Free GST Billing.hta` declared no charset, so MSHTML fell
+**Cause:** `WEBILL.hta` declared no charset, so MSHTML fell
 back to the system codepage.
 
 **Rule**
@@ -113,7 +113,7 @@ eye when editing the launcher.
 
 **Version:** affected v1.10.45 and v1.10.46 · corrected at v1.10.47
 
-**Symptom:** the Releases page showed `Free-GST-Billing-v1.10.46.zip`
+**Symptom:** the Releases page showed `WEBILL-v1.10.46.zip`
 attached to a release titled **v1.10.44**, with mismatched dates (asset
 "13 hours ago", source code "4 days ago"). No v1.10.45 or v1.10.46
 release ever existed.
@@ -138,13 +138,13 @@ Two real consequences:
 
 ```
 npm run release:zip
-gh release create v<VERSION> "release-build/Free-GST-Billing-v<VERSION>.zip" --target main
+gh release create v<VERSION> "release-build/WEBILL-v<VERSION>.zip" --target main
 ```
 
 Then confirm what the updater will actually see:
 
 ```
-gh api repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest \
+gh api repos/wefik-international/webill/releases/latest \
   --jq '{tag: .tag_name, asset: .assets[0].name}'
 ```
 
@@ -156,7 +156,7 @@ verification command above after every publish.
 **Also:** `gh` may have more than one account in its keyring. If
 `gh release create` fails with *"workflow scope may be required"*, the
 active account is probably the wrong one — check `gh auth status` and
-`gh auth switch -h github.com -u IamRamgarhia`. The error message is
+`gh auth switch -h github.com -u wefik-international`. The error message is
 misleading; it is a permissions problem, not a scope problem.
 
 ---
@@ -464,8 +464,8 @@ development environment is not the one users get.
 **Verify by hand after any packaging change:**
 
 ```powershell
-Expand-Archive Free-GST-Billing-vX.Y.Z.zip -DestinationPath t
-cd t\Free-GST-Billing\_system
+Expand-Archive WEBILL-vX.Y.Z.zip -DestinationPath t
+cd t\WEBILL\_system
 npm install --omit=dev
 node server.js        # must print "running at http://localhost:PORT"
 ```
@@ -584,7 +584,7 @@ new update now my works start again coz update for button not works."*
 **Cause** - Windows PowerShell 5.1's `Compress-Archive` writes `\` as the path
 separator (73 entries in v1.10.65). The ZIP format allows only `/`, so Linux,
 macOS and BusyBox unzip either warn or create single files named
-`Free-GST-Billing\_system\server.js`. And the Control Panel's Update looked for
+`WEBILL\_system\server.js`. And the Control Panel's Update looked for
 `update-unix.sh`, which never existed, so it always answered "Script not found
 for this platform".
 
@@ -1016,7 +1016,7 @@ invoice never changes it. Every hidden option has a tick in Settings.
 **Symptom** - "Whenever I try to restore the backup, the process gets stuck on 'Restoring backup.'" The button stayed on "Restoring…"; Import Backup did not help (it takes the JSON export, not a ZIP).
 **Cause** - restore-windows.ps1 is started by the server, a background process, and opened its file picker with no owner window, so Windows put the picker behind the app window. The request waits for the script, and the script waited for a picker nobody could see. Also, a ZIP that was not a backup (a Google Drive folder download is a ZIP holding the backup ZIP) was extracted only after the books were wiped.
 **Rule** - a window a background script opens needs a top-most owner, and the page says what it is waiting for. Check what a ZIP holds before replacing anything with it.
-**Guard** - `scripts/restore-script-test.mjs` (in test:unit, Windows) runs the real script via FGSB_RESTORE_ZIP on a backup, a backup inside a folder, a ZIP holding a ZIP and a junk ZIP, and checks the books after each. The picker's position needs a desktop: check by hand from the installed app.
+**Guard** - `scripts/restore-script-test.mjs` (in test:unit, Windows) runs the real script via WEBILL_RESTORE_ZIP on a backup, a backup inside a folder, a ZIP holding a ZIP and a junk ZIP, and checks the books after each. The picker's position needs a desktop: check by hand from the installed app.
 
 ---
 
@@ -1110,9 +1110,9 @@ invoice never changes it. Every hidden option has a tick in Settings.
 **Reported by:** #207 (Docker Desktop on Windows 11)
 
 **Symptom** - "Hmmm... can't reach this page / localhost refused to connect" on localhost:47443; the log said `running at http://localhost:47371`.
-**Cause** - the container was started with Docker Desktop's Run button, so docker-compose.yml's FGSB_PHONE_ACCESS, PIN and port 47443 were never set; plain HTTP answers 127.0.0.1 inside the container only, and the healthcheck tested only that.
-**Rule** - in Docker the startup log must say how to open the app (or what is missing: compose, FGSB_PIN), never an address that only works inside the container; the healthcheck must test the address users open.
-**Guard** - the Dockerfile HEALTHCHECK also connects to 47443 when FGSB_PHONE_ACCESS=1 (container shows unhealthy). By hand: `docker run` the image without compose and read the log.
+**Cause** - the container was started with Docker Desktop's Run button, so docker-compose.yml's WEBILL_PHONE_ACCESS, PIN and port 47443 were never set; plain HTTP answers 127.0.0.1 inside the container only, and the healthcheck tested only that.
+**Rule** - in Docker the startup log must say how to open the app (or what is missing: compose, WEBILL_PIN), never an address that only works inside the container; the healthcheck must test the address users open.
+**Guard** - the Dockerfile HEALTHCHECK also connects to 47443 when WEBILL_PHONE_ACCESS=1 (container shows unhealthy). By hand: `docker run` the image without compose and read the log.
 
 ---
 
@@ -1259,12 +1259,12 @@ last answer first, `askPaidMode.js`); cancelling leaves the status as it was.
 **Reported by:** the maintainer, running the new Setup over their install (2026-11-07), with a screenshot: "this window should never come"
 
 **Symptom** - while the Setup updated the app, the open app window showed the
-browser-style "Free GST Billing Software Needs a Quick Start" page (double-click
+browser-style "WEBILL Needs a Quick Start" page (double-click
 the Desktop icon, Chrome/Edge app icons...).
 
 **Cause** - that screen is the app's own `serverDown` view (App.jsx), drawn in
 the page when `/api/profile` stops answering. An update stops the server for a
-moment. The window's guard (ERR-075 follow-up in FreeGSTBilling.cs) only looks
+moment. The window's guard (ERR-075 follow-up in WEBILL.cs) only looks
 at page loads, and this view appears without one, so it was never covered.
 
 **Rule** - inside the Windows Setup's window (`window.chrome.webview`, WebView2)
@@ -1337,7 +1337,7 @@ folders (fast error).
 **Reported by:** the maintainer, trying the test exe on their own PC (2026-11-04)
 
 **Symptom** - the Setup window shows "Preparing to Install - Setup is preparing
-to install Free GST Billing on your computer." with an empty page and only
+to install WEBILL on your computer." with an empty page and only
 Cancel (greyed out), for ever. Windows Security logged event 1123: node.exe
 "has been blocked from modifying %userprofile%\Documents by Controlled Folder
 Access".
@@ -1354,7 +1354,7 @@ finished install could not have saved an invoice.
 user folder on Windows: make folders one level at a time (`makeDirs` in
 installer/setup-helper.mjs). Check that the app's own node.exe can write
 before anything is stopped or copied (`writable`). Default data folders go
-outside Documents/Desktop: `C:\Users\<name>\Free GST Billing`. A Desktop icon
+outside Documents/Desktop: `C:\Users\<name>\WEBILL`. A Desktop icon
 Windows refuses is skipped with a message, not an error.
 
 **Guard** - `scripts/installer-test.mjs`: makeDirs on a folder that cannot be
@@ -1483,10 +1483,10 @@ zero-width space, show no error; a GSTIN one character short still does.
 ## ERR-076 - Install stopped at "Opening the app in your browser now..."
 
 **Version:** broke in v1.10.83 · fixed in v1.10.84
-**Reported by:** Vijay Darshana, by email (2026-10-31), install in `F:\Apps\Free-GST-Billing`, Windows
+**Reported by:** Vijay Darshana, by email (2026-10-31), install in `F:\Apps\WEBILL`, Windows
 
 **Symptom** - the installer printed "[OK] Install complete!", "Opening the app in
-your browser now..." and "Next time, click the Free GST Billing icon...", then
+your browser now..." and "Next time, click the WEBILL icon...", then
 nothing more: no "Starting server", no browser. The Desktop icon (run hidden)
 did nothing either. Updating and reinstalling the packages did not help.
 
@@ -1597,8 +1597,8 @@ planned with the 7 Nov guards.
 **Reported by:** the maintainer (2026-10-30): the icon "should have all things
 like running server" when opened next time.
 
-**Symptom** - after the computer was restarted, a Free GST Billing Software
-icon on the Desktop opened a window saying *Free GST Billing Software Needs a
+**Symptom** - after the computer was restarted, a WEBILL
+icon on the Desktop opened a window saying *WEBILL Needs a
 Quick Start*, and nothing started.
 
 **Cause** - that icon was not the installer's. It was made by Chrome or Edge
@@ -1611,14 +1611,14 @@ easier one.
 
 **Rule** - the only icon the app offers is the installer's: Windows
 `app-shortcut.ps1` (`New-AppShortcut`, which runs start-windows.ps1
--AppWindow -Hidden; install.ps1 has a copy), Mac `Free GST Billing.app`, Linux
-`free-gst-billing.desktop`. Never offer the browser's install prompt again.
+-AppWindow -Hidden; install.ps1 has a copy), Mac `WEBILL.app`, Linux
+`webill.desktop`. Never offer the browser's install prompt again.
 
 **Automated (30 Oct 2026):** `npm run release:check` fails if `beforeinstallprompt` appears anywhere in src/ ("ERR-072 ...").
 
 **Guard** - start-windows.ps1 `Move-IconsToApp` turns old launcher icons into
 app icons; the "Needs a Quick Start" screen tells anyone with a browser icon
-to use the Free GST Billing icon instead.
+to use the WEBILL icon instead.
 
 ---
 
@@ -1748,7 +1748,7 @@ never blocks (a truly full disk still fails later with a clear npm/copy error).
 **Automated (30 Oct 2026):** `npm run release:check` fails if a .ps1 uses `Get-PSDrive` without the `AvailableFreeSpace` / `-le 0` handling ("ERR-067 ...").
 
 **Guard** - both functions treat `$null` / 0 as unknown. Workaround for older
-versions: install to another drive (`$env:FREEGSTBILL_DIR = 'D:\Free GST
+versions: install to another drive (`$env:WEBILL_DIR = 'D:\Free GST
 Billing'` before the one-line install, or extract the ZIP on D:).
 
 ---
@@ -1864,8 +1864,8 @@ if a known problem links to a missing Troubleshooting section.
 **Version:** since v1.10.66 (ZIP built with Windows tar) · fixed in v1.10.82
 **Reported by:** saraiwalaneeraj-cell, issue #120
 
-**Symptom** - double-clicking `Free GST Billing - MAC.command` showed *"The file
-"Free GST Billing - MAC.command" could not be executed because you do not have
+**Symptom** - double-clicking `WEBILL - MAC.command` showed *"The file
+"WEBILL - MAC.command" could not be executed because you do not have
 appropriate access privileges."* Get Info showed it as a plain, non-executable
 file.
 
@@ -1888,11 +1888,11 @@ mode, and `assertPortableZip()` refuses a ZIP with a non-executable launcher;
 ## ERR-061 - The docs ZIP unpacked as flat files on the web host, every link 404
 
 **Version:** docs-site upload for v1.10.81 · fixed the same day
-**Reported by:** the maintainer, uploading to dicecodes.com
+**Reported by:** the maintainer, uploading to wefik.in
 
 **Symptom** - the host's file manager listed files named
-`free-gst-software-documentation\assets\docs.js`,
-`free-gst-software-documentation\assets\img\app-clients.webp`... in one folder,
+`webill-documentation\assets\docs.js`,
+`webill-documentation\assets\img\app-clients.webp`... in one folder,
 and every page of the docs site returned 404.
 
 **Cause** - the ZIP was made with Windows PowerShell 5.1 `Compress-Archive`,
@@ -2186,7 +2186,7 @@ quotation is not".
 **Version:** since the wizard was added · fixed in v1.10.77
 **Reported by:** @sangwanmail-eng (#84 items 1 and 4)
 
-**Symptom** - the "Welcome to Free GST Billing" wizard appeared again and
+**Symptom** - the "Welcome to WEBILL" wizard appeared again and
 again, and Region set to India came back as Both / Auto after restarting.
 
 **Cause** - these settings lived only in the browser's localStorage. Some
@@ -2403,7 +2403,7 @@ run one at a time, and a conversion takes over the original's record.
 **Reported by:** the maintainer, on their own PC
 
 **Symptom** - after downloading a new version, the PC had two Free GST
-Billing apps (`Downloads\Free-GST-Billing-v1.10.68` and `...-v1.10.74`), each
+Billing apps (`Downloads\WEBILL-v1.10.68` and `...-v1.10.74`), each
 with its own invoices. The shortcuts moved to the new, empty one, so the
 invoices seemed to be gone. Separately, installs that started on an older
 version still had launchers and scripts under their old names, which also
@@ -2422,7 +2422,7 @@ by exact name, only when its replacement is present, never inside `data`,
 `node`, `node_modules` or backups.
 
 **Guard** - `install-windows.ps1`, `install.ps1` and the launcher all stop
-with "Already installed in <folder>" (FREEGSTBILL_DIR still allows a
+with "Already installed in <folder>" (WEBILL_DIR still allows a
 deliberate second copy). `start-windows.ps1` / `start-unix.sh` remove the
 known obsolete files. Verified by hand on this PC: from a new folder the
 check finds the real install (v1.10.74, 2 invoices) and ignores its own.
@@ -2456,7 +2456,7 @@ function). By hand: one export without GSTIN must appear only in 3.1(b).
 **Version:** since the continuous server check · fixed in v1.10.73
 **Reported by:** found by the release test on a machine at 100% CPU
 
-**Symptom** - mid-session, the whole app was replaced by "Free GST Billing
+**Symptom** - mid-session, the whole app was replaced by "WEBILL
 Software Needs a Quick Start ... Starting..." although the server was running
 and answered in milliseconds a moment later.
 
@@ -2897,7 +2897,7 @@ no window, no toast, no console message: **Settings → Check for Updates →
 Update Now**, the **Update Now** button in the update-available dialog, and
 **Open GST Billing** on the "server needs a quick start" screen.
 
-**Cause** - all three were `<a href="freegstbill://…">` links. Those custom URL
+**Cause** - all three were `<a href="webill://…">` links. Those custom URL
 protocols were registered in the Windows registry by the old
 `Install FreeGSTBill.bat`. The HTA launcher replaced that installer in v1.10.44
 and registers no protocol at all, so from that release on the links resolved to
@@ -2917,7 +2917,7 @@ dropped. List them and re-home each one before the old installer stops
 shipping.
 
 **Guard** - `scripts/build-release-zip.mjs` `assertNoDeadProtocolLinks()` scans
-the packaged `dist/` for `freegstbill:` and `freegstbill-update:` and refuses to
+the packaged `dist/` for `webill:` and `webill-update:` and refuses to
 build a ZIP that still contains either. Verified red: re-adding the string to
 `src/App.jsx` fails the build.
 

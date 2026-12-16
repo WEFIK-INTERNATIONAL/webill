@@ -7,7 +7,7 @@ export default [
 // =============================================================================
 {
   slug: 'index',
-  title: 'Free GST Billing documentation',
+  title: 'WEBILL documentation',
   nav: 'Welcome',
   lead: 'Make GST invoices, keep track of who owes you, and prepare your GST returns. On your own computer, with no account and no monthly fee.',
   body: `
@@ -21,7 +21,7 @@ export default [
 
 <section id="what-it-does">
 <h2>What it does</h2>
-<p>Free GST Billing is invoicing and GST software for small businesses in India, and for anyone billing in other currencies: 20 are supported. It runs on your computer and opens in your web browser, the way a website does, but nothing leaves your machine.</p>
+<p>WEBILL is invoicing and GST software for small businesses in India, and for anyone billing in other currencies: 20 are supported. It runs on your computer and opens in your web browser, the way a website does, but nothing leaves your machine.</p>
 <ul>
   <li><strong>Invoices</strong>: tax invoices, bills of supply, proforma estimates, credit notes and delivery challans, with CGST, SGST, IGST and UTGST worked out for you.</li>
   <li><strong>Getting paid</strong>: record payments, print receipts, see who is overdue and by how much.</li>
@@ -48,13 +48,13 @@ export default [
 </section>
 
 <section id="is-it-free">
-<h2>Is it really free?</h2>
-<p>Yes. It is open source under the MIT licence. There is no trial, no invoice limit, no feature that unlocks for money, and no advertising. The code is public on <a href="${SITE.repo}">GitHub</a>, so anyone can check what it does. Is it safe? See <a href="security.html">Security and privacy</a>.</p>
+<h2>Who owns it, and what does it cost you?</h2>
+<p>WEBILL is ${SITE.publisher.legal}'s own software, built for ${SITE.publisher.name}'s billing and quotation work. There is nothing to buy, no trial, no invoice limit, no feature that unlocks for money and no advertising. It is not public software: it is licensed for use inside ${SITE.publisher.name} and is not to be copied or passed on outside it. See <a href="support.html#ownership">Ownership and licence</a>, and <a href="security.html">Security and privacy</a>.</p>
 </section>
 
 <section id="get-help">
 <h2>Getting help</h2>
-<p>Every screen in the app with a ${ui('?')} button links to the matching part of these pages. If something is missing here, or the app does something these pages don't describe, <a href="${SITE.repo}/issues">open an issue on GitHub</a> with a screenshot. Many features began as someone's request.</p>
+<p>Every screen in the app with a ${ui('?')} button links to the matching part of these pages. If something is missing here, or the app does something these pages don't describe, email <a href="mailto:${SITE.supportEmail}">${SITE.supportEmail}</a> with a screenshot.</p>
 </section>
 `,
 },
@@ -69,7 +69,7 @@ export default [
 <section id="welcome">
 <h2>Step 1 of the welcome: your business type and where you invoice from</h2>
 <p>The first screen asks two things. The buttons at the bottom, ${ui('Skip Setup')} and ${ui('Get Started')}, stay on screen while you scroll, on a PC and on a phone.</p>
-<p>A small <b>Safe and private</b> box at the bottom sums up how your data is kept: on this computer, with no account, working offline, in open-source code anyone can check. Its ${ui('How we keep it safe')} link opens <a href="security.html">Is it safe? Security and privacy</a>.</p>
+<p>A small <b>Safe and private</b> box at the bottom sums up how your data is kept: on this computer, with no account, working offline, and built and owned by ${SITE.publisher.name}. Its ${ui('How we keep it safe')} link opens <a href="security.html">Is it safe? Security and privacy</a>.</p>
 </section>
 
 <section id="business-type">

@@ -58,11 +58,11 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'og-preview.png'],
       manifest: {
-        name: 'Free GST Billing Software',
-        short_name: 'GST Billing',
-        description: 'Open-source, offline GST invoicing for India and 21 other countries. Tax invoices, GSTR-1 / GSTR-3B / GSTR-2B, TDS / TCS, multi-currency, multi-account payments, recurring billing. Your data stays on your computer. Free forever.',
-        theme_color: '#1e40af',
-        background_color: '#f8fafc',
+        name: 'WEBILL by WEFIK',
+        short_name: 'WEBILL',
+        description: 'WEBILL by WEFIK — GST billing, invoicing and quotation management. Tax invoices, quotations, GSTR-1 / GSTR-3B / GSTR-2B, TDS / TCS, purchases, stock, payments and reports.',
+        theme_color: '#a3e635',   // WEFIK lime
+        background_color: '#f9f9f9',  // WEFIK paper
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a
         // tighter "Window Controls Overlay" mode (the title bar disappears,

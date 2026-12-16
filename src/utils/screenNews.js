@@ -14,7 +14,7 @@
 //   { version: '1.10.88', seen: ['dashboard', ...], off: bool }
 // `off` is Settings -> Appearance -> "Show what's new on each screen".
 
-export const SCREEN_NEWS_KEY = 'freegstbill_screenNews';
+export const SCREEN_NEWS_KEY = 'webill_screenNews';
 
 export const SCREEN_NEWS = {
   version: '1.10.89',

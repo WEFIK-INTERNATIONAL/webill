@@ -1,22 +1,23 @@
-// v1.10.81 - a welcome for new users at the top of the Dashboard (asked for by
-// the maintainer): thanks them, and whoever told them about the app, says it
-// is free for good, and that support of any amount is welcome but never
-// needed. On the page, not a popup; shown until closed and only while the
-// business has fewer than 10 invoices (from 10 the daily support card takes
-// over, so the two never show together).
+// A short welcome at the top of the Dashboard for a new set of books: what to
+// do first, and where the documentation is. On the page, not a popup; shown
+// until closed, and only until the books have a handful of invoices in them.
+//
+// This replaced the previous owner's "thank you / support us" card: WEBILL is
+// WEFIK's own software, so there is nobody to thank and nothing to ask for.
+// What a new user actually needs here is the first step.
 import { useState } from 'react';
-import { Heart, Share2, X } from 'lucide-react';
-import { SUPPORT_NUDGE_MIN_INVOICES } from '../utils/supporters';
+import { ArrowRight, BookOpen, X } from 'lucide-react';
+import { SETTLED_IN_INVOICES } from '../utils/firstUse';
+import { APP_NAME, COMPANY, DOCS_URL } from '../brand';
 import HelpButton from './HelpButton';
 
-const KEY = 'freegstbill_welcomeCard';
-const SHARE_TEXT = 'I use Free GST Billing for my GST invoices. It is free, works offline and keeps the data on your own PC: https://github.com/IamRamgarhia/Free-GST-Billing-Software';
+const KEY = 'webill_welcomeCard';
 
 const isClosed = () => { try { return localStorage.getItem(KEY) === 'closed'; } catch { return false; } };
 
-export default function WelcomeCard({ invoiceCount, onOpenSupport }) {
+export default function WelcomeCard({ invoiceCount, onNew }) {
   const [closed, setClosed] = useState(isClosed);
-  if (closed || invoiceCount >= SUPPORT_NUDGE_MIN_INVOICES) return null;
+  if (closed || invoiceCount >= SETTLED_IN_INVOICES) return null;
   const close = () => {
     try { localStorage.setItem(KEY, 'closed'); } catch { /* private mode */ }
     setClosed(true);
@@ -26,25 +27,24 @@ export default function WelcomeCard({ invoiceCount, onOpenSupport }) {
       <button type="button" className="welcome-card-close" onClick={close} aria-label="Close the welcome note" title="Close the welcome note">
         <X size={18} />
       </button>
-      <h2 id="welcome-card-title">Thank you for choosing Free GST Billing <HelpButton title="The welcome note" doc="dashboard#welcome-card" size={16} /></h2>
+      <h2 id="welcome-card-title">Welcome to {APP_NAME} <HelpButton title="The welcome note" doc="dashboard#welcome-card" size={16} /></h2>
       <p className="welcome-card-lead">
-        And thank you to whoever told you about it. This app grows
-        because shop owners, accountants and CAs recommend it to each other.
+        {COMPANY}&apos;s billing and quotation system. Set your business details once,
+        then raise invoices, quotations and GST returns from here.
       </p>
       <ul className="welcome-card-points">
-        <li><strong>Free, for good.</strong> No subscription, no ads, no locked features.</li>
-        <li><strong>Your data stays yours.</strong> Everything is saved on this PC and works offline.</li>
-        <li><strong>New features every month, bug fixes every week.</strong> Tell us what you need on GitHub (Support &amp; About).</li>
-        <li><strong>Support is welcome, never needed.</strong> If the app saves you time, any amount by UPI keeps it going.</li>
+        <li><strong>Start with Settings → Business.</strong> Your name, GSTIN, address and logo go on every document.</li>
+        <li><strong>Then raise your first invoice.</strong> Clients and products are saved as you go, so the next one is quicker.</li>
+        <li><strong>Your books stay on this computer.</strong> Keep backups on from Settings → Backup.</li>
       </ul>
       <div className="welcome-card-actions">
-        <button type="button" className="welcome-card-btn welcome-card-btn-primary" onClick={onOpenSupport} title="Open the page to support the app by UPI">
-          <Heart size={16} /> Support with any amount
+        <button type="button" className="welcome-card-btn welcome-card-btn-primary" onClick={() => { close(); onNew?.(); }} title="Start a new invoice">
+          <ArrowRight size={16} /> Create your first invoice
         </button>
-        <a className="welcome-card-btn" href={`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT)}`} target="_blank" rel="noopener noreferrer" title="Tell others about the app on WhatsApp">
-          <Share2 size={16} /> Share on WhatsApp
+        <a className="welcome-card-btn" href={DOCS_URL} target="_blank" rel="noopener noreferrer" title="Open the documentation">
+          <BookOpen size={16} /> Read the guide
         </a>
-        <button type="button" className="welcome-card-btn welcome-card-btn-quiet" onClick={close} title="Close this note and start billing">Start billing</button>
+        <button type="button" className="welcome-card-btn welcome-card-btn-quiet" onClick={close} title="Close this note">Dismiss</button>
       </div>
     </section>
   );

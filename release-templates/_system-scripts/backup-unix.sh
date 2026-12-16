@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Free GST Billing — Unix backup.
+# WEBILL — Unix backup.
 set -e
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-DATA_DIR="${FGSB_HOME:-$SCRIPT_DIR}/data"   # FGSB_HOME: the .deb / AppImage keep data outside the app
-BACKUPS_HOME="$HOME/Documents/FreeGSTBill Backups"
+DATA_DIR="${WEBILL_HOME:-$SCRIPT_DIR}/data"   # WEBILL_HOME: the .deb / AppImage keep data outside the app
+# The folder WEBILL writes backups to. An install that predates the WEBILL name
+# already has backups in the old folder, so keep using that one when it exists:
+# a rename must not scatter someone's backups across two places.
+BACKUPS_HOME="$HOME/Documents/WEBILL Backups"
+[ -d "$HOME/Documents/FreeGSTBill Backups" ] && BACKUPS_HOME="$HOME/Documents/FreeGSTBill Backups"
 
 if [ ! -d "$DATA_DIR" ]; then
   echo "  No data folder found — nothing to back up."
@@ -27,7 +31,7 @@ echo "  ✅ Backup created — $SIZE"
 echo "  Saved: $OUT"
 
 # Open the folder in the OS file manager (the app shows the place itself).
-if [ -n "$FGSB_FROM_APP" ]; then :
+if [ -n "$WEBILL_FROM_APP" ]; then :
 elif command -v open >/dev/null 2>&1; then open "$BACKUPS_HOME"
 elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$BACKUPS_HOME"
 fi

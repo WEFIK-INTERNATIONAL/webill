@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Info, Banknote, Truck } from 'lucide-react';
+import BrandMark from './components/BrandMark';
 import { getAllProfilesWithHidden, getProfile, switchBusiness, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, isOpenedHidden, DATA_SAVED_EVENT } from './store';
 import { isModuleEnabled, localToday, DOCS_URL, trackedStock } from './utils';
 import { orderedMenu } from './utils/businessTypes';
@@ -53,7 +54,6 @@ const GSTReturns = lazy(() => import('./components/GSTReturns'));
 const IncomeTax = lazy(() => import('./components/IncomeTax'));
 const PurchaseBills = lazy(() => import('./components/PurchaseBills'));
 const SupportView = lazy(() => import('./components/SupportView'));
-import WeeklyAsk from './components/WeeklyAsk';
 import ScreenNews from './components/ScreenNews';
 import { ADD_BUSINESS_KEY } from './utils/settingsIndex';
 import AppFooter from './components/AppFooter';
@@ -167,7 +167,7 @@ function App() {
   // the profile says whether it is needed, the app does not show. On a slow PC
   // the Dashboard used to be on screen for seconds and was then replaced.
   const [firstOpen, setFirstOpen] = useState(() => {
-    try { return !localStorage.getItem('freegstbill_onboarded'); } catch { return false; }
+    try { return !localStorage.getItem('webill_onboarded'); } catch { return false; }
   });
   const [serverDown, setServerDown] = useState(false);
   const retryTimer = useRef(null);
@@ -178,7 +178,7 @@ function App() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const profileMenuRef = useRef(null);
 
-  // Update notification state. Auto-checks GitHub on mount + every 6h.
+  // Update notification state. Auto-checks for a new version on mount + every 6h.
   // The user can dismiss a specific version (stored in localStorage) so the
   // banner doesn't keep nagging once they've seen it. A NEW version released
   // after that dismissal will re-show the banner.
@@ -189,7 +189,7 @@ function App() {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [notifyAsked, setNotifyAsked] = useState(false);
   const updateBannerVisible = updateInfo?.updateAvailable
-    && localStorage.getItem('freegstbill_dismissedUpdate') !== updateInfo.latest;
+    && localStorage.getItem('webill_dismissedUpdate') !== updateInfo.latest;
 
   useEffect(() => {
     let cancelled = false;
@@ -202,17 +202,17 @@ function App() {
         const data = await res.json();
         if (!cancelled) setUpdateInfo(data);
         // v1.10.84 - and a Windows notification, once per version (if allowed).
-        if (!cancelled && data?.updateAvailable && localStorage.getItem('freegstbill_dismissedUpdate') !== data.latest) notifyUpdate(data.latest);
+        if (!cancelled && data?.updateAvailable && localStorage.getItem('webill_dismissedUpdate') !== data.latest) notifyUpdate(data.latest);
         // v1.10.87 (maintainer) - the Update window (new features, Update Now,
         // Remind me later, Skip this version) opens by itself once per opening
         // of the app; Skip this version stops it for that version. Never over
         // New Invoice, so it cannot interrupt typing (the menu button stays).
         if (!cancelled && shouldAskToUpdate(data, {
-          skipped: localStorage.getItem('freegstbill_dismissedUpdate'),
-          askedThisSession: sessionStorage.getItem('fgsb_updateAsked'),
+          skipped: localStorage.getItem('webill_dismissedUpdate'),
+          askedThisSession: sessionStorage.getItem('webill_updateAsked'),
           view: currentViewRef.current,
         })) {
-          try { sessionStorage.setItem('fgsb_updateAsked', data.latest); } catch { /* private mode */ }
+          try { sessionStorage.setItem('webill_updateAsked', data.latest); } catch { /* private mode */ }
           setShowUpdateModal(true);
         }
       } catch { /* offline — quietly skip */ }
@@ -260,7 +260,7 @@ function App() {
   //
   // Kept in localStorage: it is a per-machine reading preference, not
   // business data, and it must not travel in a backup or sync to another PC.
-  const DISMISS_KEY = 'fgsb_dismissedNotifs';
+  const DISMISS_KEY = 'webill_dismissedNotifs';
   const [dismissed, setDismissed] = useState(() => {
     try { return JSON.parse(localStorage.getItem(DISMISS_KEY) || '{}'); } catch { return {}; }
   });
@@ -400,7 +400,7 @@ function App() {
 
   const dismissUpdate = () => {
     if (updateInfo?.latest) {
-      localStorage.setItem('freegstbill_dismissedUpdate', updateInfo.latest);
+      localStorage.setItem('webill_dismissedUpdate', updateInfo.latest);
       // v1.10.6 — audit L10: was `setUpdateInfo(prev => prev ? { ...prev }
       // : prev)` "to trigger re-render". No-op — `setShowUpdateModal(false)`
       // below already re-renders, and `updateBannerVisible` reads
@@ -438,7 +438,7 @@ function App() {
             profileLoaded.current = true; // only now: a reply cut short is asked again
             await takeSettingsOf(p); // v1.10.89 (#279)
             setProfile(p);
-            if (!p.businessName && !localStorage.getItem('freegstbill_onboarded')) {
+            if (!p.businessName && !localStorage.getItem('webill_onboarded')) {
               setShowWelcome(true);
             }
             setFirstOpen(false);
@@ -469,7 +469,7 @@ function App() {
   // v1.10.83 - the "Install as Desktop App" banner is gone. The browser icon
   // it made opens only a browser window: it cannot start the app's server, so
   // after a restart it showed "Needs a Quick Start". The installers' own
-  // Free GST Billing icon starts the server and opens the app.
+  // WEBILL icon starts the server and opens the app.
 
   useEffect(() => {
     sessionStorage.setItem('gst_currentView', currentView);
@@ -508,16 +508,16 @@ function App() {
     }
     // v1.10.85 (#125) - Settings hid or showed a company.
     const reload = () => getAllProfilesWithHidden().then(setAllProfiles).catch(() => {});
-    window.addEventListener('fgsb:profiles-changed', reload);
-    return () => window.removeEventListener('fgsb:profiles-changed', reload);
+    window.addEventListener('webill:profiles-changed', reload);
+    return () => window.removeEventListener('webill:profiles-changed', reload);
   }, [serverStatus]);
 
   // v1.10.85 - a save refused because the books are closed for its date:
   // the server's reason, once, whatever screen it came from.
   useEffect(() => {
     const say = (e) => toast(e.detail?.error || 'The books are closed for that date (Settings -> Data).', 'error');
-    window.addEventListener('fgsb:period-locked', say);
-    return () => window.removeEventListener('fgsb:period-locked', say);
+    window.addEventListener('webill:period-locked', say);
+    return () => window.removeEventListener('webill:period-locked', say);
   }, []);
 
   // Close profile menu on outside click
@@ -606,11 +606,11 @@ function App() {
   // v1.10.77 (#84) - sidebar auto-hide (desktop): a slim strip of icons that
   // opens over the page when pointed at, for more room on small screens.
   const [sidebarAutoHide, setSidebarAutoHide] = useState(() => {
-    try { return localStorage.getItem('freegstbill_sidebarAutoHide') === '1'; } catch { return false; }
+    try { return localStorage.getItem('webill_sidebarAutoHide') === '1'; } catch { return false; }
   });
   const toggleSidebarAutoHide = (on) => {
     setSidebarAutoHide(on);
-    try { localStorage.setItem('freegstbill_sidebarAutoHide', on ? '1' : '0'); } catch { /* private mode */ }
+    try { localStorage.setItem('webill_sidebarAutoHide', on ? '1' : '0'); } catch { /* private mode */ }
   };
   const handleNewInvoice = () => {
     setEditorKey((k) => k + 1);
@@ -703,7 +703,7 @@ function App() {
   useEffect(() => onOpenCustomiseMenu(() => setShowMenuEditor(true)), []);
   const menuHidden = hiddenItems(getMenuHidden());
   // Sidebar items in the saved order; hidden ones dropped. `module: null`
-  // items (Settings, Support & About, Lock app) are always shown.
+  // items (Settings, About & Support, Lock app) are always shown.
   const menu = orderedMenu(getMenuOrder()).filter(m => !m.module || showIfModule(m.module));
 
   // If the user just disabled the module backing the current view, kick them to dashboard
@@ -755,12 +755,12 @@ function App() {
   const dots = Object.fromEntries(Object.entries(allDots).filter(([id]) => shownIds.includes(id)));
   const anyDot = rollupDot(Object.keys(dots), dots);
   // v1.10.86 - icons and names for the Customise menu window, as in the sidebar.
-  const menuExtras = { ...NAV_EXTRAS, support: { icon: Heart, label: 'Support & About' }, settings: { icon: Settings, label: 'Settings' } };
+  const menuExtras = { ...NAV_EXTRAS, support: { icon: Info, label: 'About & Support' }, settings: { icon: Settings, label: 'Settings' } };
   // v1.10.86 - a Settings tab / section from the sidebar (as openSettingsAt below).
   const openSettingsSection = (sectionId) => {
     try { sessionStorage.setItem('gst_settingsTab', sectionId); } catch { /* storage blocked */ }
     setCurrentView('settings');
-    setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:settings-open', { detail: sectionId })), 80);
+    setTimeout(() => window.dispatchEvent(new CustomEvent('webill:settings-open', { detail: sectionId })), 80);
   };
   // v1.10.83 - small buttons at the top right of every screen (asked for:
   // "dark mode button should be on top, not in the sidebar").
@@ -776,7 +776,7 @@ function App() {
   // program ("Invoices - Dice Codes"), not the long search-engine title.
   const pageEntry = NAV_EXTRAS[currentView] || menu.find(m => m.id === currentView);
   const pageLabel = pageEntry?.title || pageEntry?.label;
-  const windowName = String(brand?.businessName || '').trim() || 'Free GST Billing';
+  const windowName = String(brand?.businessName || '').trim() || 'WEBILL';
   // v1.10.84 - and says so when an update is waiting (the taskbar shows it too).
   const updateNote = updateBannerVisible ? ` (update ${updateInfo.latest} available)` : '';
   useEffect(() => {
@@ -836,7 +836,7 @@ function App() {
     phone: <PhonePairButton key={id} className={`${row} topbar-phone`} onOpenSettings={() => {
       try { sessionStorage.setItem('gst_settingsTab', 'section-phone'); } catch { /* storage blocked */ }
       setCurrentView('settings');
-      setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:settings-open', { detail: 'section-phone' })), 80);
+      setTimeout(() => window.dispatchEvent(new CustomEvent('webill:settings-open', { detail: 'section-phone' })), 80);
     }} />,
     /* v1.10.83 - Offline mode on / off, and what it changes. */
     offline: <OfflineModeButton key={id} className={row} onOpenSettings={() => {
@@ -906,7 +906,7 @@ function App() {
         // Ctrl+B is bold in the terms editor).
         e.preventDefault();
         setSidebarAutoHide((v) => {
-          try { localStorage.setItem('freegstbill_sidebarAutoHide', v ? '0' : '1'); } catch { /* private mode */ }
+          try { localStorage.setItem('webill_sidebarAutoHide', v ? '0' : '1'); } catch { /* private mode */ }
           return !v;
         });
       }
@@ -979,9 +979,9 @@ function App() {
         background: darkMode ? '#0f172a' : '#f0f2f5', color: darkMode ? '#e2e8f0' : '#0f172a',
       }}>
         <img src="/icons/icon-192.png" alt="" width={72} height={72} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>Free GST Billing</h2>
+        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>WEBILL</h2>
         <div className="server-down-waiting"><div className="server-down-spinner" /><span>Starting again…</span></div>
-        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by DiceCodes</p>
+        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by WEFIK</p>
       </div>
     );
   }
@@ -990,14 +990,14 @@ function App() {
     return (
       <div className="server-down-overlay">
         <div className="server-down-modal">
-          <FileText size={48} color="#3b82f6" />
-          <h2>Free GST Billing Software Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
+          <BrandMark size={72} tone="brand" />
+          <h2>WEBILL Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
           <p>
             Your data is <strong>100% safe</strong> on your computer — nothing is lost.
             The app just needs to be started once.
           </p>
           {/* v1.10.69 - there was an "Open GST Billing" button here, linking to
-              freegstbill://start. Only the old Install FreeGSTBill.bat ever
+              webill://start. Only the old Install FreeGSTBill.bat ever
               registered that protocol, and it stopped shipping in v1.10.44, so
               on every current install the button did nothing at all. There is
               also nothing it could do: a web page cannot start a program, and
@@ -1007,13 +1007,13 @@ function App() {
           <div className="server-down-steps">
             <p className="server-down-hint">How to start it:</p>
             <ol>
-              <li>Double-click the <strong>Free GST Billing</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
-              <li>Or search <strong>"Free GST Billing"</strong> in the Start Menu</li>
+              <li>Double-click the <strong>WEBILL</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
+              <li>Or search <strong>"WEBILL"</strong> in the Start Menu</li>
             </ol>
             {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
                 removed in this version) opens this window but cannot start the
                 app. Say so, or people keep clicking it. */}
-            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the Free GST Billing icon instead; you can remove the other one (right-click it, then Uninstall).</p>
+            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the WEBILL icon instead; you can remove the other one (right-click it, then Uninstall).</p>
           </div>
           <p className="server-down-safe">All your invoices, clients, and data are safely stored on your computer. They are never deleted or shared.</p>
           <div className="server-down-waiting">
@@ -1048,8 +1048,6 @@ function App() {
       {/* v1.10.86 - "What's new" slides, once after an update (never during the
           first-run welcome, which renders above instead of this layout). */}
       <WhatsNewAfterUpdate blocked={showWelcome} onOpenSupport={() => setCurrentView('support')} />
-      {/* v1.10.88 - the weekly star / support window (replaced the StarBanner line). */}
-      <WeeklyAsk onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.88 - "New on this screen", once per changed screen after an update. */}
       <ScreenNews screen={currentView} onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.66 (#59) — phone-only top bar with the menu button. CSS hides it
@@ -1074,12 +1072,12 @@ function App() {
           <div className={`sidebar-logo${ownBrand && brand.logo ? ' sidebar-logo-own' : ''}`}>
             {ownBrand && brand.logo ? <img src={brand.logo} alt="" />
               : ownBrand ? <span className="sidebar-logo-letter">{brand.businessName.trim().charAt(0).toUpperCase()}</span>
-                : <FileText size={22} />}
+                : <BrandMark size={26} tone="brand" />}
           </div>
-          {/* "by DiceCodes" always stays, under their name too. */}
+          {/* "by WEFIK" always stays, under their name too. */}
           <div className="sidebar-brand-text">
-            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
-            <p className="sidebar-subtitle">by DiceCodes</p>
+            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - WEBILL` : undefined}>{ownBrand ? brand.businessName : 'WEBILL'}</h2>
+            <p className="sidebar-subtitle">by WEFIK</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}
@@ -1094,7 +1092,6 @@ function App() {
             menu. v1.10.87 (maintainer) - on a PC it is in the top bar again,
             before Search; the menu keeps it on a phone (index.css). */}
         <div className="sidebar-free-row">
-          <span className="topbar-free" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
         </div>
 
         <div className="profile-switcher" ref={profileMenuRef} style={{ position: 'relative' }}>
@@ -1171,7 +1168,7 @@ function App() {
           <SidebarMenu items={navItems.filter(i => !menuHidden.includes(i.id))} currentView={currentView} dots={dots} rail={sidebarAutoHide}
             onPick={(item) => (item.onClick ? item.onClick() : setCurrentView(item.id))} />
           <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-            {/* Update-available banner — only shows when GitHub has a newer version
+            {/* Update-available banner — only shows when there is a newer version
                 AND the user hasn't already dismissed THIS specific version. New
                 releases re-show the banner. Click to view notes + update. */}
             {updateBannerVisible && (
@@ -1203,11 +1200,11 @@ function App() {
             {bottomIds.filter(id => !menuHidden.includes(id)).map(id => ({
               support: (
                 <button key={id}
-                  className={`nav-btn nav-btn-support${currentView === 'support' ? ' nav-btn-support-active' : ''}`}
+                  className={`nav-btn${currentView === 'support' ? ' nav-btn-active' : ''}`}
                   onClick={() => setCurrentView('support')}
                   title="Who makes this app, and how to help"
                 >
-                  <Heart size={18} /> Support &amp; About
+                  <Info size={18} /> About &amp; Support
                 </button>
               ),
               settings: (
@@ -1235,7 +1232,6 @@ function App() {
         <div className="app-topbar" ref={barRef}>
           <div className="page-bar-title" ref={setBarTitleEl} />
           {/* v1.10.87 (maintainer) - the promise, just before Search. */}
-          <span className="topbar-free topbar-free-bar" title="Free forever: no paid version, no locked features, no ads, no tracking. Works on this computer, even offline.">Free forever</span>
           {searchBox}
           <LockButton />
           <div className="page-bar-actions" ref={setBarActionsEl} />
@@ -1247,7 +1243,7 @@ function App() {
             and opening another screen starts clean. */}
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView === 'dashboard' && (
-          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} onOpenSupport={() => setCurrentView('support')} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
+          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
         )}
         {currentView === 'new' && (
           <InvoiceGenerator
@@ -1306,7 +1302,7 @@ function App() {
           <SupportView />
         )}
         </Suspense>
-        {/* Version + DiceCodes line: Dashboard only, so it never takes space on working screens. */}
+        {/* Version + WEFIK line: Dashboard only, so it never takes space on working screens. */}
         {currentView === 'dashboard' && <AppFooter onOpenSupport={() => setCurrentView('support')} />}
         </ErrorBoundary>
         </PageBarSlots.Provider>
@@ -1509,14 +1505,12 @@ function App() {
             <div className="notice notice-info" style={{ marginBottom: '0.85rem' }}>
               <span className="notice-icon">🔒</span>
               <div>
-                <strong>Your data is safe.</strong> Updates only refresh the app code and dependencies — your <code>data/</code> folder (invoices, clients, products, settings) and <code>Saved Invoices/</code> PDF archive are <strong>never touched</strong>. The updater downloads this release from GitHub, backs up your data, puts the new version in place and restarts the app.
+                <strong>Your data is safe.</strong> Updates only refresh the app code and dependencies — your <code>data/</code> folder (invoices, clients, products, settings) and <code>Saved Invoices/</code> PDF archive are <strong>never touched</strong>. The updater downloads this release from webill.wefik.in, backs up your data, puts the new version in place and restarts the app.
               </div>
             </div>
 
-            {/* Release notes */}
-            {/* v1.10.87 - the main points only, as plain text (the release page
-                was shown whole, with its ## and ** marks); the full notes are a
-                click away on GitHub. */}
+            {/* Release notes: the main points only, as plain text (the whole
+                release body used to be shown, with its ## and ** marks). */}
             <div className="surface-card" style={{ maxHeight: '320px', overflowY: 'auto', fontSize: '0.82rem', lineHeight: 1.55, marginBottom: '0.85rem' }}>
               {releaseNoteTitles(updateInfo.releaseNotes).length > 0 ? (
                 <>
@@ -1524,13 +1518,10 @@ function App() {
                   <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
                     {releaseNoteTitles(updateInfo.releaseNotes).map((t) => <li key={t} style={{ marginBottom: '0.2rem' }}>{t}</li>)}
                   </ul>
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest'} target="_blank" rel="noopener noreferrer"
-                    style={{ display: 'inline-block', marginTop: '0.5rem', color: 'var(--primary)' }}>Read the full notes on GitHub</a>
                 </>
               ) : updateInfo.releaseNotes ? <div style={{ whiteSpace: 'pre-wrap' }}>{updateInfo.releaseNotes}</div> : (
                 <span style={{ color: 'var(--text-muted)' }}>
-                  No release notes available — see the full changelog at{' '}
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases'} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
+                  No release notes for this version. What changed is listed under About &amp; Support once it is installed.
                 </span>
               )}
             </div>
@@ -1550,11 +1541,6 @@ function App() {
               <button title="Close this and remind me next time" type="button" className="btn btn-secondary" onClick={() => setShowUpdateModal(false)}>
                 Remind me later
               </button>
-              {updateInfo.releaseUrl && (
-                <a title="Read about this update on GitHub" href={updateInfo.releaseUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ textDecoration: 'none' }}>
-                  View on GitHub
-                </a>
-              )}
               {/* The .deb, AppImage, Docker and Mac app copies update by installing the new package (server.js updateHint). */}
               {updateInfo.downloadUrl && (
                 <a title="Open the download for the new Mac app in your browser" href={updateInfo.downloadUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ textDecoration: 'none' }}>

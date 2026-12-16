@@ -1,4 +1,4 @@
-// v1.10.83 - "Is this open-source app safe?" (asked by users; the maintainer
+// "Is my data safe in this app?" (asked by users; the maintainer
 // wanted it answered in the first run and in the docs). Every sentence here was
 // checked against the code. When the app starts contacting a new address, or
 // stops, update #what-it-connects-to: it is the list people rely on.
@@ -11,7 +11,7 @@ export default [
   slug: 'security',
   title: 'Is it safe? Security and privacy',
   nav: 'Is it safe?',
-  lead: 'Plain answers for anyone who has heard "open source" and wonders whether it is safe to keep their business books in it: where your data is, what the app connects to, and how to check it yourself.',
+  lead: 'Plain answers for anyone wondering whether it is safe to keep their business books in it: where your data is, what the app connects to, and how to check that for yourself.',
   body: `
 <div class="note tip"><strong>The short answer</strong>
 <p>Your invoices, clients and settings are saved as files on your own computer. There is no account, no login and no cloud server of ours. The app has no ads and no tracking, and it sends none of your business data to us. Every line of its code is public, so anyone can check this.</p>
@@ -39,7 +39,6 @@ export default [
 <p>Click the gear at the top right of any screen, then ${ui('Offline mode: off')} and ${ui('Turn Offline mode on')}, or tick <b>Offline mode</b> in ${ui('Settings')} → <b>Privacy &amp; internet</b>. While it is on, the row in the gear menu says ${ui('Offline mode: on')}, in orange, with a line through the Wi-Fi sign. From then on the app makes no internet connection by itself:</p>
 <ul>
   <li>no automatic check for a new version;</li>
-  <li>no reading of the supporters list;</li>
   <li>no automatic copy of each invoice PDF to Google Drive.</li>
 </ul>
 <p>Things you click still work when you click them: ${ui('Check for Updates')} and ${ui('Update')}, the ${ui('?')} help pages, ${ui('Report')}, WhatsApp and other links, and ${ui('Save to Drive')}. The setting is kept in the app's data folder, so the app's own server obeys it too. The same card lists everything that uses the internet, and when.</p>
@@ -51,23 +50,22 @@ export default [
 <h3>By itself, while the app is open</h3>
 <div class="table-wrap"><table>
   <tr><th>Address</th><th>When</th><th>Why, and what is sent</th></tr>
-  <tr><td><code>api.github.com</code>, <code>raw.githubusercontent.com</code> (GitHub)</td><td>About 5 seconds after the app opens, every 6 hours while it stays open, and when you click ${ui('Check for Updates')} in Settings</td><td>Asks GitHub which version is the newest, so the app can tell you an update is ready. Nothing about you or your business is sent.</td></tr>
-  <tr><td><code>raw.githubusercontent.com</code> (GitHub)</td><td>When Support &amp; About opens, or the Dashboard shows its support card</td><td>Reads the public supporters list (who has supported the project, and the total). Nothing is sent.</td></tr>
+  <tr><td><code>webill.wefik.in</code> (${SITE.publisher.name})</td><td>About 5 seconds after the app opens, every 6 hours while it stays open, and when you click ${ui('Check for Updates')} in Settings</td><td>Asks which version is the newest, so the app can tell you an update is ready. Nothing about you or your business is sent.</td></tr>
 </table></div>
-<p><a href="#offline-mode">Offline mode</a> stops both of these.</p>
+<p><a href="#offline-mode">Offline mode</a> stops this.</p>
 <h3>Only when you do something</h3>
 <div class="table-wrap"><table>
   <tr><th>Address</th><th>When</th><th>Why</th></tr>
-  <tr><td><code>github.com</code> and GitHub's download servers</td><td>When you install, or click ${ui('Update')}</td><td>Downloads the app itself (the release ZIP).</td></tr>
+  <tr><td><code>webill.wefik.in</code> (${SITE.publisher.name})</td><td>When you install, or click ${ui('Update')}</td><td>Downloads the app itself (the release ZIP). The app will download an update from this address and no other.</td></tr>
   <tr><td><code>nodejs.org</code></td><td>During install or update, only if your computer has no recent Node.js</td><td>Downloads Node.js, the engine the app runs on, into the app's own folder. On Windows, if that fails, the installer asks before using Windows' own installer (winget).</td></tr>
   <tr><td><code>registry.npmjs.org</code></td><td>Only if the app's packages are missing or damaged and the launcher repairs them</td><td>Downloads the app's packages again. The release ZIP already contains them, so this normally never happens.</td></tr>
   <tr><td><code>accounts.google.com</code>, <code>www.googleapis.com</code> (Google)</td><td>Only after you set up Google Drive with your own Google key and sign in</td><td>Signs in to your Google account and saves invoice PDFs and backups to your Drive. The app can see only the files it put there itself. Offline mode stops the automatic copy of each PDF.</td></tr>
-  <tr><td><code>dicecodes.com</code> (these help pages)</td><td>When you click a ${ui('?')} button or the User Guide</td><td>Opens this guide in your browser.</td></tr>
-  <tr><td><code>github.com</code> (issues)</td><td>When you click ${ui('Report')} or Report a problem</td><td>Opens a problem form on GitHub. See <a href="#problem-reports">Problem reports</a>.</td></tr>
+  <tr><td><code>wefik.in</code> (these help pages)</td><td>When you click a ${ui('?')} button or the User Guide</td><td>Opens this guide in your browser.</td></tr>
+  <tr><td>Your email program</td><td>When you click ${ui('Report')} or Report a problem</td><td>Opens an email to ${SITE.supportEmail} with the problem details filled in. See <a href="#problem-reports">Problem reports</a>.</td></tr>
   <tr><td>WhatsApp, the GST portal, NSDL and other links</td><td>When you click them</td><td>Ordinary links that open in your browser, such as sharing an invoice on WhatsApp or opening the GST portal.</td></tr>
 </table></div>
 <p>There is nothing else: no analytics service, no advertising network, no error-tracking service, and no server of ours that receives your data.</p>
-<p>For IT people: the app's Content Security Policy (in <code>src/index.html</code>) limits what the page may load or contact to the addresses above. The update check is made by the app's own server (<code>/api/check-update</code> in <code>server.js</code>); the supporters list and Google Drive are called from the page.</p>
+<p>For IT people: the app's Content Security Policy limits what the page may load or contact to the addresses above. The update check is made by the app's own server, not by the page, and the only host it will download an update from is <code>webill.wefik.in</code> over HTTPS. Google Drive is called from the page.</p>
 </section>
 
 <section id="no-tracking">
@@ -80,14 +78,13 @@ export default [
 </section>
 
 <section id="why-free">
-<h2>Why is it free? What is the catch?</h2>
-<p>There is no catch, and your data is not the product.</p>
+<h2>Who sees your data?</h2>
+<p>Nobody outside this computer, unless you send it somewhere yourself.</p>
 <ul>
-  <li><strong>It stays free, forever.</strong> There will be no paid version, no locked features, no ads and no tracking. And because the code is open source under the MIT licence, the app you have today can always be used, copied and kept by anyone, even if we stopped working on it. Nobody can take it away or start charging you for it.</li>
-  <li><strong>It costs very little to keep going.</strong> The app runs on your computer, so there are no servers and no cloud bills for us to pay.</li>
-  <li><strong>How we earn.</strong> Free GST Billing is made by DiceCodes, a small software company in India. We earn from paid work for businesses that want it (custom features, setup and moving data in, support plans) and from people who choose to support the project. See <a href="support.html">Support &amp; About</a>.</li>
-  <li><strong>Tracking you would gain us nothing.</strong> We do not sell ads or data, so there is nothing to collect. Collecting your data would also break the one promise the app is built on.</li>
-  <li><strong>The code is public</strong>, so this can be checked, not just believed.</li>
+  <li><strong>There is no WEBILL cloud.</strong> The app runs on your own computer and writes your books to your own data folder. ${SITE.publisher.name} runs no server that holds them, so there is nothing for us to look at, lose or be asked to hand over.</li>
+  <li><strong>No tracking, no analytics, no ads.</strong> Nothing about how you use the app is collected or sent anywhere.</li>
+  <li><strong>Built and owned by ${SITE.publisher.name}.</strong> WEBILL is ${SITE.publisher.legal}'s own software, not a service rented from another company. No outside vendor can change the terms, start charging, or decide what the app may do with your books. See <a href="support.html#ownership">Ownership and licence</a>.</li>
+  <li><strong>It goes online for very little.</strong> Exactly which addresses the app may contact, and why, is in <a href="#what-it-connects-to">the list above</a>. Offline mode stops even those.</li>
 </ul>
 </section>
 
@@ -124,28 +121,27 @@ export default [
 </ol>
 </section>
 
-<section id="open-source">
-<h2>What "open source" means here</h2>
-<p>Open source means the full program code is public. Free GST Billing's code is on <a href="${SITE.repo}">GitHub</a> under the MIT licence. Anyone (you, your IT person, a developer friend, a security researcher) can read every line and see exactly what it does. Nothing is hidden.</p>
-<p>That is the opposite of a risk: a closed program asks you to trust it, while this one lets you check it. Many people look at the code, and problems they find are reported in public.</p>
-<h3>How a careful user can check</h3>
+<section id="code-and-trust">
+<h2>You cannot read the code — what you can still check</h2>
+<p>WEBILL is ${SITE.publisher.legal}'s own software and its code is not published, so "read it yourself" is not on offer here. What the app does with your data is still something you can watch from the outside, without taking anyone's word for it.</p>
 <ul>
-  <li><strong>Read the code.</strong> The places to look: <code>server.js</code> (the built-in server, and the only outgoing call it makes: the update check), <code>src/</code> (the screens), <code>src/index.html</code> (the list of addresses the page may contact), and <code>install.ps1</code> / <code>install.sh</code> (the install line).</li>
-  <li><strong>Read the install line before running it.</strong> Open the address in the install line in your browser: it is a plain text script you can read.</li>
-  <li><strong>Watch the network.</strong> Your IT person can watch the computer's connections while the app runs and compare them with the <a href="#what-it-connects-to">list above</a>.</li>
-  <li><strong>Build it yourself.</strong> The release ZIP is made from this same public code with one command, <code>npm run release:zip</code>. A developer can run the app straight from the code (<code>npm install</code>, then <code>npm start</code>) instead of using our ZIP.</li>
+  <li><strong>Watch its connections.</strong> With Offline mode on, the app makes no connection outside your computer at all. <a href="#check-yourself">Check it yourself</a> above shows how to see that in Resource Monitor or Activity Monitor.</li>
+  <li><strong>Block it in the firewall.</strong> Block the app's <code>node.exe</code> outbound and keep using it. Everything but the update check carries on working, which shows nothing else needed the internet.</li>
+  <li><strong>Look at your own files.</strong> Your books are plain files in your data folder, not a sealed database. Open the <code>data</code> folder and you can see every invoice the app has saved, and copy the lot onto a USB disk whenever you like.</li>
+  <li><strong>Use it with the internet off.</strong> Pull the cable out and make an invoice, print it, take the PDF and open Reports. All of it works.</li>
 </ul>
+<p>Inside ${SITE.publisher.name}, the code and who may change it are ${SITE.publisher.name}'s own responsibility, which is the point of owning the product rather than renting it: a problem gets fixed by us, on our own schedule, without asking a vendor.</p>
 </section>
 
 <section id="install-safety">
 <h2>Is the install safe?</h2>
 <ul>
   <li><strong>No administrator rights.</strong> The install line puts the app in your own user folder (Windows: <code>%LOCALAPPDATA%\\Programs\\Free GST Billing</code>; Mac: <code>Applications</code> in your home folder). It does not change Windows system files, add a Windows service or ask for an admin password.</li>
-  <li><strong>From the official place only.</strong> The install line downloads the script and the app from this project's own GitHub page, over a secure (HTTPS) connection.</li>
+  <li><strong>From the official place only.</strong> The install line downloads the script and the app from <code>webill.wefik.in</code>, over a secure (HTTPS) connection, and the app will not take an update from any other address.</li>
   <li><strong>Your data is never touched.</strong> Installing over an existing copy backs up your data to <code>Documents\\FreeGSTBill Backups</code> first and replaces only the app's own files.</li>
 </ul>
 <h3>Why Windows or the Mac may show a warning for the ZIP</h3>
-<p>The app is <b>not code-signed</b>. A signing certificate costs a few hundred dollars every year, and this app is free. So when you open the downloaded ZIP's launcher, Windows may show <b>"Windows protected your PC"</b> and a Mac may say it <b>cannot check the app</b>. That message means "this program is not signed by a paid certificate". It does not mean a virus was found. See <a href="install.html#windows-protected">"Windows protected your PC"</a>.</p>
+<p>The app is <b>not code-signed</b>. So when you open the downloaded ZIP's launcher, Windows may show <b>"Windows protected your PC"</b> and a Mac may say it <b>cannot check the app</b>. That message means "this program is not signed by a paid certificate". It does not mean a virus was found. See <a href="install.html#windows-protected">"Windows protected your PC"</a>.</p>
 <p>The one-line install shows no such warning because Windows and macOS put that check only on files marked as downloaded from the internet. Browsers add that mark; PowerShell and Terminal, which the install line uses, do not. It is not because the app was approved or certified by Microsoft or Apple; it was not.</p>
 </section>
 
@@ -162,14 +158,14 @@ export default [
 <section id="problem-reports">
 <h2>Problem reports</h2>
 <p>When something goes wrong, the app notes it in the <a href="troubleshooting.html#problem-log">Problem log</a> on your computer. Nothing is sent anywhere by itself.</p>
-<p>Only when <i>you</i> click ${ui('Report')} does it open a GitHub problem form in your browser, filled in with the error and your app, browser and computer type. Before that, private details are removed: GSTIN, PAN, phone numbers, email addresses, UPI IDs, IFSC codes, long numbers such as bank account numbers, and your Windows user name. You see the form before anything is posted, and it is posted only if you submit it on GitHub.</p>
+<p>Only when <i>you</i> click ${ui('Report')} does it open an email to ${SITE.supportEmail}, filled in with the error and your app, browser and computer type. Before that, private details are removed: GSTIN, PAN, phone numbers, email addresses, UPI IDs, IFSC codes, long numbers such as bank account numbers, and your Windows user name. You see the whole message before anything leaves, and it is sent only if you send it.</p>
 </section>
 
 <section id="updates-and-security-fixes">
 <h2>Updates and security fixes</h2>
 <ul>
   <li><strong>Regular updates.</strong> New features come once a month and bug fixes every week, with urgent fixes sooner. The app tells you when one is ready; see <a href="update.html">Updating</a>.</li>
-  <li><strong>Watched for known problems.</strong> GitHub's security alerts (Dependabot) watch the code libraries the app uses, and a known security problem in one of them is fixed in an update.</li>
+  <li><strong>Watched for known problems.</strong> The code libraries the app uses are watched for published vulnerabilities, and a known security problem in one of them is fixed in an update.</li>
   <li><strong>Only what the app needs.</strong> The download contains the built app and only the packages its server needs to run. Developer tools are left out.</li>
 </ul>
 </section>
@@ -177,7 +173,7 @@ export default [
 <section id="what-you-should-do">
 <h2>What you should do</h2>
 <ul>
-  <li><strong>Download only from the official places</strong>: this project's <a href="${SITE.repo}">GitHub page</a> or the install line on these pages (<code>dicecodes.com</code>). Copies on other websites, on YouTube links or forwarded on WhatsApp are not ours and may have been changed.</li>
+  <li><strong>Download only from the official place</strong>: <a href="${SITE.site}">${new URL(SITE.site).host}</a>, or the install line on these pages. A copy from anywhere else — another website, a YouTube link, forwarded on WhatsApp — is not ours and may have been changed.</li>
   <li><strong>Keep Windows or macOS up to date</strong>, and keep its built-in antivirus on.</li>
   <li><strong>Put a password on your computer account</strong>, and turn on the app's PIN lock if others use the same PC.</li>
   <li><strong>Keep a backup copy on another drive</strong> or a USB disk (see <a href="backup.html#backup-copy">Keeping a copy somewhere else</a>).</li>
@@ -189,10 +185,9 @@ export default [
 <h2>Found a security problem?</h2>
 <p>Please report it privately, not in a public issue, so it can be fixed before anyone misuses it:</p>
 <ul>
-  <li><strong>GitHub private report</strong> (preferred): the <a href="${SITE.repo}/security/advisories/new">Report a vulnerability</a> button on the project's Security tab.</li>
-  <li><strong>Email</strong>: Contact@dicecodes.com with <code>SECURITY</code> in the subject.</li>
+  <li><strong>Email</strong>: <a href="mailto:${SITE.supportEmail}">${SITE.supportEmail}</a> with <code>SECURITY</code> in the subject. Please do not post it in a group chat or anywhere public.</li>
 </ul>
-<p>Use made-up data when you describe it, never real invoices or GSTINs. The full policy is in <a href="${SITE.repo}/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+<p>Use made-up data when you describe it, never real invoices or GSTINs. The full policy is in <b>SECURITY.md</b>, which ships with the app.</p>
 </section>
 `,
 },

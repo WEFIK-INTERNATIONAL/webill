@@ -2,19 +2,23 @@
 // runs a downloaded Setup (server.js updateWithSetup). The Setup is not signed
 // yet (Authenticode signing is planned), so these checks are what stands
 // between a download and running it:
-//   - https only, and only from GitHub's release hosts (every redirect too);
-//   - the asset of THIS repository's latest release, by its exact name;
-//   - the size GitHub's API gives for that asset;
-//   - the SHA-256 GitHub publishes for it (asset "digest"), when it does;
+//   - https only, and only from WEFIK's own release host (every redirect too);
+//   - the asset of the latest release, by its exact name;
+//   - the size the release API gives for that asset;
+//   - the SHA-256 published for it (asset "digest"), when there is one;
 //   - a Windows program ("MZ").
+//
+// WEBILL is distributed by WEFIK, not from a public code host, so the
+// allowlist below names webill.wefik.in and nothing else. Keep it that way:
+// it is the only thing deciding which bytes this machine is willing to run.
 //
 // Standalone on purpose (Node built-ins only): server.js imports it and the
 // release ZIP ships it (build-release-zip.mjs).
 import crypto from 'crypto';
 
-export const SETUP_NAME = 'Free-GST-Billing-Windows-Setup.exe';
-const REPO_DOWNLOADS = 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/download/';
-export const DOWNLOAD_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
+export const SETUP_NAME = 'WEBILL-Windows-Setup.exe';
+const REPO_DOWNLOADS = 'https://webill.wefik.in/download/';
+export const DOWNLOAD_HOSTS = ['webill.wefik.in'];
 
 export function allowedDownloadUrl(url) {
   try {
@@ -36,7 +40,7 @@ export function setupAssetFrom(release) {
 
 export function checkSetupBytes(buf, { size, sha256 } = {}) {
   if (!buf || buf.length < 2 || buf.toString('latin1', 0, 2) !== 'MZ') return { ok: false, problem: 'The download is not a Windows program.' };
-  if (size && buf.length !== size) return { ok: false, problem: `The download is ${buf.length} bytes; GitHub says ${size}.` };
+  if (size && buf.length !== size) return { ok: false, problem: `The download is ${buf.length} bytes; the release says ${size}.` };
   if (sha256) {
     const got = crypto.createHash('sha256').update(buf).digest('hex');
     if (got !== sha256.toLowerCase()) return { ok: false, problem: 'The download does not match the SHA-256 published with the release.' };

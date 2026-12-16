@@ -1,15 +1,15 @@
 #!/bin/sh
-# Free GST Billing - opens the app for the user who clicked it.
-# Used by the .deb (/opt/free-gst-billing, /usr/bin/free-gst-billing) and as
+# WEBILL - opens the app for the user who clicked it.
+# Used by the .deb (/opt/webill, /usr/bin/webill) and as
 # the AppImage's AppRun. No root, no system service: the server runs as this
 # user and answers 127.0.0.1 only.
 #
-# The program folder is read-only. The books live in FGSB_HOME, by default
-# ~/.local/share/free-gst-billing-data. (Not ~/.local/share/free-gst-billing:
+# The program folder is read-only. The books live in WEBILL_HOME, by default
+# ~/.local/share/webill-data. (Not ~/.local/share/webill:
 # the one-line ZIP install keeps its own copy there, and an earlier copy is
 # never written to.)
 #
-# FGSB_NO_BROWSER=1 starts the server and opens no window (tests, headless).
+# WEBILL_NO_BROWSER=1 starts the server and opens no window (tests, headless).
 # Plain POSIX sh, ASCII only.
 
 APP=$(CDPATH='' cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd -P)
@@ -18,16 +18,16 @@ NODE="$APP/node/bin/node"
 LD_LIBRARY_PATH="$APP/node/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export LD_LIBRARY_PATH
 KIND=$(cat "$APP/install-kind.txt" 2>/dev/null)
-FGSB_HOME=${FGSB_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/free-gst-billing-data}
-export FGSB_HOME
+WEBILL_HOME=${WEBILL_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/webill-data}
+export WEBILL_HOME
 
-has_screen() { [ -z "${FGSB_NO_BROWSER:-}" ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; }
+has_screen() { [ -z "${WEBILL_NO_BROWSER:-}" ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; }
 
 problem() {
-  msg="Free GST Billing could not start: $1"
+  msg="WEBILL could not start: $1"
   printf '  %s\n' "$msg" >&2
   if has_screen && command -v zenity >/dev/null 2>&1; then
-    zenity --error --no-markup --title='Free GST Billing' --text="$msg" >/dev/null 2>&1
+    zenity --error --no-markup --title='WEBILL' --text="$msg" >/dev/null 2>&1
   fi
   exit 1
 }
@@ -35,20 +35,20 @@ problem() {
 [ -x "$NODE" ] || problem "its files are incomplete ($NODE is missing). Install the package again."
 
 # First run: say where an earlier copy's books are. Nothing is moved.
-if [ ! -d "$FGSB_HOME/data" ]; then
-  mkdir -p "$FGSB_HOME" || problem "the folder $FGSB_HOME could not be created."
-  NOTE=$("$NODE" "$APP/linux/old-installs.mjs" "$HOME" "$FGSB_HOME" 2>/dev/null)
+if [ ! -d "$WEBILL_HOME/data" ]; then
+  mkdir -p "$WEBILL_HOME" || problem "the folder $WEBILL_HOME could not be created."
+  NOTE=$("$NODE" "$APP/linux/old-installs.mjs" "$HOME" "$WEBILL_HOME" 2>/dev/null)
   if [ -n "$NOTE" ]; then
     printf '\n%s\n\n' "$NOTE"
     if has_screen && command -v zenity >/dev/null 2>&1; then
-      zenity --info --no-wrap --no-markup --title='Free GST Billing' --text="$NOTE" >/dev/null 2>&1 &
+      zenity --info --no-wrap --no-markup --title='WEBILL' --text="$NOTE" >/dev/null 2>&1 &
     fi
   fi
 fi
 
 # The server writes the port it really got (another program may hold ours).
 read_port() {
-  PORT=$(tr -cd '0-9' < "$FGSB_HOME/data/port.txt" 2>/dev/null)
+  PORT=$(tr -cd '0-9' < "$WEBILL_HOME/data/port.txt" 2>/dev/null)
   [ -n "$PORT" ] || PORT=47371
   URL="http://localhost:$PORT/"
 }
@@ -58,31 +58,31 @@ read_port() {
 ours() {
   "$NODE" -e "fetch('http://127.0.0.1:$PORT/api/control-panel/status').then((r) => r.json())
     .then((s) => process.exit(s.dataFolder === require('path').resolve(process.argv[1], 'data') ? 0 : 1))
-    .catch(() => process.exit(1))" "$FGSB_HOME" 2>/dev/null
+    .catch(() => process.exit(1))" "$WEBILL_HOME" 2>/dev/null
 }
 
 PID=''
 read_port
 if ! ours; then
-  printf '  Starting Free GST Billing...\n'
-  cd "$FGSB_HOME" || problem "the folder $FGSB_HOME could not be opened."
+  printf '  Starting WEBILL...\n'
+  cd "$WEBILL_HOME" || problem "the folder $WEBILL_HOME could not be opened."
   if [ "$KIND" = appimage ]; then
-    "$NODE" "$APP/server.js" > "$FGSB_HOME/last-start.log" 2>&1 &
+    "$NODE" "$APP/server.js" > "$WEBILL_HOME/last-start.log" 2>&1 &
     PID=$!
   else
-    nohup "$NODE" "$APP/server.js" > "$FGSB_HOME/last-start.log" 2>&1 &
+    nohup "$NODE" "$APP/server.js" > "$WEBILL_HOME/last-start.log" 2>&1 &
   fi
   i=0
   while ! ours; do
     i=$((i + 1))
-    [ "$i" -gt 90 ] && problem "it did not answer in 90 seconds. See $FGSB_HOME/last-start.log"
+    [ "$i" -gt 90 ] && problem "it did not answer in 90 seconds. See $WEBILL_HOME/last-start.log"
     sleep 1
     read_port
   done
 fi
 
-if [ -n "${FGSB_NO_BROWSER:-}" ] || ! has_screen; then
-  printf '  Free GST Billing is running at %s\n  Books: %s\n' "$URL" "$FGSB_HOME"
+if [ -n "${WEBILL_NO_BROWSER:-}" ] || ! has_screen; then
+  printf '  WEBILL is running at %s\n  Books: %s\n' "$URL" "$WEBILL_HOME"
 else
   opened=''
   for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge microsoft-edge-stable brave-browser; do

@@ -1,34 +1,33 @@
 # Security Policy
 
-Free GST Billing Software handles invoices, GSTINs and client records for
-real businesses. Reports are taken seriously.
+WEBILL holds WEFIK's own invoices, GSTINs and client records. Reports are
+taken seriously.
+
+WEBILL is proprietary software owned by WEFIK International and is not
+published. If you are reading this outside WEFIK, you have a copy that was not
+meant to leave it: please tell us at support@wefik.in rather than passing it on.
 
 ## Supported versions
 
-This is a single-maintainer project that ships as a downloadable ZIP.
-Only the **latest release** receives security fixes — there are no
-maintained back-branches, and fixes are not backported.
+WEBILL ships as a downloadable package from <https://webill.wefik.in>. Only
+the **latest release** receives security fixes — there are no maintained
+back-branches, and fixes are not backported.
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release ([see Releases](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest)) | ✅ |
+| Latest release ([downloads](https://webill.wefik.in/download/latest)) | ✅ |
 | Anything older | ❌ — please update first |
 
 If you are reporting against an older build, please confirm it still
 happens on the latest release. Updating is the launcher's **Update**
-button, or a manual ZIP download.
+button, or a manual download.
 
 ## Reporting a vulnerability
 
-**Do not open a public issue for a security problem.**
+**Do not discuss a security problem in a group chat, a ticket other people
+can read, or anywhere public.**
 
-Two private options:
-
-1. **GitHub private reporting** (preferred) — the
-   [Report a vulnerability](https://github.com/IamRamgarhia/Free-GST-Billing-Software/security/advisories/new)
-   button on the Security tab. Keeps everything in one thread and lets us
-   credit you on the published advisory.
-2. **Email** — Contact@dicecodes.com, with `SECURITY` in the subject.
+Email **support@wefik.in** with `SECURITY` in the subject.
 
 Please include:
 
@@ -49,9 +48,8 @@ Reproduce with dummy data.
 | Initial assessment (valid / not / severity) | within 14 days |
 | Fix released for a confirmed high or critical issue | as soon as practical, typically the next release |
 
-This is maintained by one person alongside other work — these are honest
-targets, not a commercial SLA. If you have not heard back in 14 days,
-please chase; it means the message was missed, not ignored.
+These are honest targets, not a commercial SLA. If you have not heard back in
+14 days, please chase; it means the message was missed, not ignored.
 
 If a report is declined you will get a reason, not silence.
 
@@ -89,7 +87,7 @@ service, so the threat model is not a typical web app's.
 - Vulnerabilities only in `devDependencies`, which are not shipped to
   users (`npm run release:zip` ships runtime dependencies only)
 - Automated scanner output with no working proof of concept
-- Social engineering, or reports about a fork or modified build
+- Social engineering, or reports about a modified build
 
 ## Disclosure
 
@@ -97,16 +95,15 @@ Coordinated disclosure. Please give a reasonable window to ship a fix
 before publishing — users have to download and install an update by hand,
 so a fix in `main` is not yet a fix on anyone's computer.
 
-Reporters are credited by name or handle in the release notes and the
-advisory, unless you would rather stay anonymous.
+Reporters are credited in the release notes unless they would rather not be.
 
 ## For users
 
-- Download **only** from
-  [this repository's Releases page](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases).
-  Copies hosted anywhere else are not published by us and have not been
-  checked.
+- Download **only** from <https://webill.wefik.in/download>. The app itself
+  will download an update from that host and no other
+  (`src/utils/setupDownload.js`). A copy hosted anywhere else was not published
+  by us and has not been checked.
 - Keep automatic backups on — the updater writes one to
-  `Documents\FreeGSTBill Backups\` before applying any update.
+  `Documents\WEBILL Backups\` before applying any update.
 - Your data never leaves your machine unless you explicitly export it or
   turn on Google Drive backup.

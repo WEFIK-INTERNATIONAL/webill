@@ -1,7 +1,7 @@
 // v1.10.86 - "What's new" in a few slides, once after the app is updated
 // (Filee-style; maintainer's pick for 21 Nov). Built from the CHANGELOG.md that
 // ships with the app: the main titles only, Added first, then Fixed, then the
-// rest, and a last slide with "Read the full notes" (GitHub) and Done.
+// rest, and a last slide with Done.
 //
 // Shown when this browser's "last version seen" is older than the running
 // version. A new install stores the version silently (the welcome screens are
@@ -16,10 +16,7 @@ import { parseChangelog, whatsNewSlides, shouldShowWhatsNew } from '../utils/cha
 import { getPrintSettings } from '../utils/printSettings';
 import { APP_VERSION } from '../utils/problemLog';
 
-export const SEEN_KEY = 'freegstbill_lastSeenVersion';
-const REPO = 'https://github.com/IamRamgarhia/Free-GST-Billing-Software';
-const notesUrl = (version) => `${REPO}/releases/tag/v${encodeURIComponent(version)}`;
-
+export const SEEN_KEY = 'webill_lastSeenVersion';
 // v1.10.88 - a thank-you slide for a version, written here (the CHANGELOG
 // slides are built from its titles only). Shown first, with a button to
 // Support & About when the app can open it.
@@ -108,7 +105,6 @@ export default function WhatsNewSlides({ entry, onClose, onOpenSupport }) {
             : <button type="button" className="btn btn-secondary" onClick={onClose} title="Close what's new">Skip</button>}
           {last ? (
             <div className="wns-actions-end">
-              <a className="btn btn-secondary" href={notesUrl(entry.version)} target="_blank" rel="noopener noreferrer" title="Open every change in this update on GitHub">Read the full notes</a>
               <button type="button" className="btn btn-primary" onClick={onClose} title="Close what's new">Done</button>
             </div>
           ) : <button type="button" className="btn btn-primary" onClick={() => go(at + 1)} title="Go to the next slide">Next</button>}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free GST Billing Software - Control Panel</title>
+  <title>WEBILL - Control Panel</title>
   <link rel="icon" type="image/svg+xml" href="public/favicon.svg">
   <style>
     * { box-sizing: border-box; }
@@ -11,8 +11,8 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #eef2f7;
-      color: #0f172a;
+      background: #edefec;
+      color: #1c1c1c;
       padding: 2.5rem 1rem;
       display: flex;
       align-items: flex-start;
@@ -24,13 +24,13 @@
       font-size: 1.6rem;
       font-weight: 700;
       margin: 0 0 0.25rem;
-      color: #1e40af;
+      color: #3f5c10;
     }
-    header p { margin: 0; font-size: 0.88rem; color: #64748b; }
+    header p { margin: 0; font-size: 0.88rem; color: #5e5e5e; }
 
     .card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e1e3e1;
       border-radius: 12px;
       padding: 1.5rem;
       box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
@@ -44,8 +44,8 @@
       padding: 0.95rem 1.1rem;
       border-radius: 10px;
       margin-bottom: 1rem;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
+      border: 1px solid #e1e3e1;
+      background: #f9f9f9;
     }
     .status strong { font-size: 1rem; display: block; }
     .status small { font-size: 0.78rem; opacity: 0.85; display: block; margin-top: 2px; }
@@ -73,27 +73,27 @@
       justify-content: center;
       gap: 0.5rem;
       padding: 0.85rem 1rem;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e1e3e1;
       border-radius: 10px;
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      color: #0f172a;
+      color: #1c1c1c;
       background: #ffffff;
     }
-    .btn:hover { background: #f1f5f9; }
+    .btn:hover { background: #edefec; }
     .btn[aria-disabled="true"] {
       opacity: 0.45;
       cursor: not-allowed;
       pointer-events: none;
     }
     .btn-primary {
-      background: #1e40af;
+      background: #3f5c10;
       color: #ffffff;
-      border-color: #1e40af;
+      border-color: #3f5c10;
     }
-    .btn-primary:hover { background: #1e3a8a; }
+    .btn-primary:hover { background: #2c410a; }
     .btn-danger { color: #b91c1c; border-color: #fecaca; }
     .btn-danger:hover { background: #fef2f2; }
 
@@ -104,33 +104,33 @@
       font-size: 0.85rem;
       margin: 0;
     }
-    .info-grid dt { color: #64748b; font-weight: 500; }
+    .info-grid dt { color: #5e5e5e; font-weight: 500; }
     .info-grid dd {
       margin: 0;
-      color: #0f172a;
+      color: #1c1c1c;
       font-family: "Consolas", "Menlo", monospace;
       font-size: 0.82rem;
       word-break: break-all;
     }
 
-    details { margin-top: 0.85rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+    details { margin-top: 0.85rem; border-top: 1px solid #e1e3e1; padding-top: 0.5rem; }
     details summary {
       cursor: pointer;
       padding: 0.4rem 0;
       font-size: 0.85rem;
       font-weight: 600;
-      color: #475569;
+      color: #5e5e5e;
     }
-    details summary:hover { color: #0f172a; }
+    details summary:hover { color: #1c1c1c; }
     details .help {
       font-size: 0.82rem;
-      color: #475569;
+      color: #5e5e5e;
       line-height: 1.55;
       padding: 0.4rem 0;
     }
     details ol { margin: 0.5rem 0 0.5rem 1.2rem; padding: 0; }
     details code {
-      background: #f1f5f9;
+      background: #edefec;
       padding: 1px 6px;
       border-radius: 4px;
       font-size: 0.85em;
@@ -139,10 +139,10 @@
     footer {
       text-align: center;
       font-size: 0.75rem;
-      color: #64748b;
+      color: #5e5e5e;
       margin-top: 1.25rem;
     }
-    footer a { color: #1e40af; text-decoration: none; }
+    footer a { color: #3f5c10; text-decoration: none; }
 
     .nojs-warning {
       background: #fef2f2;
@@ -158,7 +158,7 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Free GST Billing Software</h1>
+      <h1>WEBILL</h1>
       <p>Control Panel - start, stop, and open your local billing app</p>
     </header>
 
@@ -187,10 +187,10 @@
         <a id="open-app" class="btn btn-primary btn-primary-full" href="#" target="_blank" rel="noopener" aria-disabled="true">
           Open Billing App
         </a>
-        <a id="start-btn" class="btn" href="freegstbill://run">
+        <a id="start-btn" class="btn" href="webill://run">
           Start Server
         </a>
-        <a id="stop-btn" class="btn btn-danger" href="freegstbill-stop://run" aria-disabled="true">
+        <a id="stop-btn" class="btn btn-danger" href="webill-stop://run" aria-disabled="true">
           Stop Server
         </a>
       </div>
@@ -210,11 +210,11 @@
         <div class="help">
           <p>Try these in order:</p>
           <ol>
-            <li>Click <strong>Start Server</strong> above. Your browser may ask to allow <code>freegstbill://</code> - click Allow.</li>
+            <li>Click <strong>Start Server</strong> above. Your browser may ask to allow <code>webill://</code> - click Allow.</li>
             <li>If nothing happens after 30 seconds, open the install folder and double-click <code>Start FreeGSTBill.bat</code> directly. A small black window should appear briefly.</li>
             <li>If you see "Node.js is not installed", run <code>Install FreeGSTBill.bat</code> first.</li>
             <li>If the port is busy, open <code>data\port.txt</code> in Notepad to see which port the app picked, or delete that file and restart to let the server pick a fresh one.</li>
-            <li>Still stuck? Email <a href="mailto:Contact@dicecodes.com">Contact@dicecodes.com</a> or open a <a href="https://github.com/IamRamgarhia/Free-GST-Billing-Software/issues" target="_blank" rel="noopener">GitHub issue</a>.</li>
+            <li>Still stuck? Email <a href="mailto:support@wefik.in">support@wefik.in</a> or open a <a href="https://webill.wefik.in/support" target="_blank" rel="noopener">GitHub issue</a>.</li>
           </ol>
           <p><strong>Tip:</strong> Press <kbd>F12</kbd> to open browser developer tools and check the Console tab for any errors. Share what you see if you ask for support.</p>
         </div>
@@ -222,9 +222,9 @@
     </div>
 
     <footer>
-      Free GST Billing Software &middot; MIT Licensed &middot;
-      <a href="https://github.com/IamRamgarhia/Free-GST-Billing-Software" target="_blank" rel="noopener">GitHub</a> &middot;
-      made by <a href="https://dicecodes.com" target="_blank" rel="noopener">DiceCodes</a>
+      WEBILL &middot; &copy; 2026 WEFIK International. All rights reserved. &middot;
+      <a href="https://webill.wefik.in/docs/" target="_blank" rel="noopener">Documentation</a> &middot;
+      a <a href="https://wefik.in" target="_blank" rel="noopener">WEFIK</a> product
     </footer>
   </div>
 
@@ -264,7 +264,7 @@
       var currentInterval = 2000; // ms; grows on failure, resets on success
 
       try {
-        var cached = window.sessionStorage && sessionStorage.getItem('fgsb_port');
+        var cached = window.sessionStorage && sessionStorage.getItem('webill_port');
         if (cached) {
           var n = parseInt(cached, 10);
           if (n >= 1024 && n <= 65535) activePort = n;
@@ -360,7 +360,7 @@
         return findRunningPort().then(function (hit) {
           if (hit) {
             activePort = hit.port;
-            try { sessionStorage.setItem('fgsb_port', String(hit.port)); } catch (e) {}
+            try { sessionStorage.setItem('webill_port', String(hit.port)); } catch (e) {}
             // Success — reset backoff, poll every 2s
             consecutiveFailures = 0;
             currentInterval = 2000;
@@ -372,7 +372,7 @@
             // Failure — increment counter, back off exponentially, and
             // eventually stop auto-polling. User then uses "Retry now".
             consecutiveFailures += 1;
-            var detailMsg = 'Click "Start Server" — your browser may ask to allow freegstbill://. Click Allow.';
+            var detailMsg = 'Click "Start Server" — your browser may ask to allow webill://. Click Allow.';
             if (consecutiveFailures === 1) currentInterval = 5000;
             else if (consecutiveFailures === 2) currentInterval = 15000;
             else if (consecutiveFailures >= 3) {

@@ -39,14 +39,14 @@ export default [
 
 <section id="welcome-card">
 <h2>The welcome note</h2>
-<p>A new install shows a large note at the top: <b>Thank you for choosing Free GST Billing</b>. It says the app is free for good, your data stays on your own computer and works offline, new features come every month and bug fixes every week, and support is welcome but never needed.</p>
+<p>A new set of books shows a note at the top: <b>Welcome to WEBILL</b>. It says what the app is for and lists the three things worth doing first: fill in <b>Settings &rarr; Business</b>, raise your first invoice, and keep backups on.</p>
 <table>
   <tr><th>Button</th><th>What it does</th></tr>
-  <tr><td>${ui('Support with any amount')}</td><td>Opens <a href="shortcuts.html#support">Support &amp; About</a>, where you can pay any amount by <a href="support.html#upi">UPI</a>. Nothing is charged unless you pay yourself.</td></tr>
-  <tr><td>${ui('Share on WhatsApp')}</td><td>Opens WhatsApp with a short message about the app and its download link, so you can send it to a friend or your CA.</td></tr>
-  <tr><td>${ui('Start billing')} or ${ui('✕')}</td><td>Closes the note for good on this computer and browser.</td></tr>
+  <tr><td>${ui('Create your first invoice')}</td><td>Closes the note and opens <a href="invoices.html">New invoice</a>.</td></tr>
+  <tr><td>${ui('Read the guide')}</td><td>Opens this documentation in your browser.</td></tr>
+  <tr><td>${ui('Dismiss')} or ${ui('✕')}</td><td>Closes the note for good on this computer and browser.</td></tr>
 </table>
-<p>It shows only while the business has fewer than 10 documents. From 10 on, the smaller <a href="#support-card">support card</a> takes its place, so the two never show together.</p>
+<p>It shows only while the business has fewer than 10 documents, and disappears by itself after that.</p>
 </section>
 
 <section id="getting-started">
@@ -71,24 +71,6 @@ export default [
 <figure><img src="${img('getting-started.png')}" alt="The Getting started list with three of four steps done"></figure>
 <div class="note tip"><strong>Something wrong?</strong>
 <p>A step stays unticked after you did it? Make sure you clicked ${ui('Save')} in Settings (see <a href="settings.html#save-bar">Saving your changes</a>), then come back to the Dashboard: the list is checked again each time the Dashboard opens. The bank step needs an account number or a UPI ID, not only a bank name.</p></div>
-</section>
-
-<section id="support-card">
-<h2>The support card</h2>
-<p>It shows once a week, on one day, then stays away for 7 days. Once the business has 10 or more documents, and the Getting started list is finished or hidden, a small card at the top shows how many invoices you have made with the app, a different short line each week about how the app is kept free, and, when the computer is online, how much users have given so far (with a progress bar when there is a goal).</p>
-<table>
-  <tr><th>Button</th><th>What it does</th></tr>
-  <tr><td>${ui('Support with UPI')}</td><td>Opens <a href="shortcuts.html#support">Support &amp; About</a>, and hides the card for the rest of the day.</td></tr>
-  <tr><td>${ui('Not now')}</td><td>Hides it for the rest of the day; it comes back next week.</td></tr>
-  <tr><td>${ui('Hide for 30 days')}</td><td>Hides it for a month.</td></tr>
-</table>
-<p><b>After a big moment.</b> Right after your first GSTR-1 file (JSON or Excel) is downloaded, your 100th invoice (tax invoices and bills of supply, not cancelled), a backup is restored, or the books are closed for a period, the card shows a one-time thank-you instead, with ${ui('Support with any amount')} (opens Support &amp; About), ${ui('Share on WhatsApp')} and ${ui('Not now')}. Each of these shows only once, and on that day it is the only support card. On a morning the weekly <a href="#star-banner">star or support window</a> shows, both cards wait for the next day.</p>
-<p>It never blocks your work, is never a pop-up, and is never printed on an invoice. It is remembered per browser, so a different browser or computer may show it again.</p>
-</section>
-
-<section id="star-banner">
-<h3>The weekly "star or support" window</h3>
-<p>Once a week, the first time you open the app in the morning (5 am to noon), a small window asks: <b>Enjoying Free GST Billing?</b> A star on GitHub or any amount by UPI keeps it free for every business. ${ui('⭐ Star on GitHub')} opens the app's GitHub page (a free account is needed to give a star), ${ui('Support with UPI')} opens <a href="support.html">Support &amp; About</a>, ${ui('Share on WhatsApp')} opens WhatsApp with a short message about the app, ${ui('Already did ✓')} stops the star part (a support-only note then comes once a month), and ${ui('Later')} (or Esc, or a click outside) closes it until next week. If you do not open the app on a morning that week, it waits for the next morning you do. It never shows on the first day you use the app, over another window or the PIN screen, or on a paired phone, and on a day it shows the Dashboard's support card waits for the next day.</p>
 </section>
 
 <section id="overdue">
@@ -477,7 +459,7 @@ export default [
   <tr><td>${ui('Overdue (n)')}</td><td>Only overdue ones, for chasing payments</td></tr>
   <tr><td>${ui('Paid (n)')}</td><td>Only fully paid ones</td></tr>
 </table>
-<p>The number in brackets is how many will go in. Each invoice starts on a new A4 page; a long one takes as many pages as it needs. For more than five invoices, a message shows how far it has got; for more than 100 you are asked first, as it can take a minute. The file <code>freegstbill-invoices-25-2026-10-31.pdf</code> lands in your Downloads folder, and a message says how many were included.</p>
+<p>The number in brackets is how many will go in. Each invoice starts on a new A4 page; a long one takes as many pages as it needs. For more than five invoices, a message shows how far it has got; for more than 100 you are asked first, as it can take a minute. The file <code>webill-invoices-25-2026-10-31.pdf</code> lands in your Downloads folder, and a message says how many were included.</p>
 <div class="note tip"><strong>Something wrong?</strong>
 <p>"No overdue invoices to print": none in the list match; check the filters. "Could not generate any PDFs": see <a href="troubleshooting.html#print-blocked">Print does nothing, or "Print failed"</a>. To choose exactly which invoices go in, tick them and use ${ui('One merged PDF')} or ${ui('Separate PDFs (ZIP)')} instead (see below).</p></div>
 </section>
@@ -489,7 +471,7 @@ export default [
   <tr><th>Button</th><th>What it does</th></tr>
   <tr><td>${ui('Mark paid')}, ${ui('Mark unpaid')}, ${ui('Mark overdue')}</td><td>Change them all, after asking. Mark paid records a payment for each balance (note "Marked paid (bulk)"), and its question also asks how they were paid (the last mode you used is chosen; Cash also goes into the Cash book), so there is one question, not two. Mark unpaid takes such payments back, as the <a href="#status">status dropdown</a> does. Only tax invoices, bills of supply and composition bills change; ticked quotations or challans are left alone. Marking a cancelled invoice as anything brings it back and takes its stock out again.</td></tr>
   <tr><td>${ui('Send reminders')}</td><td>A WhatsApp payment reminder for the ticked invoices, one message per client, a client at a time. See <a href="#remind-all">Send Payment Reminders</a>.</td></tr>
-  <tr><td>${ui('Export JSON')}</td><td>Saves the ticked invoices to one file, such as <code>freegstbill-bills-3-2026-10-31.json</code>, which can be brought back with <a href="backup.html#export-import">Import</a> in Settings, Backup.</td></tr>
+  <tr><td>${ui('Export JSON')}</td><td>Saves the ticked invoices to one file, such as <code>webill-bills-3-2026-10-31.json</code>, which can be brought back with <a href="backup.html#export-import">Import</a> in Settings, Backup.</td></tr>
   <tr><td>${ui('Download PDF')}</td><td>Shown when one invoice is ticked: saves that invoice as a PDF. With two or more ticked, the next two buttons show instead.</td></tr>
   <tr><td>${ui('One merged PDF')}</td><td>Combines the ticked invoices into one PDF, one invoice per page, useful for your CA or for filing. Works like the <a href="#quick-print">Print menu</a>.</td></tr>
   <tr><td>${ui('Separate PDFs (ZIP)')}</td><td>One PDF file per ticked invoice, named by its invoice number (such as <code>INV-0012.pdf</code>), downloaded together in one ZIP, such as <code>invoices-26-2026-10-31.zip</code>. Open the ZIP to get the files.</td></tr>

@@ -1,17 +1,17 @@
-# Free GST Billing - Windows restore-from-backup.
+# WEBILL - Windows restore-from-backup.
 #
 # Prompts for a backup ZIP via a file-picker dialog. Snapshots
 # CURRENT data/ first as safety net, then puts the backup in its
 # place. Never destructive without a pre-restore snapshot.
 
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'Free GST Billing - Restore'
+$Host.UI.RawUI.WindowTitle = 'WEBILL - Restore'
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SystemDir = $ScriptDir
-# v1.10.84 - the books folder: FGSB_HOME, else home.txt, else this folder (as server.js).
+# v1.10.84 - the books folder: WEBILL_HOME, else home.txt, else this folder (as server.js).
 $HomeDir = $SystemDir
-if ($env:FGSB_HOME) { $HomeDir = $env:FGSB_HOME.Trim() }
+if ($env:WEBILL_HOME) { $HomeDir = $env:WEBILL_HOME.Trim() }
 elseif (Test-Path -LiteralPath (Join-Path $SystemDir 'home.txt')) {
   $h = [string](Get-Content -LiteralPath (Join-Path $SystemDir 'home.txt') -Encoding UTF8 -TotalCount 1)
   if ($h.Trim()) { $HomeDir = $h.Trim() }
@@ -28,21 +28,22 @@ Add-Type -AssemblyName System.Windows.Forms
 # it and the page said "Restoring..." for good. A hidden top-most owner window
 # brings the picker to the front.
 $docs = [Environment]::GetFolderPath('MyDocuments')
-# FGSB_RESTORE_ZIP skips the picker (the release tests use it).
-if ($env:FGSB_RESTORE_ZIP) { $zipPath = $env:FGSB_RESTORE_ZIP }
+# WEBILL_RESTORE_ZIP skips the picker (the release tests use it).
+if ($env:WEBILL_RESTORE_ZIP) { $zipPath = $env:WEBILL_RESTORE_ZIP }
 else {
   $owner = New-Object System.Windows.Forms.Form
   $owner.TopMost = $true
   $dlg = New-Object System.Windows.Forms.OpenFileDialog
-  $dlg.Title = 'Select a Free GST Billing backup ZIP'
+  $dlg.Title = 'Select a WEBILL backup ZIP'
   $dlg.Filter = 'ZIP files (*.zip)|*.zip'
   # v1.10.90 (ERR-120) - where the newest backup is (beside the books when
   # Windows does not allow Documents).
   $places = @((Join-Path $HomeDir 'backups'))
-  if ($docs) { $places += (Join-Path $docs 'FreeGSTBill Backups') }
+  # Both names: the folder WEBILL writes to now, and the one older installs used.
+  if ($docs) { $places += (Join-Path $docs 'WEBILL Backups'); $places += (Join-Path $docs 'FreeGSTBill Backups') }
   $newest = Get-ChildItem -Path ($places | ForEach-Object { Join-Path $_ '*.zip' }) -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
   if ($newest) { $dlg.InitialDirectory = $newest.DirectoryName }
-  elseif ($docs) { $dlg.InitialDirectory = Join-Path $docs 'FreeGSTBill Backups' }
+  elseif ($docs) { $dlg.InitialDirectory = Join-Path $docs 'WEBILL Backups' }
   $picked = $dlg.ShowDialog($owner)
   $owner.Dispose()
   if ($picked -ne 'OK') {
@@ -59,7 +60,7 @@ else {
 $stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
 # v1.10.90 - a name of its own: two restores in the same second shared one
 # folder, and one set of books could end up in the other.
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "fgsb-restore-$([Guid]::NewGuid().ToString('N'))"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "webill-restore-$([Guid]::NewGuid().ToString('N'))"
 Write-Host "  Reading $zipPath ..."
 try {
   Expand-Archive -LiteralPath $zipPath -DestinationPath $tmp -Force
@@ -92,7 +93,7 @@ if (-not $source) {
     Write-Host '  choose the backup ZIP that was inside:'
     $inner | ForEach-Object { Write-Host "    $($_.Name)" }
   } else {
-    Write-Host '  This ZIP does not look like a Free GST Billing backup.' -ForegroundColor Red
+    Write-Host '  This ZIP does not look like a WEBILL backup.' -ForegroundColor Red
     Write-Host '  A backup ZIP holds profile.json and folders such as bills and clients.'
   }
   Write-Host '  Nothing was changed.'
@@ -108,13 +109,13 @@ if (Test-Path -LiteralPath $dataDir) { $current = @(Get-ChildItem -LiteralPath $
 if ($current.Count -gt 0) {
   $backupsHome = $null
   $candidates = @()
-  if ($docs) { $candidates += (Join-Path $docs 'FreeGSTBill Backups') }
-  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'FreeGSTBill Backups') }
+  if ($docs) { $candidates += (Join-Path $docs 'WEBILL Backups'); $candidates += (Join-Path $docs 'FreeGSTBill Backups') }
+  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'WEBILL Backups') }
   $candidates += (Join-Path $HomeDir 'backups')
   foreach ($c in $candidates) {
     try {
       if (-not (Test-Path -LiteralPath $c)) { New-Item -ItemType Directory -Path $c -Force -ErrorAction Stop | Out-Null }
-      $probe = Join-Path $c ('.fgsb-write-test-' + [Guid]::NewGuid().ToString('N'))
+      $probe = Join-Path $c ('.webill-write-test-' + [Guid]::NewGuid().ToString('N'))
       Set-Content -LiteralPath $probe -Value 'ok' -ErrorAction Stop
       Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
       $backupsHome = $c

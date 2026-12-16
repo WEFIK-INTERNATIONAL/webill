@@ -52,3 +52,15 @@ docs-site/out/
 
 # Playwright MCP browser-tool scratch files
 .playwright-mcp/
+
+# Secrets. WEBILL is private, but a leaked key is a leaked key whoever can read
+# the repository: nothing here is ever committed, not even as an example.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+credentials.json

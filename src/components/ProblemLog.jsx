@@ -25,7 +25,7 @@ export default function ProblemLog() {
     return () => { live = false; };
   }, []);
 
-  const copy = async (text) => toast(await copyText(text) ? 'Copied. Paste it into an email or a GitHub issue.' : 'Could not copy. Select the text and press Ctrl+C.', 'info');
+  const copy = async (text) => toast(await copyText(text) ? 'Copied. Paste it into an email to WEFIK.' : 'Could not copy. Select the text and press Ctrl+C.', 'info');
   const copyAll = () => copy(items.slice().reverse().map(reportText).join('\n\n')
     + (serverLines?.length ? `\n\nServer log (last ${serverLines.length} lines):\n\`\`\`\n${serverLines.join('\n')}\n\`\`\`` : ''));
 
@@ -65,7 +65,7 @@ export default function ProblemLog() {
                   </span>
                   <span style={{ display: 'flex', gap: '0.35rem' }}>
                     <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem' }} onClick={() => copy(reportText(e))} title="Copy this problem's details">Copy</button>
-                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem' }} onClick={() => openReport(e)} title="Open GitHub to report this problem">Report</button>
+                    <button type="button" className="btn btn-secondary" style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem' }} onClick={() => openReport(e)} title="Email this problem to WEFIK">Report</button>
                   </span>
                 </li>
               );

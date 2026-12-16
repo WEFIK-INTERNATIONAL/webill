@@ -1,3 +1,5 @@
+import { SITE } from '../site.mjs';
+
 const ui = (s) => `<span class="ui">${s}</span>`;
 
 export default [
@@ -285,7 +287,7 @@ export default [
 <p>${ui('Change Logo')}, ${ui('Change Signature')} and ${ui('Change Stamp')} pick a new picture; the red bin on a picture removes it (save to keep the change). Saving a logo or signature also ticks <b>Show logo</b> and <b>Show signature</b> for new invoices.</p>
 <p><b>Tips for good pictures.</b> Large photos are made smaller for you (to 1024 pixels on the longer side). For the signature and stamp, a PNG with a transparent background looks best, so the paper shows through; sign on white paper, photograph it in good light, and crop it close. A logo photo (PNG or JPG) is saved with a white background, so it prints cleanly on any printer.</p>
 <p>On a long invoice the signature and stamp always move to the next page together, never split.</p>
-<p><b>Your name and logo in the menu.</b> Tick <b>Show my business name and logo in the app's menu</b> under the logo, then save: the top of the menu shows your logo (or your first letter) and business name instead of "GST Billing". With several businesses, it shows the one that is open. "by DiceCodes" stays under it. New installs ask this during the first setup.</p>
+<p><b>Your name and logo in the menu.</b> Tick <b>Show my business name and logo in the app's menu</b> under the logo, then save: the top of the menu shows your logo (or your first letter) and business name instead of "GST Billing". With several businesses, it shows the one that is open. "by WEFIK" stays under it. New installs ask this during the first setup.</p>
 <h3>Something wrong?</h3>
 <ul>
   <li><b>"Could not decode this image"</b>: often an iPhone photo in HEIC format. Share it as JPEG first, or set the iPhone camera to <i>Most Compatible</i>.</li>
@@ -324,7 +326,7 @@ export default [
   <li><b>It hides again</b> when you switch to another business, or when the app is opened again.</li>
   <li>Keep at least one business that is not hidden, so the app always has one to open.</li>
   <li>Five wrong PINs in a row make the next try wait 30 seconds.</li>
-  <li><b>Forgot the PIN?</b> It cannot be read back. Restore a backup made before the business was hidden, or ask for help on GitHub.</li>
+  <li><b>Forgot the PIN?</b> It cannot be read back. Restore a backup made before the business was hidden, or email ${SITE.supportEmail}.</li>
 </ul>
 <p>This hides a business from view. It does not encrypt it: its invoices stay in the books folder and in backups as before. To keep everyone out of the whole app, use the <a href="#lock">App lock</a>.</p>
 <h3>Adding a second business</h3>
@@ -529,13 +531,13 @@ export default [
 <ul>
   <li><b>"The two PINs do not match"</b> or <b>"The PIN must be 6 digits"</b>: type the same PIN, of the length you chose, in both boxes.</li>
   <li><b>"Current PIN is wrong"</b>: check Caps Lock is not the problem (PINs are digits only) and try again; after five tries, wait 30 seconds.</li>
-  <li><b>Forgot the PIN?</b> Open the Free-GST-Billing folder (where you start the app), make a new empty file there named <code>RESET-PIN</code>, and reload the app. The PIN is removed and the file deleted. Your invoices are not touched.</li>
+  <li><b>Forgot the PIN?</b> Open the WEBILL folder (where you start the app), make a new empty file there named <code>RESET-PIN</code>, and reload the app. The PIN is removed and the file deleted. Your invoices are not touched.</li>
 </ul>
 </section>
 
 <section id="privacy-internet">
 <h2>Privacy &amp; internet</h2>
-<p>On the ${ui('Privacy &amp; Security')} tab, the <b>Privacy &amp; internet</b> card says, in one table, everything the app uses the internet for and when. Tick <b>Offline mode</b> and the app never goes online by itself: no update check, no supporters list, no automatic copy of each PDF to Google Drive. ${ui('Check for Updates')} and other things you click still work when you click them. It also tells you how to check this yourself in two minutes. The full answer is on <a href="security.html#offline-mode">Is it safe?</a>.</p>
+<p>On the ${ui('Privacy &amp; Security')} tab, the <b>Privacy &amp; internet</b> card says, in one table, everything the app uses the internet for and when. Tick <b>Offline mode</b> and the app never goes online by itself: no update check and no automatic copy of each PDF to Google Drive. ${ui('Check for Updates')} and other things you click still work when you click them. It also tells you how to check this yourself in two minutes. The full answer is on <a href="security.html#offline-mode">Is it safe?</a>.</p>
 </section>
 
 <section id="backups">
@@ -625,7 +627,7 @@ export default [
 <ol class="steps">
   <li><strong>Check</strong>Click ${ui('Check for Updates')}. It needs internet. Next to the button you see <i>Current: v… | Latest: v…</i>, and a green box says <b>New version v… is available!</b> when there is one.</li>
   <li><strong>Update</strong>Click ${ui('Update Now')}. There is one Update Now button here; the ${ui('Update to v…')} button in the sidebar opens the same update.</li>
-  <li><strong>Wait</strong>A window in the middle of the app, <b>Updating Free GST Billing…</b>, shows each step (backing up, downloading, unpacking, putting the new version in place) with a progress bar. It takes about a minute; do not close the app. On Windows a black updater window may open behind the app: leave it, it closes by itself.</li>
+  <li><strong>Wait</strong>A window in the middle of the app, <b>Updating WEBILL…</b>, shows each step (backing up, downloading, unpacking, putting the new version in place) with a progress bar. It takes about a minute; do not close the app. On Windows a black updater window may open behind the app: leave it, it closes by itself.</li>
   <li><strong>Done</strong>The page reloads by itself on the new version. If something went wrong, the window says what: click ${ui('Close')}. What the updater printed is in <a href="#result">the result panel</a> under the card.</li>
 </ol>
 <p>Every update first saves a backup of your data, <code>pre-update-<i>date</i>.zip</code> (Mac and Linux: <code>.tar.gz</code>), in <code>Documents\\FreeGSTBill Backups</code>. Your invoices, data and saved PDFs are never touched; on Mac and Linux, if an update fails half way, the old app files are put back. The .deb, AppImage, Docker and Mac app copies update by installing the new package: after a check the card says how, with a download link. For the other ways to update, see <a href="backup.html#update">Updating</a>.</p>
@@ -671,7 +673,7 @@ export default [
   <li>Finish and save any bill you are typing. Then click ${ui('Stop Server')}.</li>
   <li><b>Windows:</b> it finds the app's process on your port and ends it. <b>Mac and Linux:</b> the app stops itself a moment after replying; the result panel says <b>Stopped. Open the app again from its icon or launcher.</b></li>
   <li>The browser page will then show errors such as "Failed to fetch". That is normal.</li>
-  <li>Open the app again: double-click <b>Free GST Billing</b> on your Desktop (Mac: <b>Free GST Billing - MAC</b>; Linux: your start command).</li>
+  <li>Open the app again: double-click <b>WEBILL</b> on your Desktop (Mac: <b>WEBILL - MAC</b>; Linux: your start command).</li>
 </ol>
 <p><b>Is it safe?</b> Yes. Everything is saved as you work, so nothing already saved is lost. A bill still being typed and not saved is not kept. If the app runs as a service or in Docker, it may start again by itself.</p>
 <p><b>Something wrong?</b> If it will not start again, see <a href="troubleshooting.html#cannot-connect">Failed to fetch, App Not Running</a> and <a href="troubleshooting.html#not-answered">the server has not answered</a>. Mac and Linux: <a href="troubleshooting.html#mac">Mac</a>, <a href="troubleshooting.html#linux">Linux and NAS</a>.</p>
@@ -679,8 +681,8 @@ export default [
 
 <section id="remove">
 <h3>Remove the App</h3>
-<p><b>What it does.</b> Uninstalls Free GST Billing from this computer in one go: the app, its Desktop and Start-menu icons (Mac: the app in Applications; Linux: the menu entry) and the start-with-computer entry. You choose what else goes.</p>
-<p><b>In the app installed with the Windows Setup:</b> the button is ${ui('Open Windows Apps')}. It opens Windows' <b>Settings → Apps → Installed apps</b>: find Free GST Billing, click the three dots, then <b>Uninstall</b>. It asks whether to delete your books too; the answer is No unless you choose Yes.</p>
+<p><b>What it does.</b> Uninstalls WEBILL from this computer in one go: the app, its Desktop and Start-menu icons (Mac: the app in Applications; Linux: the menu entry) and the start-with-computer entry. You choose what else goes.</p>
+<p><b>In the app installed with the Windows Setup:</b> the button is ${ui('Open Windows Apps')}. It opens Windows' <b>Settings → Apps → Installed apps</b>: find WEBILL, click the three dots, then <b>Uninstall</b>. It asks whether to delete your books too; the answer is No unless you choose Yes.</p>
 <ol>
   <li>Click ${ui('Remove…')}. A list opens below the card. (On Windows the launcher window has the same: <b>More options</b> → ${ui('Remove the app...')}.)</li>
   <li>Tick what to delete as well. Nothing is ticked at first, so by default <b>only the program goes and your books stay</b>:
@@ -793,7 +795,7 @@ export default [
 <p><b>What it does.</b> Replaces the data in the app with the data from a backup ZIP you choose.</p>
 <p><b>When to use it.</b> After moving to a new computer, or to go back to how things were on an earlier day. It works with ZIPs made by ${ui('Create Backup')} or ${ui('Export for Move')}.</p>
 <ol>
-  <li><b>Windows.</b> Click ${ui('Choose Backup ZIP')}. A file window opens in your <code>FreeGSTBill Backups</code> folder. Pick the ZIP and click <b>Open</b>. (Close the window to cancel; nothing changes.) The window opens in front of the app; if you cannot see it, look on the taskbar for <b>Select a Free GST Billing backup ZIP</b>.</li>
+  <li><b>Windows.</b> Click ${ui('Choose Backup ZIP')}. A file window opens in your <code>FreeGSTBill Backups</code> folder. Pick the ZIP and click <b>Open</b>. (Close the window to cancel; nothing changes.) The window opens in front of the app; if you cannot see it, look on the taskbar for <b>Select a WEBILL backup ZIP</b>.</li>
   <li>The app checks the ZIP first. If it is not a backup, or it holds another ZIP (Google Drive packs a <i>folder</i> download that way), it says so and nothing changes: unzip the download and choose the <code>backup-<i>date</i>.zip</code> that was inside.</li>
   <li>The app first saves what you have now as <code>pre-restore-<i>date</i>.zip</code> in the same folder. This is your way back if you chose the wrong file.</li>
   <li>It then replaces the data with the backup's contents and shows <b>[OK] Restore complete!</b> Press <b>Enter</b> to close the black window.</li>
@@ -857,7 +859,7 @@ export default [
   <li><strong>Open it</strong>Click ${ui('Export Backup…')}. A window lists every part of your data, all ticked.</li>
   <li><strong>Choose what to include</strong>Untick anything you do not want. ${ui('Select all')} and ${ui('Clear all')} tick or untick every one.</li>
   <li><strong>Google Drive copy (optional)</strong>Tick <b>Also save a copy to my Google Drive</b> if you set up <a href="settings.html#google-drive-api">Direct API Upload</a>.</li>
-  <li><strong>Download</strong>Click ${ui('Download Backup')}. The file <code>freegstbill-backup-<i>date</i>.json</code> goes to your Downloads folder. Copy it somewhere safe.</li>
+  <li><strong>Download</strong>Click ${ui('Download Backup')}. The file <code>webill-backup-<i>date</i>.json</code> goes to your Downloads folder. Copy it somewhere safe.</li>
 </ol>
 <div class="table-wrap"><table>
   <tr><th>Part</th><th>What is in it</th></tr>
@@ -887,7 +889,7 @@ export default [
 <p>Records in the file <b>replace the matching records</b> in the app; records the file does not have are left alone, and parts you did not tick are untouched. Export your current data first, just in case.</p>
 <h3>Something wrong?</h3>
 <ul>
-  <li><b>"This file doesn't look like a Free GST Billing backup"</b>: you picked a different file. Backups are named <code>freegstbill-backup-<i>date</i>.json</code>. A backup ZIP is restored with ${ui('Choose Backup ZIP')} under <a href="#backup-zip">Backup file (ZIP)</a>.</li>
+  <li><b>"This file doesn't look like a WEBILL backup"</b>: you picked a different file. Backups are named <code>webill-backup-<i>date</i>.json</code>. A backup ZIP is restored with ${ui('Choose Backup ZIP')} under <a href="#backup-zip">Backup file (ZIP)</a>.</li>
   <li><b>Restored, but I do not see it</b>: reload the page, and check the business selected at the top of the sidebar.</li>
 </ul>
 </section>

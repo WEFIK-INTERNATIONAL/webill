@@ -6,24 +6,33 @@
 // App colour: the app's own accent (buttons, the open menu item, links, focus
 // rings, progress bars). Printed invoices and PDFs keep their own accent (Print
 // & PDF settings); index.css puts the default back inside the invoice sheet.
-// The default blue puts nothing on the page: the CSS as it always was.
+// The WEFIK default puts nothing on the page: index.css already carries the
+// brand accent, and it differs by mode (deepened lime on paper, lime itself on
+// near-black), which one stored hex cannot express.
 // A choice is stored even when it is the default, so a browser that picked
 // the default is not given another's choice back from the data folder.
-// Any colour is shifted lighter or darker until white text on it stays
-// readable: 4.5:1 in light mode; in dark mode between 3.6:1 against white and
-// 4.3:1 against the dark page, which is where the default blue sits.
+// Any colour is shifted lighter or darker until the text on it stays readable:
+// 4.5:1 in light mode; in dark mode between 3.6:1 against white and 4.3:1
+// against the dark page.
+//
+// WEFIK's lime is the reason --on-primary exists. #a3e635 against white is
+// 1.51:1, so a bright accent cannot carry white text at all. Rather than
+// darken every bright colour into mud, palette() picks the text colour that
+// actually reads on the chosen accent — white, or WEFIK's lime-ink — and
+// publishes it as --on-primary for the components to use.
 
-export const APP_COLOUR_KEY = 'freegstbill_appColour';
-export const DEFAULT_COLOUR = '#2563eb';
+export const APP_COLOUR_KEY = 'webill_appColour';
+/** WEFIK lime. index.css resolves it per mode; see the note above. */
+export const DEFAULT_COLOUR = '#a3e635';
 export const APP_COLOURS = [
-  { name: 'Blue', hex: DEFAULT_COLOUR },
-  { name: 'Indigo', hex: '#4f46e5' },
-  { name: 'Purple', hex: '#7c3aed' },
+  { name: 'WEFIK Lime', hex: DEFAULT_COLOUR },
+  { name: 'Deep Lime', hex: '#3f5c10' },
+  { name: 'Forest', hex: '#15803d' },
   { name: 'Teal', hex: '#0f766e' },
-  { name: 'Green', hex: '#15803d' },
-  { name: 'Orange', hex: '#c2410c' },
-  { name: 'Rose', hex: '#be123c' },
-  { name: 'Slate', hex: '#475569' },
+  { name: 'Blue', hex: '#2563eb' },
+  { name: 'Indigo', hex: '#4f46e5' },
+  { name: 'Amber', hex: '#b45309' },
+  { name: 'Graphite', hex: '#44463f' },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -66,15 +75,35 @@ const mix = (hex, t) => toHex(toRgb(hex).map((v) => (t > 0 ? v + (255 - v) * t :
 const tintUntil = (hex, lum) => { let t = 0; while (t < 1 && luminance(mix(hex, t)) < lum) t += 0.05; return mix(hex, Math.min(t, 1)); };
 
 const WHITE = '#ffffff';
-const DARK_PAGE = '#0f172a';
+/** WEFIK's dark page colour. */
+const DARK_PAGE = '#0a0a0a';
+/** WEFIK's lime-ink: the dark text that sits on a bright accent. */
+const INK = '#0f1a05';
+
+// The readable text colour for a given accent: whichever of white or lime-ink
+// has more contrast against it. A bright accent (lime, amber) gets the ink; a
+// deep one (forest, indigo) gets white.
+const onColour = (hex) => (contrast(hex, WHITE) >= contrast(hex, INK) ? WHITE : INK);
+
+/** WEFIK's paper colour — what a light-mode button sits on. */
+const LIGHT_PAGE = '#f9f9f9';
 
 // The CSS variables for one colour, for light and for dark mode.
 export function palette(hex) {
   const base = isHex(hex) ? hex.toLowerCase() : DEFAULT_COLOUR;
-  const light = shiftUntil(base, -0.01, (c) => contrast(c, WHITE) >= 4.5);
+  // Light mode: the accent is a filled surface on paper, so it needs 4.5:1
+  // against its own text (WCAG 1.4.3) and 3:1 against the page so its edge is
+  // visible at all (1.4.11). A bright accent darkens until both hold — which is
+  // how WEFIK's lime becomes a deep lime on light screens.
+  const light = shiftUntil(base, -0.01, (c) => (
+    contrast(c, onColour(c)) >= 4.5 && contrast(c, LIGHT_PAGE) >= 3
+  ));
+  // Dark mode: lift it clear of the near-black page, then make sure whichever
+  // text colour it carries still reads on it.
   let dark = shiftUntil(base, 0.01, (c) => contrast(c, DARK_PAGE) >= 4.3);
-  dark = shiftUntil(dark, -0.01, (c) => contrast(c, WHITE) >= 3.6);
+  dark = shiftUntil(dark, -0.01, (c) => contrast(c, onColour(c)) >= 4.5);
   const vars = (p, mode) => ({
+    '--on-primary': onColour(p),
     '--primary': p,
     '--primary-hover': withLight(p, mode === 'dark' ? -0.08 : -0.07),
     '--primary-rgb': toRgb(p).join(', '),
@@ -96,14 +125,14 @@ export function getAppColour() {
 export function applyAppColour(hex = getAppColour()) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  let tag = document.getElementById('fgsb-app-colour');
+  let tag = document.getElementById('webill-app-colour');
   if (!isHex(hex) || hex.toLowerCase() === DEFAULT_COLOUR) {
     root.removeAttribute('data-accent');
     tag?.remove();
     return;
   }
   const p = palette(hex);
-  if (!tag) { tag = document.createElement('style'); tag.id = 'fgsb-app-colour'; document.head.appendChild(tag); }
+  if (!tag) { tag = document.createElement('style'); tag.id = 'webill-app-colour'; document.head.appendChild(tag); }
   tag.textContent = css('html[data-accent]', p.light) + css('html[data-accent][data-theme="dark"]', p.dark);
   root.setAttribute('data-accent', '');
 }
@@ -121,7 +150,7 @@ export function setAppColour(hex) {
 // tables, forms, icons and modals grow together and nothing reflows. The
 // invoice sheet is zoomed back (index.css), so the preview, the PDF and the
 // print keep their own size and Print & PDF's font scale stays the only one.
-export const TEXT_SIZE_KEY = 'freegstbill_textSize';
+export const TEXT_SIZE_KEY = 'webill_textSize';
 export const TEXT_SIZES = [
   { id: 'sm', name: 'Smaller', zoom: 0.9 },
   { id: 'md', name: 'Normal', zoom: 1 },
@@ -132,7 +161,7 @@ export const textZoom = (id) => (TEXT_SIZES.find((t) => t.id === id) || TEXT_SIZ
 
 // Compact lists: less padding in the app's lists and cards (index.css,
 // html[data-compact]); invoices keep Print & PDF's own row density.
-export const COMPACT_KEY = 'freegstbill_compactLists';
+export const COMPACT_KEY = 'webill_compactLists';
 
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
@@ -169,16 +198,16 @@ export function setCompact(on) {
 // top): four switches, each an attribute on <html> that index.css reads.
 // Invoices, PDFs and prints keep their own look.
 export const A11Y = [
-  { id: 'contrast', key: 'freegstbill_highContrast', attr: 'data-contrast', name: 'High contrast',
+  { id: 'contrast', key: 'webill_highContrast', attr: 'data-contrast', name: 'High contrast',
     hint: 'Darker text and stronger borders, easier to read on a dim or bright screen.' },
-  { id: 'bigger', key: 'freegstbill_biggerTargets', attr: 'data-bigger', name: 'Bigger buttons and spacing',
+  { id: 'bigger', key: 'webill_biggerTargets', attr: 'data-bigger', name: 'Bigger buttons and spacing',
     hint: 'Larger buttons, boxes and list rows, easier to click or tap.' },
-  { id: 'motion', key: 'freegstbill_reduceMotion', attr: 'data-reduce-motion', name: 'Reduce motion',
+  { id: 'motion', key: 'webill_reduceMotion', attr: 'data-reduce-motion', name: 'Reduce motion',
     hint: 'No sliding, fading or scrolling text.' },
-  { id: 'focus', key: 'freegstbill_showFocus', attr: 'data-show-focus', name: 'Always show keyboard focus',
+  { id: 'focus', key: 'webill_showFocus', attr: 'data-show-focus', name: 'Always show keyboard focus',
     hint: 'A thick outline on whatever the Tab key is on, and underlined links.' },
 ];
-export const A11Y_EVENT = 'fgsb:a11y';
+export const A11Y_EVENT = 'webill:a11y';
 const a11yItem = (id) => A11Y.find((a) => a.id === id);
 export const getA11y = (id) => read(a11yItem(id)?.key) === '1';
 export function applyA11y() {
@@ -199,11 +228,11 @@ export function setA11y(id, on) {
 }
 
 // v1.10.88 - Dark mode: App.jsx holds it (the gear menu's row) and keeps it in
-// freegstbill_theme. Settings -> Appearance asks App through THEME_EVENT
+// webill_theme. Settings -> Appearance asks App through THEME_EVENT
 // (detail: true / false), and App sends the same event whenever it changes,
 // so the switch in Settings and the gear menu always agree.
-export const THEME_KEY = 'freegstbill_theme';
-export const THEME_EVENT = 'fgsb:theme';
+export const THEME_KEY = 'webill_theme';
+export const THEME_EVENT = 'webill:theme';
 export const getDark = () => read(THEME_KEY) === 'dark';
 export function setDark(on) {
   try { window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: !!on })); } catch { /* no window */ }

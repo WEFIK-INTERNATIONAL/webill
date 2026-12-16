@@ -1,4 +1,4 @@
-/* Free GST Billing docs.
+/* WEBILL docs.
    Paper, ink and the red margin rule of an Indian account book. The rule is
    the one bold thing on the page; everything else stays quiet. */
 
@@ -73,21 +73,7 @@ img { max-width: 100%; height: auto; }
 .top-link span[aria-hidden] { color: var(--ledger); }
 .top-link:hover, .top-link[aria-current="page"] { color: var(--ink); border-color: var(--brand); background: var(--brand-wash); }
 /* Support page */
-.upi-box { display: flex; gap: 1.4rem; align-items: center; flex-wrap: wrap; margin: 1rem 0 1.4rem; padding: 1rem 1.2rem;
   border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); }
-.supporters-bar { height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; margin: .35rem 0 0; }
-.supporters-bar span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--brand); }
-.supporters-goal-text { margin: 0; font-size: .9rem; }
-.supporters-total { margin: .2rem 0 .15rem; font-size: 1.15rem; font-weight: 650; }
-.supporters-meta { margin: 0 0 .9rem; color: var(--ink-faint); font-size: .9rem; }
-.supporters-thanks { margin: .9rem 0 0; }
-.upi-qr { width: 190px; padding: 8px; border-radius: 10px; background: #fff; line-height: 0; }
-.upi-qr svg { width: 100%; height: auto; display: block; }
-.upi-text { flex: 1 1 220px; min-width: 0; }
-.upi-label { margin: 0; font-size: .82rem; color: var(--ink-faint); }
-.upi-id { margin: .1rem 0 .7rem; font-size: 1.05rem; word-break: break-all; }
-.upi-amounts { margin: 0; font-size: .92rem; color: var(--ink-soft); }
-.upi-amounts a { display: inline-block; margin: .35rem .3rem 0 0; padding: .2rem .65rem; border: 1px solid var(--rule); border-radius: 999px; text-decoration: none; }
 .service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; margin: 1rem 0 1.2rem; }
 .service { padding: .85rem 1rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
 .service strong { display: block; margin-bottom: .2rem; }
@@ -272,8 +258,7 @@ td:first-child { font-weight: 500; }
 .pager a span { font-weight: 400; font-size: .85rem; color: var(--ink-faint); }
 .pager .next { text-align: right; margin-left: auto; }
 .foot { margin-top: 2rem; font-size: .9rem; color: var(--ink-faint); }
-.foot-star { display: inline-block; padding: .1rem .6rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink-soft); text-decoration: none; font-weight: 600; }
-.foot-star:hover { border-color: var(--brand); color: var(--brand-ink); }
+.foot-legal { margin: 0; color: var(--ink-faint); font-size: .88rem; }
 
 .toc { position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar)); overflow-y: auto; padding: 2.8rem 1rem 2rem .5rem; }
 .toc-heading { margin: 0 0 .5rem; font-size: .86rem; font-weight: 600; color: var(--ink-faint); }

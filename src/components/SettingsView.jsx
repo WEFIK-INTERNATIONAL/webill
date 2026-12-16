@@ -110,8 +110,8 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
   useEffect(() => {
     try { scrollToSection(sessionStorage.getItem(TAB_KEY)); } catch { /* storage blocked */ }
     const onOpen = (e) => setActiveSection(e.detail);
-    window.addEventListener('fgsb:settings-open', onOpen);
-    return () => window.removeEventListener('fgsb:settings-open', onOpen);
+    window.addEventListener('webill:settings-open', onOpen);
+    return () => window.removeEventListener('webill:settings-open', onOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -236,8 +236,8 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         onSaved?.(base);
       }
     };
-    window.addEventListener('fgsb:signature-moved', take);
-    return () => window.removeEventListener('fgsb:signature-moved', take);
+    window.addEventListener('webill:signature-moved', take);
+    return () => window.removeEventListener('webill:signature-moved', take);
   }, [onSaved]);
 
   useEffect(() => {
@@ -530,7 +530,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
           .catch(() => {});
       }
       // v1.10.16 — reported: "uploaded logo and saved but it's not showing on
-      // invoice". Root cause was a stale `freegstbill_invoiceOptions.showLogo`
+      // invoice". Root cause was a stale `webill_invoiceOptions.showLogo`
       // in localStorage from before the upload — DEFAULT_OPTIONS has it true,
       // but a false persisted from an earlier state kept it hidden even after
       // the upload. Now: whenever the user saves a profile that has a logo,
@@ -550,11 +550,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
       // doesn't delay the "Profile saved" toast.
       if (profile.logo || profile.signature) {
         try {
-          const raw = localStorage.getItem('freegstbill_invoiceOptions');
+          const raw = localStorage.getItem('webill_invoiceOptions');
           const opts = raw ? JSON.parse(raw) : {};
           if (profile.logo) opts.showLogo = true;
           if (profile.signature) opts.showSignature = true;
-          localStorage.setItem('freegstbill_invoiceOptions', JSON.stringify(opts));
+          localStorage.setItem('webill_invoiceOptions', JSON.stringify(opts));
           // Also sync to server so InvoiceGenerator's mount-load doesn't
           // overwrite our fix with a stale server-side value.
           try {
@@ -635,7 +635,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
   const runExport = async () => {
     try {
       const json = await exportAllData(exportSel);
-      const fileName = `freegstbill-backup-${new Date().toISOString().split('T')[0]}.json`;
+      const fileName = `webill-backup-${new Date().toISOString().split('T')[0]}.json`;
 
       // Local download (always)
       const blob = new Blob([json], { type: 'application/json' });
@@ -678,7 +678,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
     try {
       const text = await file.text();
       const inspection = inspectBackup(text);
-      if (!inspection.valid) { toast("This file doesn't look like a Free GST Billing backup.", 'error'); return; }
+      if (!inspection.valid) { toast("This file doesn't look like a WEBILL backup.", 'error'); return; }
       setImportInspection(inspection);
       setImportJsonText(text);
       // Auto-tick only the parts that actually have data in the file
@@ -785,7 +785,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
   };
 
   // v1.10.85 (#125) - hide a company behind its own PIN, or show it again.
-  const profilesChanged = () => { loadBusinessProfiles(); window.dispatchEvent(new Event('fgsb:profiles-changed')); };
+  const profilesChanged = () => { loadBusinessProfiles(); window.dispatchEvent(new Event('webill:profiles-changed')); };
   const handleHideProfile = async (bp) => {
     if (businessProfiles.filter((p) => !p.hidden).length < 2) {
       toast('Keep at least one business that is not hidden, so the app has one to open.', 'warning');
@@ -870,7 +870,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
   // v1.10.88 - "+ Add another business" in the menu's business list: once the
   // business on screen has loaded (it is kept in Your businesses first), start
   // the empty form, as the button on Your businesses does. Settings already
-  // open hears it through fgsb:settings-open.
+  // open hears it through webill:settings-open.
   const addNewRef = useRef(handleAddNewProfile);
   useEffect(() => { addNewRef.current = handleAddNewProfile; });
   useEffect(() => {
@@ -883,8 +883,8 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
       addNewRef.current();
     };
     take();
-    window.addEventListener('fgsb:settings-open', take);
-    return () => window.removeEventListener('fgsb:settings-open', take);
+    window.addEventListener('webill:settings-open', take);
+    return () => window.removeEventListener('webill:settings-open', take);
   }, [profileLoaded]);
 
   // v1.10.75 - one Save for the whole page (asked for: "a global save button

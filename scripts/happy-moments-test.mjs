@@ -33,23 +33,18 @@ test('unknown moments and broken storage are ignored', () => {
   assert.equal(pending(), 'restore');
 });
 
-// v1.10.88 - the weekly "star or support" window (utils/weeklyAsk.js).
-const { askDue } = await import('../src/utils/weeklyAsk.js');
-const at = (d, h) => new Date(2026, 11, d, h, 0);
+// utils/firstUse.js — what replaced the weekly "star or support" window when
+// the donation machinery came out. Only the first-day rule survives: it is
+// what keeps "New on this screen" from interrupting someone on day one.
+const { localDay, daysBetween } = await import('../src/utils/firstUse.js');
 
-test('weekly ask: mornings only, never on day one', () => {
-  assert.equal(askDue({}, at(8, 9)), false, 'no first day stored yet');
-  assert.equal(askDue({ firstDay: '2026-12-08' }, at(8, 9)), false, 'not on the first day');
-  assert.equal(askDue({ firstDay: '2026-12-07' }, at(8, 9)), true);
-  assert.equal(askDue({ firstDay: '2026-12-07' }, at(8, 4)), false, 'not before 5 am');
-  assert.equal(askDue({ firstDay: '2026-12-07' }, at(8, 12)), false, 'not from noon');
+test('firstUse: the local day, not UTC', () => {
+  assert.equal(localDay(new Date(2026, 11, 8, 23, 30)), '2026-12-08');
+  assert.equal(localDay(new Date(2026, 0, 1, 0, 5)), '2026-01-01');
 });
 
-test('weekly ask: once a week, monthly after "Already did"', () => {
-  const s = { firstDay: '2026-11-01', shownOn: '2026-12-01' };
-  assert.equal(askDue(s, at(7, 9)), false, '6 days later: not yet');
-  assert.equal(askDue(s, at(8, 9)), true, '7 days later');
-  assert.equal(askDue(s, at(11, 10)), true, 'no morning that week: the next morning it opens');
-  assert.equal(askDue({ ...s, starDone: true }, at(8, 9)), false, 'starred: not weekly');
-  assert.equal(askDue({ ...s, starDone: true }, at(31, 9)), true, 'starred: after 30 days');
+test('firstUse: whole days between two days', () => {
+  assert.equal(daysBetween('2026-12-01', '2026-12-08'), 7);
+  assert.equal(daysBetween('2026-12-08', '2026-12-08'), 0);
+  assert.ok(Number.isNaN(daysBetween('nonsense', '2026-12-08')));
 });

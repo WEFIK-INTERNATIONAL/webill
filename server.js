@@ -49,7 +49,7 @@ try {
   process.exit(1);
 }
 const DATA_DIR = path.join(APP_HOME, 'data');
-// v1.10.84 - a copy installed by the Windows Setup (installer/free-gst-billing.iss
+// v1.10.84 - a copy installed by the Windows Setup (installer/webill.iss
 // writes this file) updates with the new Setup, never with update-windows.ps1.
 // In the Setup's test mode the file also names the test folder.
 const INSTALLED_FILE = path.join(__dirname, 'installed.txt');
@@ -80,11 +80,11 @@ try { makeDir(DATA_DIR); } catch { /* reported below */ }
   const lock = await acquireLock(LOCK_FILE, { pid: process.pid, host: LOCK_HOST, id: LOCK_ID, identify: portIdentity });
   if (!lock.ok) {
     if (lock.reason === 'other-host') {
-      console.log(`\n  These books are open in Free GST Billing on another computer (${lock.held.host}).`);
+      console.log(`\n  These books are open in WEBILL on another computer (${lock.held.host}).`);
       console.log(`  Close the app there first. If it is not running there, delete ${LOCK_FILE} and open the app again.\n`);
       process.exit(1);
     }
-    console.log(`\n  Free GST Billing is already running for these books${lock.held?.port ? ` at http://localhost:${lock.held.port}` : ''} (process ${lock.held?.pid}).`);
+    console.log(`\n  WEBILL is already running for these books${lock.held?.port ? ` at http://localhost:${lock.held.port}` : ''} (process ${lock.held?.pid}).`);
     console.log('  Not starting a second copy: two copies would overwrite each other\'s changes.\n');
     process.exit(0);
   }
@@ -116,7 +116,7 @@ const STARTING_PORT = persistedPort || DEFAULT_PORT;
 const MAX_PORT_SCAN = 50; // 47371 → 47420 is enough headroom for any conceivable collision
 
 const app = express();
-const PHONE_HEADLESS = process.env.FGSB_PHONE_ACCESS === '1';
+const PHONE_HEADLESS = process.env.WEBILL_PHONE_ACCESS === '1';
 
 // v1.10.85 - the first check of every request. On the 127.0.0.1 listener it
 // changes nothing; on the phone listener (HTTPS, only while "Use on phone or
@@ -145,9 +145,48 @@ app.use(createPhoneGate({
 // They still carry Host: evil.example, so only the app's own names are
 // answered. (Phone access, when it comes, checks its own listener's Host.)
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+// ---------------------------------------------------------------------------
+// WEBILL behind a reverse proxy (webill.wefik.in)
+// ---------------------------------------------------------------------------
+// WEBILL has NO login of its own. Every /api route below answers whoever asks:
+// the books, the clients, the bank details, all of it. On a single PC that is
+// fine, because the listener is 127.0.0.1 and the checks here mean only this
+// machine's own browser is answered.
+//
+// Serving it at https://webill.wefik.in therefore needs something in FRONT of
+// this process that decides who may through — an identity-aware proxy such as
+// Cloudflare Access, an SSO gateway, or a VPN-only ingress. This process
+// cannot tell an authenticated request from an unauthenticated one, so it will
+// not pretend to: it refuses to accept a public host unless the operator says
+// that gate exists.
+//
+//   WEBILL_PUBLIC_HOST=webill.wefik.in   the host the proxy forwards as
+//   WEBILL_TRUST_PROXY_AUTH=1            "an authenticating proxy is in front"
+//   WEBILL_BIND=127.0.0.1                where to listen; keep it on loopback
+//                                        and let the proxy reach it there
+//
+// Set the host without the acknowledgement and the app starts as a local
+// desktop app and says why. See docs/DEPLOY_ONLINE.md.
+const PUBLIC_HOST = String(process.env.WEBILL_PUBLIC_HOST || '').trim().toLowerCase();
+const PROXY_AUTH_ACKED = process.env.WEBILL_TRUST_PROXY_AUTH === '1';
+const PUBLIC_HOST_ON = !!PUBLIC_HOST && PROXY_AUTH_ACKED;
+if (PUBLIC_HOST && !PROXY_AUTH_ACKED) {
+  console.warn(`\n  WEBILL_PUBLIC_HOST=${PUBLIC_HOST} was ignored.`);
+  console.warn('  WEBILL has no login of its own, so it will not answer a public host unless an');
+  console.warn('  authenticating proxy is in front of it. Set WEBILL_TRUST_PROXY_AUTH=1 to confirm');
+  console.warn('  that one is. Until then the app answers this computer only.\n');
+}
+const hostAccepted = (host) => {
+  const h = String(host || '').toLowerCase();
+  if (LOCAL_HOST_RE.test(h)) return true;
+  // Compare without the port: a proxy may forward host:port.
+  return PUBLIC_HOST_ON && h.replace(/:\d+$/, '') === PUBLIC_HOST;
+};
+
 app.use((req, res, next) => {
   // The phone listener checked its own Host and Origin in the gate above.
-  if (req.socket.encrypted || LOCAL_HOST_RE.test(String(req.headers.host || ''))) return next();
+  if (req.socket.encrypted || hostAccepted(req.headers.host)) return next();
   return res.status(403).json({ error: 'This app only answers http://localhost' });
 });
 
@@ -158,7 +197,9 @@ app.use((req, res, next) => {
     !origin ||
     /^https?:\/\/localhost(:\d+)?$/i.test(origin) ||
     /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin) ||
-    /^https?:\/\/\[::1\](:\d+)?$/i.test(origin);
+    /^https?:\/\/\[::1\](:\d+)?$/i.test(origin) ||
+    // Only its own origin, and only in the proxied mode above. Never a wildcard.
+    (PUBLIC_HOST_ON && origin.toLowerCase() === `https://${PUBLIC_HOST}`);
   if (!allow) {
     return res.status(403).json({ error: 'Cross-origin request refused' });
   }
@@ -204,7 +245,7 @@ try {
   const why = err.code === 'ENOSPC' ? 'The disk is full. Free some space and open the app again.'
     : (err.code === 'EACCES' || err.code === 'EPERM') ? 'The app is not allowed to write to its data folder. Move the app folder to Documents (not Program Files), or allow it in your antivirus.'
       : `The data folder could not be created (${err.code || err.message}).`;
-  console.error(`\n  Free GST Billing cannot start: ${why}\n  Data folder: ${DATA_DIR}\n  Help: https://dicecodes.com/free-gst-software-documentation/troubleshooting.html#${err.code === 'ENOSPC' ? 'disk-full' : 'no-permission'}\n`);
+  console.error(`\n  WEBILL cannot start: ${why}\n  Data folder: ${DATA_DIR}\n  Help: https://webill.wefik.in/docs/troubleshooting.html#${err.code === 'ENOSPC' ? 'disk-full' : 'no-permission'}\n`);
   try { fs.appendFileSync(path.join(DATA_DIR, 'errors.log'), `[${new Date().toISOString()}] [startup] ${why} ${err.code || ''}\n`, 'utf-8'); } catch { /* the folder is the problem */ }
   process.exit(1);
 }
@@ -1373,7 +1414,7 @@ app.post(LOCAL_PREFS_ROUTE, express.json({ limit: '25mb' }), (req, res) => {
 // stored. Forgotten PIN: put a file named RESET-PIN (or RESET-PIN.txt) in the
 // app folder; the next check removes the PIN and the file.
 const PIN_RE = /^(\d{6}|\d{8})$/;
-// v1.10.84 - also the books folder (FGSB_HOME): an installed copy keeps its program
+// v1.10.84 - also the books folder (WEBILL_HOME): an installed copy keeps its program
 // files where the user may not write (/opt, Program Files).
 const RESET_PIN_FILES = [...new Set([path.join(__dirname, '..'), __dirname, APP_HOME])]
   .flatMap((dir) => ['RESET-PIN', 'RESET-PIN.txt'].map((n) => path.join(dir, n)));
@@ -1480,18 +1521,18 @@ app.post('/api/lock/set', (req, res) => {
 // cookie. Only the token's hash is kept, in data/phone-access/ with the
 // certificate and its private key; that folder is never put in a backup.
 //
-// A server with no screen (the NAS Docker image) sets FGSB_PHONE_ACCESS=1:
-// always on (it is the only way in), the PIN from FGSB_PIN if none is set, and
+// A server with no screen (the NAS Docker image) sets WEBILL_PHONE_ACCESS=1:
+// always on (it is the only way in), the PIN from WEBILL_PIN if none is set, and
 // the pairing code for the first device is printed in its log.
 const PHONE_DIR = path.join(DATA_DIR, 'phone-access');
 const PHONE_FILE = path.join(PHONE_DIR, 'settings.json');
 const PHONE_KEY = path.join(PHONE_DIR, 'key.pem');
 const PHONE_CERT = path.join(PHONE_DIR, 'cert.pem');
-// (PHONE_HEADLESS, FGSB_PHONE_ACCESS=1, is read at the top: the gate needs it.)
-const PHONE_PORT = (() => { const n = Number(process.env.FGSB_PHONE_PORT); return Number.isInteger(n) && n >= 1024 && n <= 65535 ? n : DEFAULT_PHONE_PORT; })();
+// (PHONE_HEADLESS, WEBILL_PHONE_ACCESS=1, is read at the top: the gate needs it.)
+const PHONE_PORT = (() => { const n = Number(process.env.WEBILL_PHONE_PORT); return Number.isInteger(n) && n >= 1024 && n <= 65535 ? n : DEFAULT_PHONE_PORT; })();
 // The tests listen on 127.0.0.1 only (no firewall question); never set otherwise.
-const PHONE_LISTEN = process.env.FGSB_PHONE_LISTEN === '127.0.0.1' ? '127.0.0.1' : '0.0.0.0';
-const PHONE_EXTRA_HOSTS = String(process.env.FGSB_PHONE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+const PHONE_LISTEN = process.env.WEBILL_PHONE_LISTEN === '127.0.0.1' ? '127.0.0.1' : '0.0.0.0';
+const PHONE_EXTRA_HOSTS = String(process.env.WEBILL_PHONE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
 const phoneHostNames = () => [os.hostname(), `${os.hostname()}.local`, ...PHONE_EXTRA_HOSTS];
 // v1.10.86 - guide / guidePort / guideSockets: the guide page (see startGuideListener).
 const phone = { server: null, sockets: new Set(), error: '', fingerprint: '', guide: null, guidePort: 0, guideSockets: new Set() };
@@ -1528,7 +1569,7 @@ function phoneCertificate() {
     if (certStillGood(cert, key)) return { key, cert, fingerprint256: new crypto.X509Certificate(cert).fingerprint256 };
   } catch { /* none yet */ }
   const isIp = (h) => /^\d+\.\d+\.\d+\.\d+$/.test(h);
-  const made = makeSelfSignedCert({ names: phoneHostNames().filter((h) => !isIp(h)), ips: [...lanAddresses(), ...PHONE_EXTRA_HOSTS.filter(isIp)], commonName: `Free GST Billing on ${os.hostname()}` });
+  const made = makeSelfSignedCert({ names: phoneHostNames().filter((h) => !isIp(h)), ips: [...lanAddresses(), ...PHONE_EXTRA_HOSTS.filter(isIp)], commonName: `WEBILL on ${os.hostname()}` });
   makeDir(PHONE_DIR);
   fs.writeFileSync(PHONE_KEY, made.key, { mode: 0o600 });
   fs.writeFileSync(PHONE_CERT, made.cert);
@@ -1656,7 +1697,7 @@ function stopPhoneListener() {
 }
 
 // Headless: while no device is paired, the log shows a pairing code, and a
-// fresh one once the last has run out (docker logs free-gst-billing).
+// fresh one once the last has run out (docker logs webill).
 function announceFirstPairing() {
   if (!PHONE_HEADLESS || !phone.server || phoneState.devices.length || pairing.active()) return;
   const { code } = pairing.issue();
@@ -1669,7 +1710,7 @@ function announceFirstPairing() {
 if (PHONE_HEADLESS) setInterval(announceFirstPairing, 30 * 1000).unref();
 
 // The addresses a phone types. In a container its own addresses mean nothing
-// outside: there, the address a paired device came in by, or FGSB_PHONE_HOSTS.
+// outside: there, the address a paired device came in by, or WEBILL_PHONE_HOSTS.
 const phoneUrls = (req) => {
   if (!PHONE_HEADLESS) return lanAddresses().map((ip) => `https://${ip}:${PHONE_PORT}`);
   if (req?.socket.encrypted) return [`https://${req.headers.host}`]; // checked by the gate
@@ -1696,7 +1737,7 @@ app.get('/api/phone-access', (req, res) => res.json(phoneStatus(req)));
 
 // { enabled: true | false }. On needs a PIN; off closes the listener at once.
 app.post('/api/phone-access', (req, res) => {
-  if (PHONE_HEADLESS) return res.status(409).json({ error: 'Set by FGSB_PHONE_ACCESS on this server', code: 'headless' });
+  if (PHONE_HEADLESS) return res.status(409).json({ error: 'Set by WEBILL_PHONE_ACCESS on this server', code: 'headless' });
   const enabled = req.body?.enabled === true;
   if (enabled && !currentLock()) return res.status(409).json({ error: 'Set a PIN first', code: 'pin-needed' });
   savePhoneState({ ...phoneState, enabled });
@@ -2279,9 +2320,9 @@ app.get('/api/check-update', async (req, res) => {
     // so a flaky network can't lock the UI.
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
-    const relRes = await fetch('https://api.github.com/repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest', {
+    const relRes = await fetch('https://webill.wefik.in/api/latest-version', {
       signal: ctrl.signal,
-      headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': 'FreeGSTBill-update-check' },
+      headers: { Accept: 'application/json', 'User-Agent': 'WEBILL-update-check' },
     }).catch(() => null);
     clearTimeout(t);
 
@@ -2482,7 +2523,7 @@ const lastBackupZip = () => {
 async function makeBackupZip() {
   zipBackup = { running: true };
   const onLine = (line) => { const s = backupStepFromLine(line); if (s) zipBackup = { ...zipBackup, ...s }; };
-  const r = await runControlScript(pickScript('backup'), onLine, { FGSB_FROM_APP: '1' });
+  const r = await runControlScript(pickScript('backup'), onLine, { WEBILL_FROM_APP: '1' });
   const { file } = zipBackup;
   const at = new Date().toISOString();
   let result;
@@ -2528,7 +2569,10 @@ app.post('/api/control-panel/open-data-folder', (req, res) => {
 app.post('/api/control-panel/open-backups-folder', (req, res) => {
   // v1.10.90 (ERR-120) - where the last ZIP really is; Documents before the first one.
   const last = lastBackupZip();
-  const backupsHome = last ? path.dirname(last.file) : path.join(process.env.USERPROFILE || process.env.HOME || '', 'Documents', 'FreeGSTBill Backups');
+  const docs = path.join(process.env.USERPROFILE || process.env.HOME || '', 'Documents');
+  const legacyHome = path.join(docs, 'FreeGSTBill Backups');
+  const backupsHome = last ? path.dirname(last.file)
+    : (fs.existsSync(legacyHome) ? legacyHome : path.join(docs, 'WEBILL Backups'));
   try {
     if (!fs.existsSync(backupsHome)) makeDir(backupsHome);
     if (isWindows && last) spawn('explorer.exe', [`/select,"${last.file}"`], { detached: true, windowsVerbatimArguments: true }).unref();
@@ -2544,7 +2588,7 @@ app.post('/api/control-panel/open-backups-folder', (req, res) => {
 // clipboard, so the user presses Ctrl+V in the WhatsApp chat (a web page can
 // only hand WhatsApp text). PC-only: it lives under /api/control-panel/.
 // Never takes a path from the page; only the file just written is copied.
-const SHARE_TMP = path.join(os.tmpdir(), 'free-gst-billing-share');
+const SHARE_TMP = path.join(os.tmpdir(), 'webill-share');
 function runClipboard({ cmd, args, env, input }) {
   return new Promise((resolve) => {
     let child;
@@ -2585,7 +2629,7 @@ async function fetchFromGitHub(url, timeoutMs) {
   const signal = AbortSignal.timeout(timeoutMs);
   for (let hop = 0; hop < 6; hop += 1) {
     if (!allowedDownloadUrl(url)) throw new Error('The download was sent to a site that is not GitHub. Nothing was run.');
-    const res = await fetch(url, { redirect: 'manual', signal, headers: { 'User-Agent': 'FreeGSTBill-updater' } });
+    const res = await fetch(url, { redirect: 'manual', signal, headers: { 'User-Agent': 'WEBILL-updater' } });
     if (res.status < 300 || res.status >= 400) return res;
     url = new URL(res.headers.get('location') || '', url).href;
   }
@@ -2594,10 +2638,10 @@ async function fetchFromGitHub(url, timeoutMs) {
 
 async function updateWithSetup() {
   // The Setup of the last update cannot delete itself: tidy those up first.
-  for (const old of fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('fgsb-update-'))) {
+  for (const old of fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('webill-update-'))) {
     try { fs.rmSync(path.join(os.tmpdir(), old), { recursive: true, force: true }); } catch { /* in use */ }
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fgsb-update-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'webill-update-'));
   const exe = path.join(dir, SETUP_NAME);
   let checked = 'test mode (a local file)';
   setUpdateStep('Checking GitHub for the new version...', 5);
@@ -2608,8 +2652,8 @@ async function updateWithSetup() {
   } else {
     let asset;
     try {
-      const rel = await fetch('https://api.github.com/repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest', {
-        signal: AbortSignal.timeout(20000), headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'FreeGSTBill-updater' },
+      const rel = await fetch('https://webill.wefik.in/api/latest-version', {
+        signal: AbortSignal.timeout(20000), headers: { Accept: 'application/json', 'User-Agent': 'WEBILL-updater' },
       });
       asset = rel.ok ? setupAssetFrom(await rel.json()) : null;
     } catch {
@@ -2722,7 +2766,7 @@ app.post('/api/control-panel/uninstall', async (req, res) => {
     return;
   }
   try {
-    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fgsb-remove-')), path.basename(script));
+    const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'webill-remove-')), path.basename(script));
     fs.copyFileSync(script, tmp);
     const [cmd, args] = isWindows
       ? ['powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', tmp,
@@ -2805,15 +2849,24 @@ function todayLocalIso() {
 // v1.10.80 (#99) - a second copy of every daily backup in a folder the user
 // picks (another drive, a USB disk, a synced folder), so a failed C: drive does
 // not take the backups with it. Stored in meta.json as `backupFolder`; the
-// copies go in "<folder>/FreeGSTBill Backups/<date>", 30 days kept, and are
+// copies go in "<folder>/WEBILL Backups/<date>", 30 days kept, and are
 // listed and restorable like the ones in data/backups.
 const BACKUP_FOLDER_KEY = 'backupFolder';
-const EXTRA_BACKUP_SUBDIR = 'FreeGSTBill Backups';
+const EXTRA_BACKUP_SUBDIR = 'WEBILL Backups';
+// The folder name this product used before it became WEBILL. New copies are
+// never written there, but an install that has been running for a while
+// already has backups in it, so it stays in use when it is the one that
+// exists: renaming the folder must not make someone's backups unrestorable.
+const LEGACY_BACKUP_SUBDIR = 'FreeGSTBill Backups';
 const DATE_DIR = /^\d{4}-\d{2}-\d{2}$/;
 const extraBackupsDir = () => {
   const folder = readJSON(META_PATH, {})[BACKUP_FOLDER_KEY];
-  return typeof folder === 'string' && folder.trim() && path.isAbsolute(folder.trim())
-    ? path.join(folder.trim(), EXTRA_BACKUP_SUBDIR) : null;
+  if (!(typeof folder === 'string' && folder.trim() && path.isAbsolute(folder.trim()))) return null;
+  const base = folder.trim();
+  const current = path.join(base, EXTRA_BACKUP_SUBDIR);
+  if (fs.existsSync(current)) return current;
+  const legacy = path.join(base, LEGACY_BACKUP_SUBDIR);
+  return fs.existsSync(legacy) ? legacy : current;
 };
 let lastExtraBackupError = '';
 // v1.10.81 - which install made each copy: "<date>.from" next to it holds this
@@ -3248,7 +3301,7 @@ app.get('{*path}', (req, res) => {
 function servePlaceholder(req, res) {
     if (req.path.startsWith('/api')) return res.status(404).json({ error: 'No such endpoint' });
     res.status(503).send(`<!doctype html>
-<html><head><meta charset="utf-8"><title>Free GST Billing Software — building…</title>
+<html><head><meta charset="utf-8"><title>WEBILL — building…</title>
 <meta http-equiv="refresh" content="3">
 <style>
   body { font-family: -apple-system, Segoe UI, Inter, sans-serif; max-width: 560px;
@@ -3263,7 +3316,7 @@ function servePlaceholder(req, res) {
   .box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.85rem 1rem; border-radius: 8px; margin-top: 1rem; }
 </style></head>
 <body>
-  <h1>Free GST Billing Software</h1>
+  <h1>WEBILL</h1>
   <p><span class="spinner"></span> The app is still building. This page refreshes every 3 seconds.</p>
   <div class="box">
     <p style="margin:0 0 0.5rem"><strong>Local install?</strong></p>
@@ -3350,21 +3403,24 @@ process.on('unhandledRejection', (err) => { console.error(`  Unexpected error (t
 // Try ports starting from STARTING_PORT (persisted preference) until one is available.
 // Bound to 127.0.0.1 explicitly so the server can NEVER be reached from the LAN —
 // every byte stays on the user's machine, which the privacy promise depends on.
-// v1.10.85 - always, Docker too: FGSB_ALLOW_UNSAFE_LAN (every address, no
+// v1.10.85 - always, Docker too: WEBILL_ALLOW_UNSAFE_LAN (every address, no
 // login) is gone. Other devices reach the app only through phone access
 // (PHONE / TABLET ACCESS above: HTTPS, pairing, PIN).
-const LISTEN_HOST = '127.0.0.1';
-if (process.env.FGSB_ALLOW_UNSAFE_LAN) {
-  console.warn('  FGSB_ALLOW_UNSAFE_LAN is no longer used: the app answers 127.0.0.1 only. For phones and other PCs set FGSB_PHONE_ACCESS=1 and FGSB_PIN (see docker-compose.yml).');
+// Loopback by default. WEBILL_BIND only widens it for a container whose
+// network namespace the proxy shares; the host and CORS checks above still
+// decide which requests are answered.
+const LISTEN_HOST = String(process.env.WEBILL_BIND || '').trim() || '127.0.0.1';
+if (process.env.WEBILL_ALLOW_UNSAFE_LAN) {
+  console.warn('  WEBILL_ALLOW_UNSAFE_LAN is no longer used: the app answers 127.0.0.1 only. For phones and other PCs set WEBILL_PHONE_ACCESS=1 and WEBILL_PIN (see docker-compose.yml).');
 }
-// FGSB_PIN (a server with no screen): the app's PIN, used only while none is set.
-if (PHONE_HEADLESS && process.env.FGSB_PIN && !currentLock()) {
-  const pin = String(process.env.FGSB_PIN).trim();
+// WEBILL_PIN (a server with no screen): the app's PIN, used only while none is set.
+if (PHONE_HEADLESS && process.env.WEBILL_PIN && !currentLock()) {
+  const pin = String(process.env.WEBILL_PIN).trim();
   if (PIN_RE.test(pin)) {
     const salt = crypto.randomBytes(16).toString('hex');
     writeJSON(META_PATH, { ...readJSON(META_PATH, {}), [LOCK_KEY]: { salt, hash: pinHash(pin, salt), length: pin.length } });
-    console.log('  PIN set from FGSB_PIN. You can now delete that line: the PIN is kept with the books.');
-  } else console.warn('  FGSB_PIN must be 6 or 8 digits; no PIN was set.');
+    console.log('  PIN set from WEBILL_PIN. You can now delete that line: the PIN is kept with the books.');
+  } else console.warn('  WEBILL_PIN must be 6 or 8 digits; no PIN was set.');
 }
 let activeServer = null;
 function startServer(port) {
@@ -3385,11 +3441,11 @@ function startServer(port) {
     // say how to open the app instead (Docker Desktop's Run button skips the
     // settings in docker-compose.yml, and then nothing is reachable).
     if (INSTALL_KIND === 'docker') {
-      console.log('\n  Free GST Billing Software is running in Docker.');
+      console.log('\n  WEBILL is running in Docker.');
       if (!PHONE_HEADLESS) console.warn("  It cannot be opened yet: start it with docker-compose.yml (docker compose up -d), not with Docker Desktop's Run button. The compose file opens port 47443 and sets your PIN.");
-      else if (!currentLock()) console.warn('  It cannot be opened yet: set FGSB_PIN in docker-compose.yml to 6 or 8 digits (not CHANGE-ME), then run docker compose up -d again.');
+      else if (!currentLock()) console.warn('  It cannot be opened yet: set WEBILL_PIN in docker-compose.yml to 6 or 8 digits (not CHANGE-ME), then run docker compose up -d again.');
       else console.log(`  Open https://127.0.0.1:${PHONE_PORT} on this computer, or https://<this computer's address>:${PHONE_PORT} on another device (https, not http). The browser warns once that the connection is not private: choose Advanced, then Continue.`);
-    } else console.log(`\n  Free GST Billing Software running at http://localhost:${port}`);
+    } else console.log(`\n  WEBILL running at http://localhost:${port}`);
     console.log(`  Data stored in: ${DATA_DIR}\n`);
     // v1.10.85 - and the phone listener, when it was left on.
     if (PHONE_HEADLESS || phoneState.enabled) startPhoneListener();

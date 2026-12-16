@@ -30,16 +30,16 @@ delete the lines that do not apply — but never delete the section.
 **Current version:** <OLD>  →  **New version:** <NEW>
 
 ### If the in-app Update button works for you
-1. Open the Free GST Billing launcher.
+1. Open the WEBILL launcher.
 2. Click **Update**.
 3. Wait for "Update complete", then click **Stop Server**, then **Open App**.
 
 That is all — your data is not touched.
 
 ### If the Update button does not work (or you are unsure)
-1. Download `Free-GST-Billing-v<NEW>.zip` from the Assets section below.
+1. Download `WEBILL-v<NEW>.zip` from the Assets section below.
 2. Close the app completely (click **Stop Server** first if it is running).
-3. Extract the ZIP over your existing Free GST Billing folder, replacing
+3. Extract the ZIP over your existing WEBILL folder, replacing
    files when Windows asks.
 4. Double-click the launcher again.
 
@@ -51,15 +51,15 @@ to `Documents\FreeGSTBill Backups\` before it changes anything.
 ### Installed the Linux .deb, the AppImage or Docker?
 The Update button does not apply to those. Download the new file from the
 table below and install it like the first time (.deb: double-click it, or
-`sudo apt install ./free-gst-billing_<NEW>_amd64.deb`; AppImage: use the
+`sudo apt install ./webill_<NEW>_amd64.deb`; AppImage: use the
 new file instead of the old one). Your books in
-`~/.local/share/free-gst-billing-data` are kept.
+`~/.local/share/webill-data` are kept.
 
 ### Something went wrong?
 Open an issue with a screenshot of the error:
-https://github.com/IamRamgarhia/Free-GST-Billing-Software/issues
+https://webill.wefik.in/support
 
-If this app helps you, please ⭐ [star the repo](https://github.com/IamRamgarhia/Free-GST-Billing-Software) — it helps other businesses find it.
+If this app helps you, please ⭐ [star the repo](https://webill.wefik.in) — it helps other businesses find it.
 ```
 
 ### The download table (every release, under the How to update block)
@@ -69,13 +69,13 @@ If this app helps you, please ⭐ [star the repo](https://github.com/IamRamgarhi
 
 | Your computer | Download this |
 |---|---|
-| Windows | `Free-GST-Billing-Windows-Setup.exe` |
-| Mac | `Free-GST-Billing.zip` (same as always) |
-| Linux: Ubuntu, Linux Mint, Debian | `free-gst-billing_<NEW>_amd64.deb` |
-| Linux: any other (64-bit) | `Free-GST-Billing-Linux-x86_64.AppImage` |
+| Windows | `WEBILL-Windows-Setup.exe` |
+| Mac | `WEBILL.zip` (same as always) |
+| Linux: Ubuntu, Linux Mint, Debian | `webill_<NEW>_amd64.deb` |
+| Linux: any other (64-bit) | `WEBILL-Linux-x86_64.AppImage` |
 | NAS / home server (Docker) | coming 14 Nov, with safe access from other PCs |
 
-How to install each: https://dicecodes.com/free-gst-software-documentation/install-linux.html
+How to install each: https://webill.wefik.in/docs/install-linux.html
 ```
 
 Never upload a second `.zip`: the in-app updater on Windows takes the
@@ -121,27 +121,27 @@ npm run test:linux         # installs and runs each one in clean containers
 
 # 4. Publish ONE ZIP, under the fixed name (from v1.10.76: two identical
 #    ZIPs on a release confused people). The README's Download button links
-#    to releases/latest/download/Free-GST-Billing.zip, which only resolves if
+#    to releases/latest/download/WEBILL.zip, which only resolves if
 #    the latest release has a file of exactly that name. The in-app and
 #    launcher updaters take the first *.zip, so the name does not matter to
 #    them. See ERR-003: one tagged release per version.
-cp "release-build/Free-GST-Billing-v<NEW>.zip" "release-build/Free-GST-Billing.zip"
-gh release create v<NEW> "release-build/Free-GST-Billing.zip" \
-  "release-build/free-gst-billing_<NEW>_amd64.deb" \
-  "release-build/Free-GST-Billing-Linux-x86_64.AppImage" \
+cp "release-build/WEBILL-v<NEW>.zip" "release-build/WEBILL.zip"
+gh release create v<NEW> "release-build/WEBILL.zip" \
+  "release-build/webill_<NEW>_amd64.deb" \
+  "release-build/WEBILL-Linux-x86_64.AppImage" \
   --target main --title "v<NEW> — <short user-facing summary>" \
   --notes-file <notes>
 curl -sIL -o /dev/null -w "%{http_code}\n" \
-  https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest/download/Free-GST-Billing.zip
+  https://webill.wefik.in/download/latest/WEBILL.zip
 
 # 4b. The Windows Setup (docs/WINDOWS_SETUP.md), on the same release, under
 #     exactly this name: an installed copy's Update now downloads
-#     releases/latest/download/Free-GST-Billing-Windows-Setup.exe.
+#     releases/latest/download/WEBILL-Windows-Setup.exe.
 npm run release:exe
-gh release upload v<NEW> "release-build/Free-GST-Billing-Windows-Setup.exe"
+gh release upload v<NEW> "release-build/WEBILL-Windows-Setup.exe"
 
 # 5. Verify what the in-app updater will actually see
-gh api repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest \
+gh api repos/wefik-international/webill/releases/latest \
   --jq '{tag: .tag_name, asset: .assets[0].name}'
 ```
 
@@ -173,5 +173,5 @@ the wrong version number.
       `npm run test:update-unix` passes. It runs the Linux / NAS updater in
       real Alpine and Debian containers (needs Docker, ERR-014).
 - [ ] `releases/latest` verified to return the new tag **and** new asset
-- [ ] Exactly ONE asset, `Free-GST-Billing.zip`, and the README Download button returns 200
+- [ ] Exactly ONE asset, `WEBILL.zip`, and the README Download button returns 200
 - [ ] Reply posted to whoever reported it

@@ -36,17 +36,27 @@ eq(shouldShowWhatsNew('1.10.85', '1.10.86', true), true, 'After an update: shown
 eq(shouldShowWhatsNew('1.10.86', '1.10.86', true), false, 'Seen already: not again');
 eq(shouldShowWhatsNew('1.10.85', 'unknown', true), false, 'Unknown version: never');
 
-// App colour: white text stays readable on every preset, in both themes,
-// and on colours a person might type.
+// App colour. WEFIK's lime cannot carry white text (1.51:1), so the accent no
+// longer assumes white: palette() publishes --on-primary, the readable text
+// colour for that accent. Both halves of the pairing are checked here, on
+// every preset and on colours a person might type:
+//   - the accent against ITS OWN text colour: 4.5:1 (WCAG 1.4.3);
+//   - the accent against the page it sits on: 3:1, so the button has an edge
+//     (WCAG 1.4.11). The pages are WEFIK's paper and near-black.
+const LIGHT_PAGE = '#f9f9f9';
+const DARK_PAGE = '#0a0a0a';
 const odd = ['#facc15', '#a3e635', '#22d3ee', '#ffffff', '#000000', '#f472b6', '#808080', '#1e3a8a'];
 for (const hex of [...APP_COLOURS.map((c) => c.hex), ...odd]) {
   const p = palette(hex);
-  const l = p.light['--primary']; const d = p.dark['--primary'];
-  eq(contrast(l, '#ffffff') >= 4.5, true, `${hex} light: white text ${contrast(l, '#ffffff').toFixed(2)}:1 on ${l}`);
-  eq(contrast(d, '#ffffff') >= 3.6 && contrast(d, '#0f172a') >= 4.2, true, `${hex} dark: ${d} white ${contrast(d, '#ffffff').toFixed(2)}, page ${contrast(d, '#0f172a').toFixed(2)}`);
+  for (const [mode, page] of [['light', LIGHT_PAGE], ['dark', DARK_PAGE]]) {
+    const bg = p[mode]['--primary'];
+    const fg = p[mode]['--on-primary'];
+    const text = contrast(bg, fg); const edge = contrast(bg, page);
+    eq(text >= 4.5 && edge >= 3, true,
+      `${hex} ${mode}: ${bg} on-primary ${fg} text ${text.toFixed(2)}:1, page ${edge.toFixed(2)}:1`);
+  }
 }
-eq(palette(DEFAULT_COLOUR).light['--primary'], DEFAULT_COLOUR, 'The default blue is kept as it is in light mode');
-eq(palette('nonsense').light['--primary'], DEFAULT_COLOUR, 'A bad value falls back to the default');
+eq(palette('nonsense').light['--primary'], palette(DEFAULT_COLOUR).light['--primary'], 'A bad value falls back to the default');
 
 // v1.10.87 - the Update window: the release page's What's new bullets as plain text.
 const notes = "## What's new in 1.10.86\n\n- **A tidier app:** one line\n- **Receipts:** `RCP/26-27/0001` [link](https://x)\n\n## Which file do I need?\n\n- not this";

@@ -1,7 +1,6 @@
 # Dependabot configuration.
 #
-# Originally proposed in #21 / #23 by @venkateshpabbati; retuned in
-# v1.10.50 after the first run filed five PRs in three minutes.
+# Retuned after the first run filed five PRs in three minutes.
 #
 # The guiding constraint: this project ships as a downloadable ZIP that
 # users install by hand. A dependency bump therefore costs a release AND
