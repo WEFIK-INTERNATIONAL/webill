@@ -62,8 +62,8 @@ export default function AppLockSettings() {
       <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginTop: 0 }}>
         {status.enabled
           ? `On: ${status.length === 8 ? "an" : "a"} ${status.length} digit PIN is asked when the app opens.`
-          : 'Off. Turn it on to ask for a 6 or 8 digit PIN when the app opens, for a PC other people also use.'}
-        {' '}It locks the screen only; it does not encrypt your files. Forgot it? Put a file named RESET-PIN in the WEBILL folder and reload.
+          : 'Off. Turn it on to ask for a 6 or 8 digit PIN when the app opens.'}
+        {' '}A quick screen lock for stepping away from your desk, not a way to keep anyone out: it locks the screen only, and does not encrypt your files. To decide who may open WEBILL at all, use People and sign-in above. Forgot the PIN? Put a file named RESET-PIN in the WEBILL folder and reload.
       </p>
       {!mode && (
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

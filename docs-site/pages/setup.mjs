@@ -511,7 +511,8 @@ export default [
 
 <section id="lock">
 <h2>App lock (PIN)</h2>
-<p>On the ${ui('Privacy &amp; Security')} tab. For a computer other people also use: the app asks for a 6 or 8 digit PIN each time it opens. It is off to start. The card says whether it is on.</p>
+<p>On the ${ui('Privacy &amp; Security')} tab. The app asks for a 6 or 8 digit PIN each time it opens. It is off to start, and the card says whether it is on.</p>
+<p>It is a quick screen lock for stepping away from your desk, and it is not the same thing as <a href="security.html#sign-in">sign-in</a>. The PIN hides the app in your browser; sign-in decides who may open WEBILL at all, and its server checks that on every request. If other people use this computer, or WEBILL is on the network, sign-in is the one that matters &mdash; the PIN then sits inside your signed-in session, on top of it.</p>
 <h3>Turning it on</h3>
 <ol class="steps">
   <li><strong>Start</strong>Click ${ui('Turn on PIN lock')}.</li>
