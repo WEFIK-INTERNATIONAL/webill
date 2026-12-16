@@ -57,7 +57,10 @@ If a report is declined you will get a reason, not silence.
 
 This app is **offline-first and runs entirely on the user's own machine**.
 The bundled server binds to `127.0.0.1` and data lives in a local
-`_system/data/` folder. Optional, off by default (v1.10.85): *Use on phone
+`_system/data/` folder. The server authenticates: once the first account
+exists, every `/api` request needs a live session cookie
+(`src/utils/userAccounts.js`, `server.js` `/api/auth/*`). Optional, off by default
+(v1.10.85): *Use on phone
 or tablet* adds an HTTPS listener on the local network (port 47443, the
 PC's own self-signed certificate) that answers only private-network
 addresses and only devices paired with a one-time code and the app's PIN
@@ -71,6 +74,10 @@ service, so the threat model is not a typical web app's.
   paired device (the plain HTTP server is meant to be loopback-only; the
   phone listener must refuse everything but pairing until a device is
   paired)
+- Any way to read or change the books without a valid session once accounts
+  exist: a bypass of the auth gate, session fixation or replay, privilege
+  escalation from member to administrator, password or session-token
+  disclosure, or user enumeration through the sign-in screen
 - XSS or HTML injection via invoice fields, client names, rich-text Terms,
   imported JSON/CSV, or OCR'd content
 - Content Security Policy weaknesses or bypasses

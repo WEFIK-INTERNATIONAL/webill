@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.jsx'
 import AppLockGate from './components/AppLock.jsx'
+import SignInGate from './components/SignIn.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/Toast.jsx'
 import { logProblem } from './utils/problemLog'
@@ -203,13 +204,17 @@ restorePrefs().catch(() => false).then((restored) => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       {/* v1.10.83 - two last lines against a white screen: around the
-          PIN gate, and around the app inside it. */}
+          gates, and around the app inside them.
+          Sign-in is who you are and wraps everything; the PIN is a screen
+          lock inside the signed-in session, so it sits within. */}
       <ErrorBoundary>
-        <AppLockGate>
-          <ErrorBoundary>
-            <App />
-          </ErrorBoundary>
-        </AppLockGate>
+        <SignInGate>
+          <AppLockGate>
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
+          </AppLockGate>
+        </SignInGate>
       </ErrorBoundary>
     </StrictMode>,
   )

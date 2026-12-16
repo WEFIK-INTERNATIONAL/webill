@@ -35,6 +35,13 @@ import {
   deviceCookie, cleanDeviceName, deviceLabel, lanAddresses, isPrivateIp, isLoopbackIp, shortFingerprint, hostAllowed,
   guidePortFor,
 } from './src/utils/phoneAccess.js';
+import {
+  createAuthGate, makeUser, makeSession, publicUser, findUser, userIsActive,
+  passwordMatches, passwordProblem, passwordHash, newSalt, usernameProblem, cleanUsername,
+  cleanName, isLastAdmin, liveSessions, sessionCookie, clearedCookie, ROLES,
+  newToken as newSessionToken, hashToken as hashSessionToken, readCookie as readAuthCookie,
+  cookieNameFor, SESSION_IDLE_MS,
+} from './src/utils/userAccounts.js';
 import { makeSelfSignedCert, certStillGood } from './src/utils/selfSignedCert.js';
 import { pairPageHtml, pairPageCsp, guidePageHtml, guidePageCsp } from './src/utils/pairPage.js';
 
@@ -149,34 +156,31 @@ const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 // ---------------------------------------------------------------------------
 // WEBILL behind a reverse proxy (webill.wefik.in)
 // ---------------------------------------------------------------------------
-// WEBILL has NO login of its own. Every /api route below answers whoever asks:
-// the books, the clients, the bank details, all of it. On a single PC that is
-// fine, because the listener is 127.0.0.1 and the checks here mean only this
-// machine's own browser is answered.
+// WEBILL authenticates with its own accounts (src/utils/userAccounts.js). Every
+// /api route below is behind the sign-in gate registered after the CORS checks,
+// so a request with no session reads nothing and changes nothing.
 //
-// Serving it at https://webill.wefik.in therefore needs something in FRONT of
-// this process that decides who may through — an identity-aware proxy such as
-// Cloudflare Access, an SSO gateway, or a VPN-only ingress. This process
-// cannot tell an authenticated request from an unauthenticated one, so it will
-// not pretend to: it refuses to accept a public host unless the operator says
-// that gate exists.
+// To serve it at https://webill.wefik.in, name the host here and create at
+// least one account. Until an account exists the app will not answer a network
+// request at all — an unconfigured deployment fails closed rather than serving
+// the books to whoever finds the URL.
 //
 //   WEBILL_PUBLIC_HOST=webill.wefik.in   the host the proxy forwards as
-//   WEBILL_TRUST_PROXY_AUTH=1            "an authenticating proxy is in front"
 //   WEBILL_BIND=127.0.0.1                where to listen; keep it on loopback
 //                                        and let the proxy reach it there
+//   WEBILL_TRUST_PROXY_AUTH=1            optional: an identity-aware proxy
+//                                        (Cloudflare Access, an SSO gateway)
+//                                        is in front and does the deciding.
+//                                        Only then will WEBILL serve a network
+//                                        request before any account exists.
 //
-// Set the host without the acknowledgement and the app starts as a local
-// desktop app and says why. See docs/DEPLOY_ONLINE.md.
+// Terminate TLS at the proxy: the app speaks plain HTTP on loopback, and its
+// session cookie is only marked Secure on a connection that is itself HTTPS.
+// See docs/DEPLOY_ONLINE.md.
 const PUBLIC_HOST = String(process.env.WEBILL_PUBLIC_HOST || '').trim().toLowerCase();
 const PROXY_AUTH_ACKED = process.env.WEBILL_TRUST_PROXY_AUTH === '1';
-const PUBLIC_HOST_ON = !!PUBLIC_HOST && PROXY_AUTH_ACKED;
-if (PUBLIC_HOST && !PROXY_AUTH_ACKED) {
-  console.warn(`\n  WEBILL_PUBLIC_HOST=${PUBLIC_HOST} was ignored.`);
-  console.warn('  WEBILL has no login of its own, so it will not answer a public host unless an');
-  console.warn('  authenticating proxy is in front of it. Set WEBILL_TRUST_PROXY_AUTH=1 to confirm');
-  console.warn('  that one is. Until then the app answers this computer only.\n');
-}
+// The app can authenticate for itself now, so naming the host is enough.
+const PUBLIC_HOST_ON = !!PUBLIC_HOST;
 const hostAccepted = (host) => {
   const h = String(host || '').toLowerCase();
   if (LOCAL_HOST_RE.test(h)) return true;
@@ -212,6 +216,61 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.status(204).end();
   next();
 });
+
+// ---------------------------------------------------------------------------
+// ACCOUNTS AND SIGN-IN
+// ---------------------------------------------------------------------------
+// People, and the sessions that say who is asking. Only hashes are stored: a
+// scrypt hash of each password, a SHA-256 of each session token.
+const ACCOUNTS_FILE = path.join(DATA_DIR, 'accounts.json');
+
+const readAccounts = () => {
+  const a = readJSON(ACCOUNTS_FILE, null) || {};
+  const users = (Array.isArray(a.users) ? a.users : [])
+    .filter((u) => u && u.id && u.username && u.salt && u.hash);
+  // Expired sessions are dropped on the way in, so a long-stopped server does
+  // not come back up honouring cookies that should have died while it was off.
+  return { users, sessions: liveSessions(a.sessions) };
+};
+let accountsState = readAccounts();
+
+function saveAccounts(next) {
+  const state = { users: next.users || [], sessions: liveSessions(next.sessions || []) };
+  // 0600: the hashes are not secrets a reader can use directly, but there is
+  // no reason for anyone but this user to read them.
+  writeFileAtomic(ACCOUNTS_FILE, JSON.stringify(state, null, 2), { mode: 0o600 });
+  accountsState = state;
+  return state;
+}
+
+// Behind a reverse proxy the connection comes FROM loopback, so "is this the
+// computer running WEBILL?" cannot be answered by the socket alone: a request
+// naming the public host arrived through the proxy, wherever it really came
+// from. Getting this wrong would make the whole internet count as local.
+const isLocalRequest = (req) => {
+  if (!req.fromPc) return false;
+  if (!PUBLIC_HOST) return true;
+  return String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '') !== PUBLIC_HOST;
+};
+
+// lastSeen, written at most once a minute per session (the same throttle the
+// paired-device list uses): it only has to be fresh enough for the idle timeout.
+const touchSession = (session) => {
+  if (Date.now() - (session.lastSeen || 0) < 60000) return;
+  try {
+    saveAccounts({
+      ...accountsState,
+      sessions: accountsState.sessions.map((x) => (x.id === session.id ? { ...x, lastSeen: Date.now() } : x)),
+    });
+  } catch { /* best effort */ }
+};
+
+app.use(createAuthGate({
+  accounts: () => accountsState,
+  touch: touchSession,
+  isLocal: isLocalRequest,
+  proxyAuth: () => PROXY_AUTH_ACKED,
+}));
 
 // v1.10.0 — Body size lowered from 50mb → 5mb. Legit invoice payloads
 // are single-digit kilobytes; a full import archive with 5000 bills fits
@@ -321,9 +380,12 @@ function errRes(res, status, code, err) {
 // truncated file on disk. Critical for META_PATH which stores the
 // invoice counter — a truncated meta.json read back as `{}` reissues
 // invoice numbers from zero.
-function writeFileAtomic(filePath, contents) {
+function writeFileAtomic(filePath, contents, { mode } = {}) {
   const tmp = filePath + '.tmp';
-  fs.writeFileSync(tmp, contents, 'utf-8');
+  // The mode goes on at creation, not after the rename: a file holding
+  // password hashes must never exist, even for an instant, readable by others.
+  fs.writeFileSync(tmp, contents, mode ? { encoding: 'utf-8', mode } : 'utf-8');
+  if (mode) { try { fs.chmodSync(tmp, mode); } catch { /* Windows has no POSIX modes */ } }
   fs.renameSync(tmp, filePath);
 }
 
@@ -1491,6 +1553,216 @@ app.post('/api/lock/verify', (req, res) => {
 
 // Turn on, change ({ pin }) or turn off ({ pin: null }). When a PIN is
 // already set, the current one must come with it.
+// ---------------------------------------------------------------------------
+// SIGN-IN ROUTES
+// ---------------------------------------------------------------------------
+// Guessing is slowed per account and once overall, sharing createTryLimiter
+// with the PIN screen: five wrong tries, then a wait that doubles each time.
+// Per account so one person's bad evening cannot lock out the whole office,
+// and overall so spraying one password across many usernames is slowed too.
+const loginLimiters = new Map();
+const limiterFor = (username) => {
+  if (!loginLimiters.has(username)) loginLimiters.set(username, createTryLimiter());
+  return loginLimiters.get(username);
+};
+const allLoginsLimiter = createTryLimiter({ max: 30, waitMs: 60000 });
+
+const isSecureReq = (req) => !!(req.socket && req.socket.encrypted);
+const sessionLabel = (req) => cleanName(String(req.headers['user-agent'] || '').slice(0, 60));
+
+// What the page needs to decide between the app and the sign-in form.
+app.get('/api/auth/state', (req, res) => {
+  const anyAccount = accountsState.users.some(userIsActive);
+  res.json({
+    anyAccount,
+    // Sign-in is on for everyone once the first account exists.
+    required: anyAccount,
+    // The first account is made on the computer running WEBILL, never over
+    // the network: otherwise whoever reached a fresh deployment first would
+    // own the books.
+    canSetup: !anyAccount && isLocalRequest(req),
+    signedIn: !!req.user,
+    user: publicUser(req.user || null),
+    minPasswordLength: 10,
+  });
+});
+
+// The first administrator.
+app.post('/api/auth/setup', (req, res) => {
+  if (accountsState.users.some(userIsActive)) return errRes(res, 409, 'already-set-up');
+  if (!isLocalRequest(req)) return errRes(res, 403, 'pc-only');
+  const { username, password, name } = req.body || {};
+  const bad = usernameProblem(username) || passwordProblem(password, { username: cleanUsername(username) });
+  if (bad) return res.status(400).json({ error: bad, code: 'invalid' });
+  const user = makeUser({ username, password, name, role: 'admin' });
+  const token = newSessionToken();
+  const session = makeSession({ userId: user.id, token, label: sessionLabel(req), ip: req.socket.remoteAddress });
+  try {
+    saveAccounts({ users: [user], sessions: [session] });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.setHeader('Set-Cookie', sessionCookie(token, { secure: isSecureReq(req) }));
+  res.json({ ok: true, user: publicUser(user) });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const username = cleanUsername(req.body?.username);
+  const password = String(req.body?.password ?? '');
+  const limiter = limiterFor(username);
+  const wait = Math.max(limiter.wait(), allLoginsLimiter.wait());
+  if (wait > 0) {
+    return res.status(429).json({ error: `Too many tries. Wait ${wait} seconds.`, code: 'too-many', wait });
+  }
+  const user = findUser(accountsState.users, username);
+  // passwordMatches costs a full scrypt even when there is no such user, so
+  // the answer does not reveal who works here. The message says the same for
+  // a wrong name, a wrong password and a disabled account, for the same reason.
+  const okPassword = passwordMatches(password, user);
+  if (!okPassword || !userIsActive(user)) {
+    limiter.fail();
+    allLoginsLimiter.fail();
+    return res.status(401).json({ error: 'Wrong username or password.', code: 'bad-login' });
+  }
+  limiter.reset();
+  allLoginsLimiter.reset();
+  const token = newSessionToken();
+  const session = makeSession({ userId: user.id, token, label: sessionLabel(req), ip: req.socket.remoteAddress });
+  try {
+    saveAccounts({ ...accountsState, sessions: [...accountsState.sessions, session] });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.setHeader('Set-Cookie', sessionCookie(token, { secure: isSecureReq(req) }));
+  res.json({ ok: true, user: publicUser(user) });
+});
+
+// Always works, signed in or not: a browser holding a session nobody can use
+// should still be able to put it down.
+app.post('/api/auth/logout', (req, res) => {
+  const token = readAuthCookie(req.headers.cookie, cookieNameFor(isSecureReq(req)));
+  if (token) {
+    const hash = hashSessionToken(token);
+    try {
+      saveAccounts({ ...accountsState, sessions: accountsState.sessions.filter((x) => x.hash !== hash) });
+    } catch { /* the cookie goes anyway */ }
+  }
+  res.setHeader('Set-Cookie', clearedCookie({ secure: isSecureReq(req) }));
+  res.json({ ok: true });
+});
+
+// Change my own password. Knowing the current one is required even though a
+// session is open: it is what stops someone using an unlocked desk to take
+// the account for good.
+app.post('/api/auth/password', (req, res) => {
+  if (!req.user) return errRes(res, 401, 'signed-out');
+  const { current, password } = req.body || {};
+  if (!passwordMatches(String(current ?? ''), req.user)) {
+    return res.status(400).json({ error: 'That is not your current password.', code: 'bad-password' });
+  }
+  const bad = passwordProblem(password, { username: req.user.username });
+  if (bad) return res.status(400).json({ error: bad, code: 'invalid' });
+  const salt = newSalt();
+  const now = Date.now();
+  try {
+    saveAccounts({
+      ...accountsState,
+      users: accountsState.users.map((u) => (u.id === req.user.id
+        ? { ...u, salt, hash: passwordHash(password, salt), passwordAt: now } : u)),
+      // Every other session of this account goes: changing a password is what
+      // someone does when they think a session is not theirs any more.
+      sessions: accountsState.sessions.filter((x) => x.userId !== req.user.id || x.id === req.session.id),
+    });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/users', (req, res) => {
+  if (!req.user) return errRes(res, 401, 'signed-out');
+  res.json({
+    users: accountsState.users.map(publicUser),
+    me: publicUser(req.user),
+  });
+});
+
+app.post('/api/auth/users', (req, res) => {
+  const { username, password, name, role } = req.body || {};
+  const bad = usernameProblem(username) || passwordProblem(password, { username: cleanUsername(username) });
+  if (bad) return res.status(400).json({ error: bad, code: 'invalid' });
+  if (findUser(accountsState.users, username)) {
+    return res.status(409).json({ error: 'Someone already has that username.', code: 'taken' });
+  }
+  const user = makeUser({ username, password, name, role: ROLES.includes(role) ? role : 'member' });
+  try {
+    saveAccounts({ ...accountsState, users: [...accountsState.users, user] });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.json({ ok: true, user: publicUser(user) });
+});
+
+// Rename, change role, disable/enable, or set a new password for someone.
+app.patch('/api/auth/users/:id', (req, res) => {
+  const target = accountsState.users.find((u) => u.id === req.params.id);
+  if (!target) return errRes(res, 404, 'not-found');
+  const { name, role, disabled, password } = req.body || {};
+  let next = { ...target };
+
+  if (typeof name === 'string') next.name = cleanName(name) || target.username;
+  if (role && ROLES.includes(role)) {
+    if (role !== 'admin' && isLastAdmin(accountsState.users, target)) {
+      return res.status(409).json({ error: 'This is the only administrator. Make someone else an administrator first.', code: 'last-admin' });
+    }
+    next.role = role;
+  }
+  if (typeof disabled === 'boolean') {
+    if (disabled && isLastAdmin(accountsState.users, target)) {
+      return res.status(409).json({ error: 'This is the only administrator. Make someone else an administrator first.', code: 'last-admin' });
+    }
+    next.disabledAt = disabled ? Date.now() : 0;
+  }
+  if (password !== undefined) {
+    const bad = passwordProblem(password, { username: target.username });
+    if (bad) return res.status(400).json({ error: bad, code: 'invalid' });
+    const salt = newSalt();
+    next = { ...next, salt, hash: passwordHash(password, salt), passwordAt: Date.now() };
+  }
+
+  // A new password or being switched off ends that person's open sessions.
+  const endSessions = password !== undefined || next.disabledAt;
+  try {
+    saveAccounts({
+      ...accountsState,
+      users: accountsState.users.map((u) => (u.id === target.id ? next : u)),
+      sessions: endSessions ? accountsState.sessions.filter((x) => x.userId !== target.id) : accountsState.sessions,
+    });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.json({ ok: true, user: publicUser(next) });
+});
+
+app.delete('/api/auth/users/:id', (req, res) => {
+  const target = accountsState.users.find((u) => u.id === req.params.id);
+  if (!target) return errRes(res, 404, 'not-found');
+  if (isLastAdmin(accountsState.users, target)) {
+    return res.status(409).json({ error: 'This is the only administrator. Make someone else an administrator first.', code: 'last-admin' });
+  }
+  if (target.id === req.user?.id) {
+    return res.status(409).json({ error: 'You cannot remove your own account.', code: 'self' });
+  }
+  try {
+    saveAccounts({
+      ...accountsState,
+      users: accountsState.users.filter((u) => u.id !== target.id),
+      sessions: accountsState.sessions.filter((x) => x.userId !== target.id),
+    });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.json({ ok: true });
+});
+
+// Sign out everywhere: every session of mine, including this one.
+app.post('/api/auth/sessions/revoke', (req, res) => {
+  if (!req.user) return errRes(res, 401, 'signed-out');
+  try {
+    saveAccounts({ ...accountsState, sessions: accountsState.sessions.filter((x) => x.userId !== req.user.id) });
+  } catch (e) { return errRes(res, 500, 'server-error', e); }
+  res.setHeader('Set-Cookie', clearedCookie({ secure: isSecureReq(req) }));
+  res.json({ ok: true });
+});
+
 app.post('/api/lock/set', (req, res) => {
   const { pin, currentPin } = req.body || {};
   if (pin !== null && !PIN_RE.test(String(pin ?? ''))) return errRes(res, 400, 'bad-request');

@@ -9,10 +9,10 @@ export default [
   slug: 'index',
   title: 'WEBILL documentation',
   nav: 'Welcome',
-  lead: 'Make GST invoices, keep track of who owes you, and prepare your GST returns. On your own computer, with no account and no monthly fee.',
+  lead: 'Make GST invoices, keep track of who owes you, and prepare your GST returns. On your own computer, with nothing to sign up for and no monthly fee.',
   body: `
 <div class="note tip"><strong>Free forever. Works on your computer, even offline. No tracking. No ads.</strong>
-<p>Your invoices never leave your computer, there is no account to make, and nothing is ever sold to you inside the app. Don't take our word for it: <a href="security.html#check-yourself">check it yourself in two minutes</a>.</p></div>
+<p>Your invoices never leave your computer, there is nothing to sign up for, and nothing is ever sold to you inside the app. Don't take our word for it: <a href="security.html#check-yourself">check it yourself in two minutes</a>.</p></div>
 <ul class="doors">
   <li><a href="install.html"><b>Install it</b><span>Download, extract, click Install. About three minutes, no admin rights needed.</span></a></li>
   <li><a href="first-invoice.html"><b>Make your first invoice</b><span>From a blank app to a GST tax invoice you can send, in five minutes.</span></a></li>
@@ -69,7 +69,7 @@ export default [
 <section id="welcome">
 <h2>Step 1 of the welcome: your business type and where you invoice from</h2>
 <p>The first screen asks two things. The buttons at the bottom, ${ui('Skip Setup')} and ${ui('Get Started')}, stay on screen while you scroll, on a PC and on a phone.</p>
-<p>A small <b>Safe and private</b> box at the bottom sums up how your data is kept: on this computer, with no account, working offline, and built and owned by ${SITE.publisher.name}. Its ${ui('How we keep it safe')} link opens <a href="security.html">Is it safe? Security and privacy</a>.</p>
+<p>A small <b>Safe and private</b> box at the bottom sums up how your data is kept: on this computer, nothing to sign up for, working offline, and built and owned by ${SITE.publisher.name}. Its ${ui('How we keep it safe')} link opens <a href="security.html">Is it safe? Security and privacy</a>.</p>
 </section>
 
 <section id="business-type">

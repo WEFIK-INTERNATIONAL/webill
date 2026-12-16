@@ -45,6 +45,12 @@ async function apiFetch(url, options = {}) {
     // v1.10.85 - a phone removed on the PC (or whose pairing ran out): back to
     // the pairing page instead of every screen failing.
     if (res.status === 401 && body?.code === 'not-paired' && typeof location !== 'undefined') location.assign('/pair');
+    // The session ran out, or was ended from another machine: every screen
+    // showing its own "could not load" would hide what actually happened.
+    // SignInGate listens and puts the sign-in screen back up.
+    if (res.status === 401 && body?.code === 'signed-out' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+    }
     const err = new Error(body?.error || `API error: ${res.status}`);
     err.status = res.status;
     err.body = body;
@@ -68,6 +74,26 @@ async function apiFetch(url, options = {}) {
 }
 const DATA_SAVED_PATHS = /\/api\/(bills|products|recurring|purchases|receipts|stock-adjustments|productions|import|trash)\b/;
 export const DATA_SAVED_EVENT = 'webill:data-saved';
+export const SIGNED_OUT_EVENT = 'webill:signed-out';
+
+// ---- accounts and sign-in (server.js /api/auth/*) ---------------------------
+// Sessions travel in an HttpOnly cookie, so there is no token for this code to
+// hold, store or accidentally log: fetch sends it and only the server reads it.
+export const getAuthState = () => apiFetch('/api/auth/state');
+export const signIn = (username, password) =>
+  apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+export const signOut = () => apiFetch('/api/auth/logout', { method: 'POST' });
+export const signOutEverywhere = () => apiFetch('/api/auth/sessions/revoke', { method: 'POST' });
+export const createFirstAdmin = (username, password, name) =>
+  apiFetch('/api/auth/setup', { method: 'POST', body: JSON.stringify({ username, password, name }) });
+export const changeMyPassword = (current, password) =>
+  apiFetch('/api/auth/password', { method: 'POST', body: JSON.stringify({ current, password }) });
+export const listUsers = () => apiFetch('/api/auth/users');
+export const addUser = (user) => apiFetch('/api/auth/users', { method: 'POST', body: JSON.stringify(user) });
+export const updateUser = (id, changes) =>
+  apiFetch(`/api/auth/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(changes) });
+export const removeUser = (id) =>
+  apiFetch(`/api/auth/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 // ---- Close the books + edit history (v1.10.85; checked by the server) ----
 export const getPeriodLock = () => apiFetch(`${API}/period-lock`);

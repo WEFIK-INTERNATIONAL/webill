@@ -23,7 +23,7 @@ export default [
   body: `
 <section id="about">
 <h2>What WEBILL is</h2>
-<p>WEBILL is <a href="${SITE.publisher.url}">${SITE.publisher.name}</a>&rsquo;s own billing and quotation system: tax invoices, quotations, GST returns, purchases, stock and reports. It runs on your own computer and your books stay in your own data folder. There is no account to create, nothing is uploaded, and the app keeps working with the internet switched off.</p>
+<p>WEBILL is <a href="${SITE.publisher.url}">${SITE.publisher.name}</a>&rsquo;s own billing and quotation system: tax invoices, quotations, GST returns, purchases, stock and reports. It runs on your own computer and your books stay in your own data folder. There is no account with anyone else to create, nothing is uploaded, and the app keeps working with the internet switched off.</p>
 <p><b>Safe and private</b> on the app&rsquo;s About &amp; Support screen lists what happens to your data: it stays on this computer, works offline, no tracking, other computers cannot open it, a safe install, daily backups, the PIN lock, problem reports and security fixes. Each point opens its part of <a href="security.html">Is it safe? Security and privacy</a>.</p>
 <p>The version you are running is shown at the top of that screen. Quote it whenever you report a problem.</p>
 </section>

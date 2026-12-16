@@ -741,7 +741,7 @@ export default [
 
 <section id="privacy">
 <h3>Is my data sent anywhere?</h3>
-<p>No. There is no account, no tracking and no server of ours. Your data stays in the app's folder unless you choose Google Drive, which copies files into your own Drive, or you send a <a href="#report-problem">problem report</a> yourself. The full answer, with every address the app connects to, is in <a href="security.html">Is it safe?</a></p>
+<p>No. There is no account with us, no tracking and no server of ours. Your data stays in the app's folder unless you choose Google Drive, which copies files into your own Drive, or you send a <a href="#report-problem">problem report</a> yourself. The full answer, with every address the app connects to, is in <a href="security.html">Is it safe?</a></p>
 </section>
 `,
 },
@@ -785,7 +785,7 @@ export default [
 
 <section id="multi-user">
 <h2>Several people, or several computers</h2>
-<p>There are no user accounts or roles (an optional <a href="settings.html#lock">PIN</a> can lock the screen). Phones and tablets on the same Wi-Fi can be paired to use the app (<a href="phone.html">Use on a phone or tablet</a>), but not other computers. One computer holds the books; see <a href="backup.html#move-pc">moving to a new computer</a>. Hosting it online (Railway, Render, a server) is not supported yet; see <a href="security.html#host-online">why</a>.</p>
+<p>Several people can use WEBILL at the same time, each with their own username and password, from the one server that holds the books: see <a href="security.html#sign-in">Sign-in and people</a>. There are two roles, administrator and member. What you cannot do is run a second copy of WEBILL on the same books folder, or keep two folders in step with each other &mdash; one server, one folder. Phones and tablets on the same Wi-Fi can be paired (<a href="phone.html">Use on a phone or tablet</a>); to reach it from further away it has to be <a href="security.html#host-online">put online properly</a>, with sign-in switched on. Moving the books to another computer: see <a href="backup.html#move-pc">moving to a new computer</a>.</p>
 </section>
 
 <section id="income-tax-limits">

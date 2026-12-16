@@ -96,12 +96,19 @@ back with no failures; `npm run lint` must come back with no errors.
 
 ## Deployment
 
-WEBILL is a local-first application: the server binds to loopback and performs
-**no authentication of its own**. Serving it at `https://webill.wefik.in/`
-therefore requires an authenticating reverse proxy in front of it. Read
+WEBILL is local-first: the server binds to loopback, the books are files in
+`data/`, and there is no hosted backend. It does authenticate — its server
+checks a session cookie on every `/api` request against accounts in
+`data/accounts.json` (`src/utils/userAccounts.js`, `server.js` `/api/auth/*`;
+scrypt-hashed passwords, server-side sign-out, per-username rate limiting,
+same-origin enforcement on unsafe methods). Sign-in is off until the first
+account exists, so a one-person install on one PC is unchanged; until one
+exists the server refuses network requests rather than serving the books.
+
+Serving it at `https://webill.wefik.in/` needs a reverse proxy for TLS, the
+first admin account created on the machine, and `WEBILL_PUBLIC_HOST` set. Read
 [`docs/DEPLOY_ONLINE.md`](docs/DEPLOY_ONLINE.md) before exposing it anywhere —
-it explains what the app does and does not protect, and the two environment
-variables that must both be set before a public host is accepted at all.
+it gives the order to do it in and what is still not solved.
 
 ## Security
 

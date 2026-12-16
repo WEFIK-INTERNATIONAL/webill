@@ -1,12 +1,16 @@
 // WEBILL behind a reverse proxy: which Host and Origin the server answers.
 //
-// WEBILL has no login of its own, so the Host / Origin checks in server.js are
-// the whole of its access control. This test pins that contract down:
-//   1. WEBILL_PUBLIC_HOST alone does nothing — without the operator confirming
-//      that an authenticating proxy is in front, the app stays PC-only;
-//   2. with WEBILL_TRUST_PROXY_AUTH=1 it answers exactly its own host, and
-//      still refuses a look-alike such as webill.wefik.in.evil.example;
-//   3. cross-origin stays refused either way, and localhost never changes.
+// WEBILL authenticates itself (src/utils/userAccounts.js), so these Host /
+// Origin checks are the layer around that, not the whole of it. The contract:
+//   1. WEBILL_PUBLIC_HOST alone accepts its own host, but with no account yet
+//      the gate refuses the network outright rather than serving the books —
+//      it fails closed, it does not fall open;
+//   2. WEBILL_TRUST_PROXY_AUTH=1 is the operator saying something in front is
+//      already authenticating, which is what lets a network request through
+//      before the first account exists;
+//   3. either way it answers exactly its own host and refuses a look-alike
+//      such as webill.wefik.in.evil.example, cross-origin stays refused, and
+//      this computer never changes.
 //
 // Run: `node scripts/public-host-test.mjs`
 import fs from 'fs';
@@ -52,10 +56,12 @@ async function withServer(env, run) {
   }
 }
 
-console.log('\n[1] WEBILL_PUBLIC_HOST without the proxy-auth acknowledgement');
-await withServer({ WEBILL_PUBLIC_HOST: HOST }, async (log) => {
-  ok(await ask({ Host: HOST }) === 403, 'its own public host is still refused');
-  ok(/was ignored/.test(log()), 'and the log says why');
+console.log('\n[1] WEBILL_PUBLIC_HOST with no account made yet');
+await withServer({ WEBILL_PUBLIC_HOST: HOST }, async () => {
+  // The host check lets it past; the auth gate refuses it. 503, not 200:
+  // a deployment nobody has set up serves nothing at all.
+  ok(await ask({ Host: HOST }) === 503, 'the network is refused until an account exists');
+  ok(await ask({ Host: `${HOST}.evil.example` }) === 403, 'a look-alike host is refused outright');
   ok(await ask({}) === 200, 'this computer still works');
 });
 

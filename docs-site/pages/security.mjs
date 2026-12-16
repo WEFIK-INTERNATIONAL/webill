@@ -14,18 +14,40 @@ export default [
   lead: 'Plain answers for anyone wondering whether it is safe to keep their business books in it: where your data is, what the app connects to, and how to check that for yourself.',
   body: `
 <div class="note tip"><strong>The short answer</strong>
-<p>Your invoices, clients and settings are saved as files on your own computer. There is no account, no login and no cloud server of ours. The app has no ads and no tracking, and it sends none of your business data to us. Every line of its code is public, so anyone can check this.</p>
+<p>Your invoices, clients and settings are saved as files on your own computer. There is no cloud server of ours, no account with us to create, no ads and no tracking, and none of your business data is sent to us. On one computer used by one person, WEBILL asks for nothing at all; share it with colleagues and it asks everyone to <a href="#sign-in">sign in</a> with their own username and password.</p>
 <p><b>Don't take our word for it:</b> switch off your internet and use the app (it all works), or turn on <a href="#offline-mode">Offline mode</a> so it never goes online by itself. See <a href="#check-yourself">Check it yourself</a>.</p></div>
 
 <section id="your-data-stays">
 <h2>Your data stays on your computer</h2>
 <ul>
   <li><strong>Saved as files on your PC.</strong> Every invoice, client, product, payment and setting is a file in the <code>_system\\data</code> folder inside the app's folder. Saved invoice PDFs go in the <b>Saved Invoices</b> folder next to it.</li>
-  <li><strong>No account, no login, no signup.</strong> The app never asks for an email address or a password to use it.</li>
+  <li><strong>No signup, no account with us.</strong> There is nothing to register for and no email address to give. WEBILL&rsquo;s own <a href="#sign-in">sign-in</a>, when you switch it on, lives entirely in your own data folder: the accounts are yours, on your machine, and we never see them.</li>
   <li><strong>No cloud server.</strong> We do not run a server that holds your books. There is nothing of yours on our side to leak or to lose.</li>
   <li><strong>Google Drive only if you set it up.</strong> If you choose to connect your own Google Drive (Settings → Data &amp; Backups → Google Drive), copies of your invoice PDFs and backups go to <i>your</i> Drive. Nothing goes there until you do. See <a href="settings.html#google-drive">Google Drive</a>.</li>
 </ul>
 <p>One honest limit: the data files are not encrypted. Anyone who can sign in to your Windows or Mac account can open that folder, the same as your other documents. Protect the computer with its own password, and see <a href="#what-you-should-do">What you should do</a>.</p>
+</section>
+
+<section id="sign-in">
+<h2>Sign-in and people</h2>
+<p>On a fresh books folder WEBILL asks for nothing: open it and start working. That is right for one person on one computer, and it stays the default. The moment you want more than that &mdash; a shared desk, colleagues, or the app reachable over the network &mdash; make the first account and sign-in turns on for everyone.</p>
+<p>Open ${ui('Settings')} &rarr; <b>Privacy &amp; Security</b> &rarr; <b>People and sign-in</b> to see who can sign in. The first account can only be made on the computer running WEBILL, never over the network, so nobody who stumbles on a new installation can claim your books.</p>
+<h3>What it actually checks</h3>
+<ul>
+  <li><strong>The server checks, not the screen.</strong> Every request for an invoice, a client or a report is refused unless it carries a live session. Knowing the web address is not enough, and neither is reloading the page.</li>
+  <li><strong>Passwords are never stored.</strong> Only a slow, salted hash of each password is kept (scrypt). Someone who copied the accounts file still could not read the passwords out of it, and that file is written so that only your own operating-system account can open it.</li>
+  <li><strong>Wrong tries are slowed down.</strong> After five wrong passwords that username waits 30 seconds, then a minute, then longer, up to a quarter of an hour. Guessing a password by trying millions of them is not practical.</li>
+  <li><strong>The answer gives nothing away.</strong> A wrong username and a wrong password produce exactly the same message, and take exactly the same time, so the sign-in screen cannot be used to find out who works here.</li>
+  <li><strong>Sessions end.</strong> A session that is idle for twelve hours, or thirty days old, stops working. Signing out ends it on the server, so a stolen session cookie dies with it rather than lasting until it expires.</li>
+  <li><strong>Other websites are refused.</strong> A page you visit elsewhere cannot make your signed-in browser do anything in WEBILL: requests that change something are refused unless they come from WEBILL itself.</li>
+</ul>
+<h3>Administrators and members</h3>
+<p>Everyone can do the billing work: invoices, quotations, payments, purchases, stock, reports. <b>Administrators</b> can also add people, remove them, change their role, switch them off and set a new password for someone who has forgotten theirs. WEBILL will not let the last administrator be removed, demoted or switched off, so a books folder can never end up with nobody able to manage it.</p>
+<p>Switching someone off is the reversible version of removing them: they cannot sign in, their open sessions end at once, and nothing they made is touched. Removing someone does not change or delete a single invoice either.</p>
+<h3>Sign-in and the PIN are different things</h3>
+<p>The <a href="settings.html#lock">PIN lock</a> is a screen lock for stepping away from your desk: it hides the app in your browser and asks for a PIN to bring it back. Sign-in is who you are, and it is checked on the server. They work together, and the PIN sits inside your signed-in session. If you share the app with anyone, sign-in is the one that matters.</p>
+<h3>Forgotten passwords</h3>
+<p>Ask an administrator to set you a new one in ${ui('Settings')} &rarr; <b>People and sign-in</b>; your old sessions end when they do. If the only administrator&rsquo;s password is lost, the accounts can be reset from the computer running WEBILL, by moving <code>accounts.json</code> out of the <code>data</code> folder while the app is closed &mdash; your invoices and clients are not in that file and are not affected.</p>
 </section>
 
 <section id="no-internet-needed">
@@ -93,21 +115,21 @@ export default [
 <p>The app has a small built-in server that your browser talks to. It listens only on this computer's own internal address, <code>127.0.0.1</code>, so other computers on your Wi-Fi or office network cannot open the app or read your data.</p>
 <p><b>Unless you turn on phone access.</b> With ${ui('Use on phone or tablet')} on (Settings → Privacy &amp; Security), the app also answers your own Wi-Fi, over an encrypted connection, and only devices you paired with a QR code and your PIN get in. It is off until you turn it on, and turning it off cuts every phone off at once. See <a href="phone.html">Use on a phone or tablet</a> and <a href="phone.html#how-safe">how it is kept safe</a>.</p>
 <p>It also refuses requests from other websites: a web page you visit cannot quietly read your books from the app in the background.</p>
-<p><b>A computer shared by several people with their own Windows, Mac or Linux logins:</b> the address <code>127.0.0.1</code> belongs to the whole computer, so someone signed in with another login on the same computer at the same time could also reach the app while it is running. Use the app on a computer only you (or people you trust) sign in to, and turn on the <a href="settings.html#lock">PIN lock</a>. A login checked by the app's own server is planned with the secure phone and network access.</p>
+<p><b>A computer shared by several people with their own Windows, Mac or Linux logins:</b> the address <code>127.0.0.1</code> belongs to the whole computer, so someone signed in with another login on the same computer at the same time could also reach the app while it is running. Turn on WEBILL&rsquo;s own <a href="#sign-in">sign-in</a>, which its server checks on every request, and the <a href="settings.html#lock">PIN lock</a> on top of it for stepping away from the desk.</p>
 <p>This is also why several people cannot use it from different computers at the same time. See <a href="limitations.html#multi-user">Several people, or several computers</a>.</p>
 </section>
 
 <section id="host-online">
 <h2>Can I put it online, on Railway, Render or a server?</h2>
-<p><strong>Not yet, and please don't try.</strong> People ask whether they can host the app on a free website service (Railway, Render, a VPS, with Supabase as the database) so they can open it from anywhere. Today that is not safe, and it would not work properly:</p>
+<p><strong>Yes, with care, and only once you have set up sign-in.</strong> WEBILL is still made to run on one computer and keep your books in its own folder &mdash; that is the safe default, and most people should stay there. But it no longer refuses outright, because it now has a login of its own.</p>
+<p>What changed, and what it means:</p>
 <ul>
-  <li><strong>There is no login on the server.</strong> The app was made for one computer, so its server does not ask who you are. The <a href="settings.html#lock">PIN</a> only locks the screen in your browser. Put online, anyone who found the web address could read, change or delete all your invoices, clients and bank details.</li>
-  <li><strong>It only listens on your own computer</strong> (<code>127.0.0.1</code>, see <a href="#network">above</a>), so a hosting service cannot reach it. Changing that in the code removes the protection described above.</li>
-  <li><strong>Supabase would not be used.</strong> The app does not use a database. It saves your books as files in its <code>data</code> folder, and on most free hosting plans those files are wiped every time the service restarts.</li>
-  <li><strong>The "free" plans are not free for long.</strong> Most now give a trial credit and then charge every month, plus extra for storage that keeps your files.</li>
+  <li><strong>WEBILL now has a real sign-in.</strong> Its own server checks who you are on every single request, not just the screen in your browser. See <a href="#sign-in">Sign-in and people</a> below.</li>
+  <li><strong>It still listens on your own computer only</strong> (<code>127.0.0.1</code>, see <a href="#network">above</a>). To reach it from elsewhere you put a reverse proxy in front of it &mdash; something that terminates HTTPS and forwards to the app &mdash; and switch on the proxy mode described in <code>docs/DEPLOY_ONLINE.md</code> in the app&rsquo;s own folder. Both of those are deliberate, separate steps, so nothing is exposed by accident.</li>
+  <li><strong>It still has no database.</strong> Your books are files in the <code>data</code> folder. On a hosting plan whose disk is wiped on restart, they would be lost: the server needs real, persistent, backed-up storage. This rules out most free plans.</li>
+  <li><strong>One server, one books folder.</strong> Several people can use that one server at the same time, each with their own sign-in. What you cannot do is run two copies of the server on the same folder; WEBILL refuses that, to protect the files.</li>
 </ul>
-<p>Hosting it online would also send your books to someone else's server, which is the one thing this app promises not to do.</p>
-<p><b>What you can do instead:</b> keep the app on one computer and take a <a href="backup.html">backup</a> often. To move to a new computer, see <a href="backup.html#move-pc">moving to a new computer</a>. Using the app from a phone or tablet on the <b>same Wi-Fi</b> works: see <a href="phone.html">Use on a phone or tablet</a> (encrypted, paired with your PIN, which the app's server checks). Using it over the internet may come later, but only after the app has a proper login of its own; this page will say so when it does.</p>
+<p>Hosting it online does mean your books sit on a machine you have to look after: HTTPS, backups, updates and the sign-in accounts are all yours to keep in order. If that is not something you want to take on, keep the app on one computer and take a <a href="backup.html">backup</a> often. To move to a new computer, see <a href="backup.html#move-pc">moving to a new computer</a>. Using the app from a phone or tablet on the <b>same Wi-Fi</b> needs no hosting at all: see <a href="phone.html">Use on a phone or tablet</a>.</p>
 </section>
 
 <section id="check-yourself">

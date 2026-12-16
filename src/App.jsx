@@ -71,6 +71,7 @@ import ReminderNotices from './components/ReminderNotices';
 import HelpButton from './components/HelpButton';
 import GearMenu from './components/GearMenu';
 import LockButton from './components/LockButton';
+import SignOutButton from './components/SignOutButton';
 import { lockNow } from './utils/appLock';
 import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere } from './utils/businessSwitch';
@@ -1063,6 +1064,7 @@ function App() {
         <span className="mobile-topbar-business">{profile?.businessName || ''}</span>
         {searchBox}
         <LockButton />
+        <SignOutButton />
         {bellButton}
         {isPhone && gear}
       </div>
@@ -1234,6 +1236,7 @@ function App() {
           {/* v1.10.87 (maintainer) - the promise, just before Search. */}
           {searchBox}
           <LockButton />
+          <SignOutButton />
           <div className="page-bar-actions" ref={setBarActionsEl} />
           <div className="topbar-global">{bellButton}{!isPhone && gear}</div>
         </div>
