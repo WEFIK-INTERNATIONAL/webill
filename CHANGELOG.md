@@ -22,6 +22,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the app works exactly as before. Setup on a free cloud server with Cloudflare:
   `docs/WEB_COPY_SETUP.md`.
 
+### Changed
+- **The app is now WEBILL, by WEFIK INTERNATIONAL.**
+  - The new name and the purple W icon appear on every screen, the installers,
+    the shortcuts and the help pages (now at `webill.wefik.in/docs`).
+  - Updates, release notes and problem reports come from WEFIK's releases page.
+  - Backups go to `Documents/WEBILL Backups`.
+  - Your books, settings and stored preferences are untouched.
+- **Every printed invoice and document ends with one small line:** "Made with
+  WEBILL · webill.wefik.in". That covers A4, A5 and thermal bills, quotations,
+  receipts, purchase orders, debit notes, statements and the ITR-4 summary.
+- **A copy of WEBILL with its name or credit removed** shows a small notice
+  pointing to the genuine app. It never stops anyone using their books.
+- **Support & About is now About.** It says who makes WEBILL, and ends with a
+  plain way to support it by UPI. The dashboard support card, the weekly
+  support window and the supporters list are gone.
+- **WEBILL is free to use under the WEBILL licence** (`LICENSE`). It is built on
+  DiceCodes' MIT-licensed work, whose notice is kept in
+  `THIRD_PARTY_NOTICES.md`.
+
 ### Fixed
 - **Back up now** shows a progress bar and the folder it is saving to, then the
   ZIP file's name, size and place with an **Open folder** button. Close the bell
