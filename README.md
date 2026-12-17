@@ -204,7 +204,7 @@ Real screens from the app, with a made-up demo business (a made-up shop, fake GS
     <td width="50%"><img src="docs-site/assets/img/app-invoice-editor.png" alt="The invoice screen: the form on the left and the live preview on the right"><br><sub><b>New invoice</b>: fill in the form, the preview updates as you type.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs-site/assets/img/invoice-lut-export.png" alt="An export invoice in US dollars under a LUT"><br><sub><b>Exports under LUT</b>: bill in dollars, no IGST, the declaration printed for you.</sub></td>
+    <td width="50%"><img src="docs-site/assets/img/invoice-lut-export.png" alt="An export invoice under a LUT, with no IGST"><br><sub><b>Exports under LUT</b>: in rupees or the client's currency, no IGST, the declaration printed for you.</sub></td>
     <td width="50%"><img src="docs-site/assets/img/app-gstr1.png" alt="The GSTR-1 tab for one month"><br><sub><b>GST returns</b>: GSTR-1 and GSTR-3B built from your invoices.</sub></td>
   </tr>
   <tr>

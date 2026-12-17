@@ -53,7 +53,7 @@ export default [
 <h2>Business type</h2>
 <p>The first card on the ${ui('Business')} tab. Pick what kind of business you run, and the app shows the screens and features that business needs and hides the rest, so the menu stays short. Use it when you first set the app up, or when the menu shows things you never use.</p>
 <p>The card shows <b>Your business type:</b> with the type that is saved now, or <b>Not chosen yet</b>.</p>
-<figure><img src="assets/img/settings-business-type.png" alt="Settings, Business tab: the row of Settings tabs at the top, then the Business type card with seven business type cards, Everything picked, and Business details starting below it." loading="lazy"><figcaption>The Business type card at the top of the Business tab. The saved type is shown in blue; the Save all changes bar is at the bottom.</figcaption></figure>
+<figure><img src="assets/img/settings-business-type.png" alt="Settings, Business tab: the row of Settings tabs at the top, then the Business type card with its seven choices, none picked yet, and Business details starting below it." loading="lazy"><figcaption>The Business type card at the top of the Business tab. Once picked, the saved type is shown in blue; the Save all changes bar is at the bottom.</figcaption></figure>
 <ol class="steps">
   <li><strong>Pick a type</strong>Click one of the seven cards. Each says in one line who it is for.</li>
   <li><strong>Check what will change</strong>A yellow box, <b>Not saved yet</b>, lists what will be turned on (<i>Turn on: …</i>) and turned off (<i>Turn off: …</i>). The tick boxes on the Features tab are filled in to match.</li>
@@ -171,7 +171,7 @@ export default [
 <p>To use a different account on one invoice, pick it under <a href="invoice-options.html#tds-tcs-account">Customise</a> on the invoice screen.</p>
 <p><b>PAN</b> is next to the GSTIN at the top of <a href="#company-details">Business details</a> (it was under this list before version 1.10.88). Unlike the accounts, it needs ${ui('Save business details')} or ${ui('Save all changes')}.</p>
 <p>If you entered bank details in an older version, a yellow box says <b>Your existing bank details are still on this profile</b>. Click ${ui('Import &amp; continue →')} to turn them into your first account.</p>
-<figure><img src="assets/img/app-settings-accounts.png" alt="A payment account, and the invoice number format with its preview." loading="lazy"><figcaption>A payment account, and the invoice number format with its preview.</figcaption></figure>
+<figure><img src="assets/img/app-settings-accounts.png" alt="Payment Accounts: the Add account button and one account, Demo Bank, starred as the default, with its move, switch off, edit and delete buttons." loading="lazy"><figcaption>One payment account, starred as the default.</figcaption></figure>
 <h3>Something wrong?</h3>
 <ul>
   <li><b>No QR code on the invoice</b>: the account used on that invoice has no UPI ID, the invoice is not in rupees, or <b>UPI QR code</b> is switched off in <a href="#features">Features</a>.</li>
@@ -409,7 +409,7 @@ export default [
   <li><strong>Save</strong>Click ${ui('Save all changes')} at the bottom. Only then does the menu change. ${ui('Discard')} undoes your ticks.</li>
 </ol>
 <p>Unticked things disappear from the menu and the screens. <b>Nothing is deleted</b>: your data is kept, and ticking it again brings it all back. Each switch has a line saying what it does.</p>
-<figure><img src="assets/img/settings-features.png" alt="Settings, Features tab: tick boxes for the top of the menu, the bottom of the menu and the The bell and the gear menu (top right) (the bell and the gear menu), each with arrows to change the order." loading="lazy"><figcaption>The Features tab. Tick what you want in the menu, and use the arrows to change its order.</figcaption></figure>
+<figure><img src="assets/img/settings-features.png" alt="Settings, Features tab: tick boxes for the top of the menu, the bottom of the menu, and the bell and the gear menu (top right), each with arrows to change the order." loading="lazy"><figcaption>The Features tab. Tick what you want in the menu, and use the arrows to change its order.</figcaption></figure>
 <p>${ui('Reset to my business type')}, at the top right, sets every switch back to what your <a href="#business-type">business type</a> gives; save to apply it. Before a business type is chosen, the button is ${ui('Reset to default')}.</p>
 <p><b>Start with "Cash Sale"</b> (off to start) makes every new invoice start with the customer <b>Cash Sale</b>, for walk-in counter sales; type or pick a name to bill someone else. It is not added to your Clients.</p>
 <p>When <b>Cost centres</b> is on, a <b>Cost centres</b> card appears under Features on this tab, to add your branches, sites or projects: see <a href="reports.html#cost-centres">Cost centres</a>.</p>

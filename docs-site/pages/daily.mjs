@@ -22,7 +22,7 @@ export default [
   <tr><td>${ui('New Invoice')}</td><td>Starts a blank invoice. See <a href="invoices.html">Making an invoice</a>.</td></tr>
 </table>
 <p>From top to bottom the screen then shows: the welcome note and the Getting started list (new users only), the support card, the red overdue banner (only when something is overdue), the four totals, the low-stock strip (only when a product is running low), and the invoice list with its filters. You can hide any of these and change their order with ${ui('Customise Dashboard')}.</p>
-<figure><img src="assets/img/app-dashboard.png" alt="The Dashboard: a red banner for two overdue invoices, the Totals for period box, the four total cards in rupees and dollars, the low-stock strip with Make purchase order, and the invoice list with its Invoices, Sales orders, Cancelled and Trash tabs." loading="lazy"><figcaption>The Dashboard with two overdue invoices, the four totals and low stock.</figcaption></figure>
+<figure><img src="assets/img/app-dashboard.png" alt="The Dashboard: the Totals for period box at the top, a red banner for three overdue invoices, the four total cards, the low-stock strip, and the invoice list with its Invoices, Cancelled and Trash tabs." loading="lazy"><figcaption>The Dashboard with three overdue invoices, the four totals and low stock.</figcaption></figure>
 </section>
 
 <section id="customise">

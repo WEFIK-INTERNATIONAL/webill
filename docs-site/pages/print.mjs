@@ -59,7 +59,7 @@ export default [
 </table></div>
 <p>While a print style is chosen, options it does not need are hidden, and a note says <i>Some options are hidden because they don't apply to your … print style</i>. ${ui('Show all options')} in that note clears the print style so you can see everything; your settings stay as they are. Some options are marked <b>★ Recommended for your business</b>.</p>
 <p><b>Everything</b> as the business type has no print style of its own: your print settings stay as they are.</p>
-<figure><img src="assets/img/app-print-settings.png" alt="Business types, designs and the live preview." loading="lazy"><figcaption>Business types, designs and the live preview.</figcaption></figure>
+<figure><img src="assets/img/app-print-settings.png" alt="Settings, Print &amp; PDF tab: the invoice design, the print style, the designs to pick from and the live preview." loading="lazy"><figcaption>The invoice design, the designs to pick from and the live preview.</figcaption></figure>
 </section>
 
 <section id="visual-style">
