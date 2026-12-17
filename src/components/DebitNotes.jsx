@@ -14,6 +14,7 @@ import { purchaseLineTax } from '../utils/purchaseOrders';
 import { getPrintSettings } from '../utils/printSettings';
 import { getAllProducts, applyStockChanges, saveDebitNote, deleteDebitNote, getNextDnNumber } from '../store';
 import ComboInput from './ComboInput';
+import { stampMadeWith } from '../utils/madeWith';
 
 const showDate = (d) => (d ? parseLocalDate(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
 const fmt = (n) => (Number(n) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -124,6 +125,8 @@ async function buildDnPdf(dn, profile) {
   doc.text(`For ${profile?.businessName || dn.ownerName || ''}`, R, sy, { align: 'right' });
   doc.setFont('helvetica', 'normal');
   doc.text('Authorised signatory', R, sy + 22, { align: 'right' });
+  // v1.10.90 - WEBILL's line at the foot of every page (utils/madeWith.js).
+  stampMadeWith(doc);
   return doc;
 }
 const pdfName = (dn) => `${String(dn.dnNumber || 'Debit-note').replace(/[^A-Za-z0-9._-]/g, '_')}.pdf`;

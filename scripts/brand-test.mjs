@@ -71,3 +71,49 @@ test('release ZIP ships both', () => {
   assert.match(zip, /'LICENSE',/);
   assert.match(zip, /'THIRD_PARTY_NOTICES\.md',/);
 });
+
+// ---- the line on printed documents ------------------------------------------
+import { stampMadeWith } from '../src/utils/madeWith.js';
+
+test('stampMadeWith writes the line once on every page', () => {
+  const calls = []; let page = 0; let size = 10; let colour = '#000000';
+  const doc = {
+    getNumberOfPages: () => 3,
+    setPage: (n) => { page = n; },
+    internal: { pageSize: { getWidth: () => 210, getHeight: () => 297 } },
+    getFontSize: () => size, setFontSize: (s) => { size = s; },
+    getTextColor: () => colour, setTextColor: (c) => { colour = c; },
+    text: (str, x, y, opts) => calls.push({ page, str, x, y, align: opts?.align }),
+  };
+  stampMadeWith(doc);
+  assert.deepEqual(calls.map((c) => c.page), [1, 2, 3]);
+  for (const c of calls) {
+    assert.equal(c.str, INVOICE_LINE);
+    assert.equal(c.x, 105);
+    assert.equal(c.y, 293);
+    assert.equal(c.align, 'center');
+  }
+  assert.equal(size, 10); // font size and colour put back
+  assert.equal(colour, '#000000');
+});
+
+// Documents drawn straight onto a PDF must call stampMadeWith; these four make
+// their PDF from the invoice on screen, which already carries the line.
+const CANVAS_PDFS = new Set(['src/components/InvoiceGenerator.jsx', 'src/utils/billPdf.js', 'src/components/PrintSettings.jsx', 'src/components/Dashboard.jsx']);
+const srcFiles = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (
+  e.isDirectory() ? srcFiles(`${dir}/${e.name}`) : /\.(jsx?|mjs)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+
+const codeLines = (f) => read(f).split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join('\n');
+
+test('every jsPDF document is stamped', () => {
+  const missing = srcFiles('src').filter((f) => !CANVAS_PDFS.has(f) && codeLines(f).includes('new jsPDF(') && !codeLines(f).includes('stampMadeWith('));
+  assert.deepEqual(missing, []);
+});
+
+test('invoice preview carries the line in both layouts', () => {
+  assert.equal(read('src/components/InvoicePreview.jsx').split('<MadeWithLine />').length - 1, 2);
+});
+
+test('receipt print carries the line', () => {
+  assert.match(read('src/components/ReceiptVoucher.jsx'), /madeWithHtml\(\)/);
+});

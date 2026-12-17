@@ -7,6 +7,7 @@ import { sectionPrint, numberToWords, printedSubtotal, formatCurrency, INVOICE_T
 import { getEnabledModules } from '../store';
 import { getPrintSettings, getLabel, formatCurrencyEx, formatDate, formatDateTime } from '../utils/printSettings';
 import InvoiceGridLayout, { HsnSummaryTable } from './InvoiceGridLayout';
+import MadeWithLine from './MadeWithLine';
 import { exportDeclaration } from '../utils/lut';
 import { purposeCodeText } from '../utils/purposeCodes';
 import { sizeLabel, sizePieces, lineSqft, sizeHasDims, rftLabel } from '../utils/glass';
@@ -1136,6 +1137,9 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
           </div>
         )}
 
+        {/* v1.10.90 - WEBILL's line, above the feed lines so it prints before the cut. */}
+        <MadeWithLine />
+
         {/* Feed lines: extra blank lines at bottom so the auto-cutter (or
              manual tear) has clearance below the cut mark. */}
         {feedLines > 0 && (
@@ -1927,6 +1931,8 @@ const InvoicePreview = React.forwardRef(({ profile: profileProp, client, details
       {pdfStyle === 'modern' && (
         <div style={{ height: '4px', background: accent, marginTop: 'auto' }} />
       )}
+      {/* v1.10.90 - WEBILL's line, last on every sheet (no setting hides it). */}
+      <MadeWithLine />
     </div>
   );
 });

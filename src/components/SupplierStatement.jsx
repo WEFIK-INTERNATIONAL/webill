@@ -12,6 +12,7 @@ import { toast } from './Toast';
 import { formatCurrency, getFYOptions, localToday } from '../utils';
 import { pdfAccentRGB } from '../utils/printSettings';
 import { supplierList, supplierStatement, balanceWords, supplierStatementMessage } from '../utils/supplierStatement';
+import { stampMadeWith } from '../utils/madeWith';
 
 const showDate = (d) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-IN') : '');
 // jsPDF's built-in font has no rupee sign: "Rs. 2,50,000.00".
@@ -88,6 +89,8 @@ async function buildPdf({ supplier, st, profile, period }) {
   doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5); doc.setTextColor(100);
   doc.text('Cr = amount we owe the supplier  ·  Dr = amount the supplier owes us', L, y);
   doc.text('Please check and confirm. This is a computer-generated statement.', 105, 285, { align: 'center' });
+  // v1.10.90 - WEBILL's line at the foot of every page (utils/madeWith.js).
+  stampMadeWith(doc);
   return doc;
 }
 

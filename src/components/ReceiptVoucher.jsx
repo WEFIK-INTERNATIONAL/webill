@@ -10,6 +10,7 @@ import PageHeader from './PageHeader';
 import ReceiptForm, { stripReceiptFromBill, saveBillPayments } from './ReceiptForm';
 import { isReceiptsPayment } from '../utils/bankMatch';
 import { RECEIPTS_CHANGED_EVENT, receiptInvoices } from '../utils/receiptAlloc';
+import { madeWithHtml } from '../utils/madeWith';
 
 export default function ReceiptVoucher() {
   const [receipts, setReceipts] = useState([]);
@@ -138,6 +139,7 @@ export default function ReceiptVoucher() {
           @media print { body { margin: 0; } .receipt-box { border: none; } }
         </style></head><body>
         ${el.innerHTML}
+        ${madeWithHtml() /* v1.10.90 - WEBILL's line (utils/madeWith.js) */}
         <script>window.print(); window.close();</script>
         </body></html>
       `);

@@ -70,6 +70,7 @@ import SuppliersTab, { gstinState } from './SuppliersTab';
 import { batchesOn } from './useBatchStock';
 import { ExpiryInput } from './BatchFields';
 import { batchLineFields, batchNote, tracksBatches } from '../utils/batches';
+import { stampMadeWith } from '../utils/madeWith';
 // v1.10.88 - the India quick-pick rates, the old 12% and 28% last.
 const PURCHASE_RATES = orderRates(COUNTRIES[0].taxRates);
 
@@ -865,6 +866,8 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
 
       const safeInv = String(purchase.invoiceNumber || 'purchase').replace(/[^A-Za-z0-9._-]/g, '_');
       const filename = `Purchase-${safeInv}-${purchase.date || 'undated'}.pdf`;
+      // v1.10.90 - WEBILL's line at the foot of every page (utils/madeWith.js).
+      stampMadeWith(doc);
       doc.save(filename);
     } catch (err) {
       console.error('Purchase PDF failed:', err);

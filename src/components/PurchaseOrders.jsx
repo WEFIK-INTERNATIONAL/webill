@@ -10,6 +10,7 @@ import { getPrintSettings } from '../utils/printSettings';
 import { sendPdfOnWhatsApp } from '../utils/share';
 import { toast } from './Toast';
 import HelpButton from './HelpButton';
+import { stampMadeWith } from '../utils/madeWith';
 
 const STATUS_COLORS = {
   open: { bg: 'rgba(37, 99, 235, 0.14)', color: '#3b82f6' },
@@ -138,6 +139,8 @@ async function buildPoPdf(po, profile) {
   }
   doc.setFont('helvetica', 'normal');
   doc.text('Authorised signatory', R, sy + 22, { align: 'right' });
+  // v1.10.90 - WEBILL's line at the foot of every page (utils/madeWith.js).
+  stampMadeWith(doc);
   return doc;
 }
 
