@@ -6,13 +6,14 @@
 // its two calls. The login ID and password live only in the server's
 // environment: nothing here sends them to the browser. A session is a random
 // token in an HttpOnly cookie; only its hash is kept, in memory, so a restart
-// signs everyone out. It lasts 12 hours from the last use.
+// signs everyone out. It lasts 12 hours from signing in: an open tab checks the
+// server every few seconds, so "12 hours unused" would never come.
 //
 // Standalone on purpose (Node built-ins and phoneAccess.js only): server.js
 // imports it and the release ZIP ships it (build-release-zip.mjs). Unit tests:
 // scripts/web-login-test.mjs; with a real server: web-login-server-test.mjs.
 import crypto from 'crypto';
-import { newToken, hashToken, readCookie, createTryLimiter } from './phoneAccess.js';
+import { newToken, hashToken, readCookie, createTryLimiter, normalizeIp } from './phoneAccess.js';
 
 // __Host-: the browser keeps it only over HTTPS, for this exact address, path /.
 export const SESSION_COOKIE = '__Host-webill_session';
@@ -58,32 +59,44 @@ export function createSessions({ ttlMs = SESSION_MS, now = Date.now } = {}) {
       live.set(hashToken(token), t + ttlMs);
       return token;
     },
-    // A live token gets another ttlMs from now; an unknown or expired one is false.
-    touch(token) {
+    // Signed in, and less than ttlMs ago. Using it does not make it last longer.
+    valid(token) {
       if (!token) return false;
       const h = hashToken(token);
       const until = live.get(h);
       if (!until || now() > until) { live.delete(h); return false; }
-      live.set(h, now() + ttlMs);
       return true;
     },
     drop(token) { if (token) live.delete(hashToken(token)); },
   };
 }
 
-// Five wrong in a row from one address -> that address waits 15 minutes.
+// Who is counted as one sender: an IPv4 address, or an IPv6 /64 (one
+// connection gets a whole /64, so its single addresses would be endless).
+export function senderKey(raw) {
+  const ip = normalizeIp(raw);
+  if (!ip.includes(':')) return ip;
+  const [head, tail = ''] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = ip.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+// Five wrong in a row from one sender -> that sender waits 15 minutes.
 export function createLoginLimiter({ now = Date.now } = {}) {
-  const byIp = new Map();
+  const bySender = new Map();
   return {
-    wait: (ip) => byIp.get(ip)?.wait() ?? 0,
+    wait: (ip) => bySender.get(senderKey(ip))?.wait() ?? 0,
     fail(ip) {
-      // ponytail: forgets every address past 10,000 (a flood resets the
+      const key = senderKey(ip);
+      // ponytail: forgets every sender past 10,000 (a flood resets the
       // counters); Cloudflare Access in front is the real wall against floods.
-      if (!byIp.has(ip) && byIp.size >= 10000) byIp.clear();
-      if (!byIp.has(ip)) byIp.set(ip, createTryLimiter({ max: 5, waitMs: 15 * 60 * 1000, maxWaitMs: 15 * 60 * 1000, now }));
-      return byIp.get(ip).fail();
+      if (!bySender.has(key) && bySender.size >= 10000) bySender.clear();
+      if (!bySender.has(key)) bySender.set(key, createTryLimiter({ max: 5, waitMs: 15 * 60 * 1000, maxWaitMs: 15 * 60 * 1000, now }));
+      return bySender.get(key).fail();
     },
-    reset: (ip) => { byIp.delete(ip); },
+    reset: (ip) => { bySender.delete(senderKey(ip)); },
   };
 }
 
@@ -116,7 +129,9 @@ export function isOffInWebCopy(req) {
   return false;
 }
 
-const PUBLIC_PATHS = new Set(['/login', '/api/auth/login', '/api/auth/status', '/favicon.svg']);
+// Log out too: a session that already ended must still be able to wipe the
+// browser (dropping an unknown token does nothing; the Origin check still runs).
+export const PUBLIC_PATHS = new Set(['/login', '/api/auth/login', '/api/auth/logout', '/api/auth/status', '/favicon.svg']);
 const SAFE_METHODS = new Set(['GET', 'HEAD']);
 
 const refuse = (res, status, code, error) => {
@@ -134,17 +149,19 @@ export function createWebLoginGate({ sessions }) {
     // same-origin: other sites never see where the visitor was, and the login
     // form's post still carries Origin (no-referrer would make it 'null').
     res.setHeader('Referrer-Policy', 'same-origin');
+    const isApi = String(req.path).startsWith('/api/');
+    // The service worker reads this one (vite.config.js): no offline copy of
+    // the books in the browser, so none is left behind on a shared computer.
+    if (isApi) res.setHeader('X-Webill-Offline', 'no');
     if (PUBLIC_PATHS.has(req.path)) return next();
     const token = readCookie(req.headers.cookie, SESSION_COOKIE);
-    const isApi = String(req.path).startsWith('/api/');
-    if (!sessions.touch(token)) {
+    if (!sessions.valid(token)) {
       if (isApi || !SAFE_METHODS.has(req.method)) return refuse(res, 401, 'signed-out', 'Your session ended. Sign in again.');
       res.statusCode = 302;
       res.setHeader('Location', `/login?next=${encodeURIComponent(req.originalUrl || req.path)}`);
       res.setHeader('Cache-Control', 'no-store');
       return res.end();
     }
-    res.setHeader('Set-Cookie', sessionCookie(token));
     if (isOffInWebCopy(req)) return refuse(res, 403, 'web-copy', 'Not available in the web copy');
     if (isApi) res.setHeader('Cache-Control', 'no-store');
     return next();

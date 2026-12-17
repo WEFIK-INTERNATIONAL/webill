@@ -22,7 +22,7 @@ export async function logOut() {
   location.assign('/login');
 }
 
-// The session ended (12 hours unused, or the server restarted): sign in again
+// The session ended (12 hours after signing in, or the server restarted): sign in again
 // and come back to the same page.
 export function toLogin() {
   dropOfflineBooks().finally(() => location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`));

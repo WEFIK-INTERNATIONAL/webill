@@ -14,9 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   browser, behind a sign-in page. It is on only when the server is given a login
   ID, a password (at least 12 characters) and its web address. Then every page
   and every data request needs a signed-in session, and five wrong passwords in
-  a row from one address mean waiting 15 minutes. A session ends after 12 hours
-  without use. **Log out** (bottom of the menu) also wipes the app's data from
-  that browser. Phone pairing, updates, restart and opening folders are not
+  a row from one address mean waiting 15 minutes. A sign-in lasts 12 hours, and
+  an open page then goes to the sign-in page and back. **Log out** (bottom of
+  the menu) also wipes the app's data from that browser, and the books are never
+  kept in the browser for offline use. Phone pairing, updates, restart and opening folders are not
   offered there, because they would act on the server. Without those settings
   the app works exactly as before. Setup on a free cloud server with Cloudflare:
   `docs/WEB_COPY_SETUP.md`.

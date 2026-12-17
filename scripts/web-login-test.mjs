@@ -36,14 +36,16 @@ test('credentialsMatch: exact ID and password only', () => {
   assert.equal(credentialsMatch(cfg, 'Team', 'long-enough-pass'), false);
   assert.equal(credentialsMatch(cfg, undefined, undefined), false);
 });
-test('sessions: create, touch extends, expire, drop', () => {
+test('sessions: 12 hours from sign-in, use does not extend, drop', () => {
+  // An open tab checks the server every 5 seconds and every 10 minutes, so a
+  // session renewed on use would never end: it lasts ttl from sign-in.
   let t = 0; const s = createSessions({ ttlMs: 1000, now: () => t });
   const tok = s.create();
-  t = 900; assert.equal(s.touch(tok), true); // now valid until 1900
-  t = 1800; assert.equal(s.touch(tok), true);
-  t = 2801; assert.equal(s.touch(tok), false); // idle longer than ttl
-  const tok2 = s.create(); s.drop(tok2); assert.equal(s.touch(tok2), false);
-  assert.equal(s.touch(''), false);
+  t = 900; assert.equal(s.valid(tok), true);
+  t = 1000; assert.equal(s.valid(tok), true);
+  t = 1001; assert.equal(s.valid(tok), false);
+  const tok2 = s.create(); s.drop(tok2); assert.equal(s.valid(tok2), false);
+  assert.equal(s.valid(''), false);
 });
 test('login limiter: 5 wrong from one address waits 15 minutes, others unaffected', () => {
   let t = 0; const l = createLoginLimiter({ now: () => t });
@@ -51,6 +53,17 @@ test('login limiter: 5 wrong from one address waits 15 minutes, others unaffecte
   assert.equal(l.wait('1.1.1.1'), 900);
   assert.equal(l.wait('2.2.2.2'), 0);
   t = 900_000; assert.equal(l.wait('1.1.1.1'), 0);
+});
+test('login limiter: one IPv6 /64 counts as one address', () => {
+  // IPv6 hands every connection a whole /64, so counting single addresses
+  // would give 5 tries to each of its 2^64 addresses.
+  const l = createLoginLimiter();
+  ['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:0db8:0001:0002:ffff::9', '2001:db8:1:2:a:b:c:d', '2001:DB8:1:2::5'].forEach((ip) => l.fail(ip));
+  assert.ok(l.wait('2001:db8:1:2::77') > 0);
+  assert.equal(l.wait('2001:db8:1:3::1'), 0);
+  for (let i = 0; i < 5; i++) l.fail('::ffff:198.51.100.4');
+  assert.ok(l.wait('198.51.100.4') > 0);
+  assert.equal(l.wait('198.51.100.5'), 0);
 });
 test('safeNext keeps same-site paths only', () => {
   assert.equal(safeNext('/settings?tab=x'), '/settings?tab=x');
@@ -107,19 +120,22 @@ test('gate: no session -> 401 for API and non-GET, redirect with next for pages'
 });
 test('gate: public paths pass without a session', () => {
   const gate = createWebLoginGate({ sessions: createSessions() });
-  for (const [m, p] of [['GET', '/login'], ['POST', '/api/auth/login'], ['GET', '/api/auth/status'], ['GET', '/favicon.svg']]) {
+  // Log out too: a session already ended must still be able to wipe the browser.
+  for (const [m, p] of [['GET', '/login'], ['POST', '/api/auth/login'], ['POST', '/api/auth/logout'], ['GET', '/api/auth/status'], ['GET', '/favicon.svg']]) {
     const { res, passed } = run(gate, fakeReq(m, p));
     assert.equal(passed, true, `${m} ${p}`); SECURITY(res);
   }
 });
-test('gate: live session passes, refreshes cookie, refuses web-copy-off routes with 403 web-copy', () => {
+test('gate: live session passes, marks API answers not for offline, refuses web-copy-off routes with 403 web-copy', () => {
   const sessions = createSessions();
   const gate = createWebLoginGate({ sessions });
   const cookie = `other=1; ${SESSION_COOKIE}=${sessions.create()}`;
   let { res, passed } = run(gate, fakeReq('GET', '/api/bills', cookie));
   assert.equal(passed, true);
-  assert.match(String(res.headers['set-cookie']), new RegExp(`^${SESSION_COOKIE}=`));
+  assert.equal(res.headers['set-cookie'], undefined); // 12 hours from sign-in, not renewed
   assert.equal(res.headers['cache-control'], 'no-store'); SECURITY(res);
+  // The service worker keeps no offline copy of these (vite.config.js).
+  assert.equal(res.headers['x-webill-offline'], 'no');
   ({ res, passed } = run(gate, fakeReq('GET', '/api/check-update', cookie)));
   assert.equal(passed, false); assert.equal(res.statusCode, 403);
   assert.deepEqual(JSON.parse(res.body), { error: 'Not available in the web copy', code: 'web-copy' });

@@ -72,7 +72,7 @@ import HelpButton from './components/HelpButton';
 import GearMenu from './components/GearMenu';
 import LockButton from './components/LockButton';
 import { LogOut } from 'lucide-react';
-import { loadWebCopy, logOut } from './utils/webCopy';
+import { loadWebCopy, logOut, toLogin } from './utils/webCopy';
 import { lockNow } from './utils/appLock';
 import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere } from './utils/businessSwitch';
@@ -432,6 +432,9 @@ function App() {
         // app showed old data with a green "running" dot. HEAD reaches the
         // server or fails.
         const live = await fetch('/api/profile', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        // v1.10.90 - the web copy's session ended (a restart, or 12 hours): the
+        // server is fine, so sign in again rather than "Needs a Quick Start".
+        if (live.status === 401 && (await loadWebCopy()).online) { toLogin(); return; }
         if (live.ok) {
           if (cancelled) return;
           misses = 0;

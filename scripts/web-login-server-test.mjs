@@ -168,6 +168,27 @@ test('logout ends the session and clears the browser', async () => {
   assert.equal((await call(web.port, { path: '/api/bills', headers: { Cookie: cookie } })).status, 401);
 });
 
+test('log out works even when the session already ended (restart, 12 hours)', async () => {
+  const stale = '__Host-webill_session=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+  const out = await call(web.port, { method: 'POST', path: '/api/auth/logout', headers: { Cookie: stale, Origin: ORIGIN } });
+  assert.equal(out.status, 200);
+  assert.equal(out.headers['clear-site-data'], '"cache", "storage"');
+});
+
+test('the public sign-in calls do not read big JSON bodies', async () => {
+  // Anyone on the internet reaches these two: the app's 5 MB JSON reader is not for them.
+  const res = await call(web.port, { method: 'POST', path: '/api/auth/login', headers: { 'Content-Type': 'application/json', Origin: ORIGIN, 'CF-Connecting-IP': '203.0.113.11' }, body: '{"broken' });
+  assert.equal(res.status, 303);
+  assert.match(res.headers.location, /^\/login\?error=wrong/);
+});
+
+test('signed-in API answers are marked not for the offline copy', async () => {
+  const cookie = cookieOf(await login(web.port, { ip: '203.0.113.12' }));
+  const res = await call(web.port, { path: '/api/bills', headers: { Cookie: cookie } });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['x-webill-offline'], 'no');
+});
+
 test('bad config refuses to start', async () => {
   const partial = await start({ ...NO_WEB, WEBILL_LOGIN_ID: 'team' }, 'partial-books');
   assert.equal(await partial.child.exited, 1);

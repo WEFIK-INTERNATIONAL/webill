@@ -209,8 +209,11 @@ const LOCAL_PREFS_ROUTE = '/api/local-prefs';
 const IMPORT_ROUTE = '/api/import';
 const jsonBody = express.json({ limit: '5mb' });
 const importBody = express.json({ limit: '500mb' });
+// v1.10.90 - the web copy's sign-in and log-out are open to anyone on the
+// internet: no 5mb JSON reading for them (log-in reads its own 2kb form).
+const AUTH_ROUTES = new Set(['/api/auth/login', '/api/auth/logout']);
 app.use((req, res, next) => {
-  if (req.path === LOCAL_PREFS_ROUTE) return next();
+  if (req.path === LOCAL_PREFS_ROUTE || AUTH_ROUTES.has(req.path)) return next();
   return (req.path === IMPORT_ROUTE ? importBody : jsonBody)(req, res, next);
 });
 
@@ -1445,12 +1448,12 @@ const checkPin = (res, lock, pin) => {
 // is always there: the app asks it whether to show Log out.
 app.get('/api/auth/status', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ online: !!WEB, signedIn: !!WEB && webSessions.touch(readCookie(req.headers.cookie, SESSION_COOKIE)) });
+  res.json({ online: !!WEB, signedIn: !!WEB && webSessions.valid(readCookie(req.headers.cookie, SESSION_COOKIE)) });
 });
 if (WEB) {
   app.get('/login', (req, res) => {
     const next = safeNext(req.query.next);
-    if (webSessions.touch(readCookie(req.headers.cookie, SESSION_COOKIE))) return res.redirect(302, next);
+    if (webSessions.valid(readCookie(req.headers.cookie, SESSION_COOKIE))) return res.redirect(302, next);
     res.setHeader('Content-Security-Policy', LOGIN_PAGE_CSP);
     res.setHeader('Cache-Control', 'no-store');
     return res.type('html').send(loginPageHtml({ error: String(req.query.error || ''), wait: Number(req.query.wait) || 0, next }));

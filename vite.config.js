@@ -216,6 +216,10 @@ export default defineConfig({
             options: {
               cacheName: 'api-cache',
               networkTimeoutSeconds: 3,
+              // v1.10.90 - the WEFIK team web copy marks its answers
+              // X-Webill-Offline: no (src/utils/webLogin.js): its books are not
+              // kept in the browser, so none are left on a shared computer.
+              plugins: [{ cacheWillUpdate: async ({ response }) => (response && response.headers.get('X-Webill-Offline') === 'no' ? null : response) }],
               expiration: {
                 maxEntries: 200,
                 maxAgeSeconds: 60 * 60 * 24 * 7, // a week — fresh enough for offline read

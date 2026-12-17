@@ -7,7 +7,7 @@ What you get:
 - **One set of books for the whole team.** They are kept on the server's disk.
 - **A sign-in page.** Its login ID and password are set on the server only (step 3) and never reach the browser.
 - **Optionally, a second lock in front (step 5):** only the team's email addresses can even reach the sign-in page.
-- **Sessions end after 12 hours without use.** Log out (bottom of the menu) wipes the app's data from that browser.
+- **A sign-in lasts 12 hours.** After that, or after an update, the open page goes to the sign-in page and back to where you were. Log out (bottom of the menu) wipes the app's data from that browser. The books are never kept in the browser for offline use.
 - **Some things the desktop app can do are not available in the web copy:** phone pairing, self-update, restart, and opening folders. They would act on the server, not on your computer.
 
 You need:
