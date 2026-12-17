@@ -21,7 +21,7 @@ const NO_WEB = { WEBILL_LOGIN_ID: '', WEBILL_PASSWORD: '', WEBILL_PUBLIC_HOST: '
 
 const TEMP = fs.mkdtempSync(path.join(os.tmpdir(), 'webill-web-login-'));
 const APP = path.join(TEMP, 'app');
-for (const f of ['server.js', 'package.json', 'src/utils.js',
+for (const f of ['server.js', 'package.json', 'src/utils.js', 'src/brand.js',
   ...fs.readdirSync(path.join(ROOT, 'src/utils')).filter((n) => n.endsWith('.js')).map((n) => `src/utils/${n}`)]) {
   fs.mkdirSync(path.dirname(path.join(APP, f)), { recursive: true });
   fs.copyFileSync(path.join(ROOT, f), path.join(APP, f));

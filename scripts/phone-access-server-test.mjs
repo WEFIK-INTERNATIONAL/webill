@@ -40,7 +40,7 @@ if (!LAN) {
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'fgsb-phone-test-'));
 const APP = path.join(T, 'app');
-for (const f of ['server.js', 'package.json', 'src/utils.js', ...fs.readdirSync(path.join(ROOT, 'src', 'utils')).filter((n) => n.endsWith('.js')).map((n) => `src/utils/${n}`)]) {
+for (const f of ['server.js', 'package.json', 'src/utils.js', 'src/brand.js', ...fs.readdirSync(path.join(ROOT, 'src', 'utils')).filter((n) => n.endsWith('.js')).map((n) => `src/utils/${n}`)]) {
   fs.mkdirSync(path.dirname(path.join(APP, f)), { recursive: true });
   fs.copyFileSync(path.join(ROOT, f), path.join(APP, f));
 }

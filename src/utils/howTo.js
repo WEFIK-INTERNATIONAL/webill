@@ -19,7 +19,7 @@ export const VIEW_LABELS = {
   dashboard: 'Dashboard', new: 'New Invoice', clients: 'Clients', inventory: 'Products',
   expenses: 'Expenses', purchases: 'Purchases', suppliers: 'Suppliers', recurring: 'Recurring', receipts: 'Receipts',
   cashbook: 'Cash & bank', reports: 'Reports', filing: 'GST Returns', incometax: 'Income Tax',
-  settings: 'Settings', support: 'Support & About',
+  settings: 'Settings', support: 'About',
 };
 
 export const SECTION_LABELS = {

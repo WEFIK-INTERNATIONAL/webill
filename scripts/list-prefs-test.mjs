@@ -33,13 +33,14 @@ eq(ns(sortRows([{ n: 'b', d: '2026-11-02' }, { n: 'a', d: '2026-01-15' }, { n: '
 
 // Dashboard blocks.
 eq(normaliseLayout(null), DEFAULT_LAYOUT, 'Nothing saved: every block, in the usual order');
-eq(normaliseLayout({ order: ['list', 'bogus', 'list', 'totals'], hidden: ['support', 'bogus'] }),
-  { order: ['welcome', 'support', 'overdue', 'list', 'lowStock', 'totals'], hidden: ['support'] },
+// v1.10.90 - the support card is gone: a layout saved with it simply drops it.
+eq(normaliseLayout({ order: ['list', 'bogus', 'list', 'support', 'totals'], hidden: ['support', 'bogus', 'lowStock'] }),
+  { order: ['welcome', 'overdue', 'list', 'lowStock', 'totals'], hidden: ['lowStock'] },
   'Unknown and repeated blocks are dropped; missing ones come back at their usual place');
 const moved = moveBlock(DEFAULT_LAYOUT, 'list', -1);
 eq(moved.order.slice(-2), ['list', 'lowStock'], 'Move up swaps with the block above');
 eq(moveBlock(DEFAULT_LAYOUT, 'welcome', -1), DEFAULT_LAYOUT, 'The first block cannot move further up');
-eq(DEFAULT_LAYOUT.order[5], 'list', 'Moving makes a new layout; the default is untouched');
+eq(DEFAULT_LAYOUT.order[4], 'list', 'Moving makes a new layout; the default is untouched');
 eq(toggleBlock(toggleBlock(DEFAULT_LAYOUT, 'overdue'), 'overdue').hidden, [], 'Hide then show again');
 
 console.log(`\n${passed} passed, ${failed} failed`);

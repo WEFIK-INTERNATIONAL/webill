@@ -11,8 +11,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { readScreenNews, writeScreenNews, screenNewsDue } from '../utils/screenNews';
-import { readAsk, ASK_EVENT } from '../utils/weeklyAsk';
-import { localDay } from '../utils/supporters';
+import { readAsk, ASK_EVENT, localDay } from '../utils/weeklyAsk';
 import { APP_VERSION } from '../utils/problemLog';
 import { parseChangelog } from '../utils/changelog';
 import WhatsNewSlides, { whatsNewShownThisSession } from './WhatsNewSlides';
@@ -73,7 +72,7 @@ export default function ScreenNews({ screen, onOpenSupport }) {
       .catch(() => onOpenSupport());
   };
 
-  if (slides) return <WhatsNewSlides entry={slides} onClose={() => setSlides(null)} onOpenSupport={onOpenSupport} />;
+  if (slides) return <WhatsNewSlides entry={slides} onClose={() => setSlides(null)} />;
   if (!items) return null;
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>

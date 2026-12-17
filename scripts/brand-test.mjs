@@ -117,3 +117,22 @@ test('invoice preview carries the line in both layouts', () => {
 test('receipt print carries the line', () => {
   assert.match(read('src/components/ReceiptVoucher.jsx'), /madeWithHtml\(\)/);
 });
+
+// ---- support is quiet ---------------------------------------------------------
+// The owner: "dont highlight it, it shouldnt take eye catch". No dashboard
+// card, no weekly window, no highlighted menu item; one plain section on About.
+test('support is quiet', () => {
+  const importers = srcFiles('src').filter((f) => /from '[^']*(SupportNudge|WeeklyAsk|supporters|SupportersList|useSupporters)'/.test(read(f)));
+  assert.deepEqual(importers, []);
+  assert.doesNotMatch(read('src/App.jsx'), /nav-btn-support/);
+  const about = read('src/components/SupportView.jsx');
+  assert.match(about, /SUPPORT\.upiId/);
+  assert.doesNotMatch(about, /princeramgarhiaa|DiceCodes|dicecodes/);
+});
+
+test('the app links only to help sections that still exist', () => {
+  // docs-site/build.mjs refuses to build when a Help button points at a removed section.
+  const gone = ['dashboard#support-card', 'support#free-ways', 'support#supporters-card', 'support#services'];
+  const hits = srcFiles('src').filter((f) => gone.some((a) => read(f).includes(`"${a}"`) || read(f).includes(`'${a}'`)));
+  assert.deepEqual(hits, []);
+});

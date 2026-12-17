@@ -80,7 +80,7 @@ export default function QuickSearch({
     });
     acts.push({ label: 'Go to Settings', run: () => onView('settings') });
     // v1.10.86 - 'Go to Control Panel' went: its jobs are Settings jumps (utils/settingsIndex.js).
-    acts.push({ label: 'Go to Support & About', run: () => onView('support') });
+    acts.push({ label: 'Go to About', run: () => onView('support') });
     if (topIds.includes('guide')) acts.push({ label: 'Open the User Guide', run: onOpenDocs });
     acts.push({ label: 'Toggle dark mode', run: onDarkMode });
     acts.push({ label: 'Show keyboard shortcuts', hint: 'Ctrl+/', run: onShortcuts });

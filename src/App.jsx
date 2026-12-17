@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
-import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Heart, Banknote, Truck } from 'lucide-react';
+import { PanelLeftOpen, PanelLeftClose, Home, FileText, Settings, Plus, Users, Package, BarChart3, Wallet, RefreshCw, Receipt, BookOpen, Moon, Sun, Download, X, ShoppingCart, ChevronDown, Building2, Pencil, HelpCircle, Search, Command, Bell, Calculator, Menu, Info, Banknote, Truck } from 'lucide-react';
 import { getAllProfilesWithHidden, getProfile, switchBusiness, getEnabledModules, getMenuOrder, getMenuHidden, getMenuDots, onMenuChanged, getAllBills, getAllProducts, getAllRecurring, getStockAlertSettings, runUpdateNow, getLockStatus, visibleProfiles, hasHiddenProfiles, openHiddenCompanies, isOpenedHidden, DATA_SAVED_EVENT } from './store';
 import { isModuleEnabled, localToday, DOCS_URL, trackedStock } from './utils';
 import { orderedMenu } from './utils/businessTypes';
@@ -53,7 +53,6 @@ const GSTReturns = lazy(() => import('./components/GSTReturns'));
 const IncomeTax = lazy(() => import('./components/IncomeTax'));
 const PurchaseBills = lazy(() => import('./components/PurchaseBills'));
 const SupportView = lazy(() => import('./components/SupportView'));
-import WeeklyAsk from './components/WeeklyAsk';
 import ScreenNews from './components/ScreenNews';
 import { ADD_BUSINESS_KEY } from './utils/settingsIndex';
 import AppFooter from './components/AppFooter';
@@ -765,7 +764,7 @@ function App() {
   const dots = Object.fromEntries(Object.entries(allDots).filter(([id]) => shownIds.includes(id)));
   const anyDot = rollupDot(Object.keys(dots), dots);
   // v1.10.86 - icons and names for the Customise menu window, as in the sidebar.
-  const menuExtras = { ...NAV_EXTRAS, support: { icon: Heart, label: 'Support & About' }, settings: { icon: Settings, label: 'Settings' } };
+  const menuExtras = { ...NAV_EXTRAS, support: { icon: Info, label: 'About' }, settings: { icon: Settings, label: 'Settings' } };
   // v1.10.86 - a Settings tab / section from the sidebar (as openSettingsAt below).
   const openSettingsSection = (sectionId) => {
     try { sessionStorage.setItem('gst_settingsTab', sectionId); } catch { /* storage blocked */ }
@@ -1058,9 +1057,8 @@ function App() {
     <div className={`app-layout${sidebarAutoHide ? ' sidebar-autohide' : ''}`}>
       {/* v1.10.86 - "What's new" slides, once after an update (never during the
           first-run welcome, which renders above instead of this layout). */}
-      <WhatsNewAfterUpdate blocked={showWelcome} onOpenSupport={() => setCurrentView('support')} />
+      <WhatsNewAfterUpdate blocked={showWelcome} />
       {/* v1.10.88 - the weekly star / support window (replaced the StarBanner line). */}
-      <WeeklyAsk onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.90 - a notice only, when this copy's WEFIK credit was changed. */}
       <BrandWarning />
       {/* v1.10.88 - "New on this screen", once per changed screen after an update. */}
@@ -1217,11 +1215,12 @@ function App() {
             {bottomIds.filter(id => !menuHidden.includes(id)).map(id => ({
               support: (
                 <button key={id}
-                  className={`nav-btn nav-btn-support${currentView === 'support' ? ' nav-btn-support-active' : ''}`}
+                  className={`nav-btn ${currentView === 'support' ? 'nav-btn-active' : ''}`}
                   onClick={() => setCurrentView('support')}
-                  title="Who makes this app, and how to help"
+                  title="About WEBILL and who makes it"
                 >
-                  <Heart size={18} /> Support &amp; About
+                  {/* v1.10.90 - a plain menu item (was the highlighted Support & About). */}
+                  <Info size={18} /> About
                 </button>
               ),
               settings: (
@@ -1267,7 +1266,7 @@ function App() {
             and opening another screen starts clean. */}
         <ErrorBoundary key={currentView} onHome={() => setCurrentView('dashboard')}>
         {currentView === 'dashboard' && (
-          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} onOpenSupport={() => setCurrentView('support')} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
+          <Dashboard onNew={handleNewInvoice} onEdit={handleEditInvoice} onPrint={handlePrintInvoice} onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} onOpenProducts={() => setCurrentView('inventory')} onOpenPurchases={() => setCurrentView('purchases')} onOpenSettings={() => setCurrentView('settings')} onOpenGuide={openDocs} activeProfile={profile} onOpenCashAccounts={openCashAccounts} />
         )}
         {currentView === 'new' && (
           <InvoiceGenerator

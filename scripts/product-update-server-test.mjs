@@ -16,7 +16,7 @@ test('product update route uses the real server guards and preserves invoices', 
   fs.mkdirSync(app);
   fs.mkdirSync(path.join(books, 'data', 'products'), { recursive: true });
   fs.mkdirSync(path.join(books, 'data', 'bills'));
-  for (const file of ['server.js', 'package.json', 'src/utils.js',
+  for (const file of ['server.js', 'package.json', 'src/utils.js', 'src/brand.js',
     ...fs.readdirSync(path.join(root, 'src/utils')).filter(n => n.endsWith('.js')).map(n => 'src/utils/' + n)]) {
     fs.mkdirSync(path.dirname(path.join(app, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(app, file));
