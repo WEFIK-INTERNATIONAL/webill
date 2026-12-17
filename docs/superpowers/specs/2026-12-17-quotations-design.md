@@ -109,7 +109,7 @@ It is the same editor, with quotation wording whenever the type is Quotation.
   - Otherwise: `invoiceNumberSettings.quotation`.
   - Keeping it inside the series entry means `/api/number-series/rename` (`server.js:2076`) carries it, with its counters, when a business's key changes.
 - **The year in the counter key** (my call, after the review):
-  - Only for quotations with a year part. The key is `counter_<TYPE>#<FY>@<business>`, or `counter_<TYPE>#<FY>` without a business, for example `counter_QUO#26-27@<business>`.
+  - Only for quotations with a year part. The key is `counter_<TYPE>#<FY>@<business>`, or `counter_<TYPE>#<FY>` without a business, for example `counter_QUO#2026-27@<business>`. The key always uses the long year label, so switching the printed year between `26-27` and `2026-27` keeps the same count (my call, while planning).
   - The year goes before `@<business>` so that the rename endpoint's `endsWith('@<business>')` test still finds it.
   - The year is worked out from the quotation's date, never from today: a quotation dated 31 March and saved on 2 April counts in 2025-26.
   - Invoice and other counter keys (`counterKeyFor`, `utils.js:2780`) do not change.
