@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - planned for Saturday 19 December 2026 (v1.10.90)
 
+### Added
+- **WEFIK team web copy:** the app can now run on a server and be used from any
+  browser, behind a sign-in page. It is on only when the server is given a login
+  ID, a password (at least 12 characters) and its web address. Then every page
+  and every data request needs a signed-in session, and five wrong passwords in
+  a row from one address mean waiting 15 minutes. A session ends after 12 hours
+  without use. **Log out** (bottom of the menu) also wipes the app's data from
+  that browser. Phone pairing, updates, restart and opening folders are not
+  offered there, because they would act on the server. Without those settings
+  the app works exactly as before. Setup on a free cloud server with Cloudflare:
+  `docs/WEB_COPY_SETUP.md`.
+
 ### Fixed
 - **Back up now** shows a progress bar and the folder it is saving to, then the
   ZIP file's name, size and place with an **Open folder** button. Close the bell

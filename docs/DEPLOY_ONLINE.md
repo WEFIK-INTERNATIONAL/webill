@@ -1,11 +1,11 @@
-# Running Free GST Billing Software online: not yet
+# Running the app online
 
-An earlier version of this page described hosting the app on Railway, Render, Fly.io, Vercel + Supabase, a VPS or a Cloudflare Tunnel. **Don't follow those steps.** They do not work with the app as it is, and they are not safe:
+**The WEFIK team web copy is set up as described in [WEB_COPY_SETUP.md](WEB_COPY_SETUP.md).** Follow that page, not general "deploy a Node app" guides.
 
-- **There is no login on the server.** The app was made for one computer. Anyone who found the web address could read, change or delete every invoice, client and bank detail. The PIN lock only locks the screen in the browser.
-- **The server only listens on the computer it runs on** (`127.0.0.1`), so a hosting service cannot reach it without a code change that removes that protection.
-- **There is no database.** The app saves its books as files in its `data` folder, so Supabase would not be used. On most free hosting plans those files are wiped every time the service restarts.
+What makes it safe to put online (v1.10.90), and what each guide elsewhere misses:
 
-The full answer, with what to do instead, is in the guide: [Can I put it online?](https://dicecodes.com/free-gst-software-documentation/security.html#host-online)
+- **A login on the server.** The app runs in its web-copy mode only when `WEBILL_LOGIN_ID`, `WEBILL_PASSWORD` and `WEBILL_PUBLIC_HOST` are set. Every page and every data request then needs a signed-in session. Without those settings it is the desktop app, with no login, and must not be put online.
+- **It still listens only on the computer it runs on** (`127.0.0.1`). Cloudflare Tunnel, running on the same server, is the only way in. No port is opened.
+- **The books are files on that server's disk** (in `FGSB_HOME`). That is why it runs on a small always-on server, not on Vercel or Supabase: those keep no files, so the books would be lost.
 
-**Planned:** using the app from a phone or tablet on the **same Wi-Fi** as your computer, with a PIN that the app's server checks (update on Saturday 7 November 2026). Online use may come later, only after the app has a proper login of its own. This page will say so when it does.
+Hosting on Railway, Render, Fly.io, Vercel, Supabase, or a server reached by its own open port is **not** supported.

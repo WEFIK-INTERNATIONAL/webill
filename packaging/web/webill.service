@@ -1,0 +1,25 @@
+# WEBILL team web copy as a service (docs/WEB_COPY_SETUP.md):
+#   sudo cp /opt/webill/packaging/web/webill.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now webill
+# The app listens on 127.0.0.1 only; Cloudflare Tunnel on this machine is the
+# only way in from the internet.
+[Unit]
+Description=WEBILL team web copy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=webill
+Group=webill
+WorkingDirectory=/opt/webill
+EnvironmentFile=/etc/webill.env
+ExecStart=/usr/bin/node /opt/webill/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
