@@ -2797,6 +2797,39 @@ export const formatDocNumber = ({ settings, typePrefix, next, explicitPrefix = f
   return s.showFinYear && fy ? `${pfx}${sep}${fy}${sep}${padded}` : `${pfx}${sep}${padded}`;
 };
 
+// v1.10.90 - quotations in a format the business sets (Settings ›
+// Quotations; the WEFIK team uses WFK/QT/26-27/001). It is kept with the
+// number settings on the server (`quotation` in the shared settings or in a
+// business's own series), so every browser numbers the same way. A business
+// that never set one keeps the numbers it had (null here).
+const QUOTE_YEAR_FORMATS = ['none', 'long', 'short'];
+export const quotationFormatOf = (series) => {
+  const q = series?.quotation;
+  const prefix = String(q?.prefix || '').trim();
+  if (!prefix) return null;
+  const padding = Math.min(9, Math.max(1, Math.floor(Number(q.padding) || 3)));
+  return {
+    prefix,
+    yearFormat: QUOTE_YEAR_FORMATS.includes(q.yearFormat) ? q.yearFormat : 'short',
+    separator: String(q.separator ?? '/') || '/',
+    padding,
+  };
+};
+// `fyLabel` is the long label of the quotation's date (2026-27).
+export const formatQuoteNumber = (fmt, fyLabel, n) => {
+  const year = fmt.yearFormat === 'short' ? String(fyLabel).replace(/^\d\d(?=\d\d-)/, '') : fmt.yearFormat === 'long' ? String(fyLabel) : '';
+  const num = String(n).padStart(fmt.padding, '0');
+  return year ? `${fmt.prefix}${fmt.separator}${year}${fmt.separator}${num}` : `${fmt.prefix}${fmt.separator}${num}`;
+};
+// With a year in the number, each financial year counts from 1: the key
+// carries the long label (so 26-27 and 2026-27 share a count), before
+// @business so /api/number-series/rename still moves it.
+export const quoteCounterKey = (series, businessKey, fyLabel, fmt) => {
+  if (!fmt || fmt.yearFormat === 'none') return counterKeyFor('QUO', series, businessKey);
+  const base = `counter_QUO#${fyLabel}`;
+  return series?.own && businessKey ? `${base}@${businessKey}` : base;
+};
+
 // v1.10.84 (#145) - the counter value a hand-typed number stands for, when it
 // is written exactly as the series writes its numbers (same prefix, year,
 // separator; any zero padding); otherwise null. `format` is the series'

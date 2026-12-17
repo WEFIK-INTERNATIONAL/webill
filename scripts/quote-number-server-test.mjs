@@ -1,0 +1,84 @@
+// v1.10.90 - quotation numbers and statuses against a real server: a copy of
+// server.js in a throw-away folder, its books in another (FGSB_HOME), on test
+// port 47482.
+//   1. two quotations reserved at the same moment never share a number;
+//   2. renaming a business (name -> GSTIN) carries its quotation format and
+//      its per-year quotation counters with it.
+//
+// Run: `node scripts/quote-number-server-test.mjs`
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(fileURLToPath(import.meta.url), '..', '..');
+const PORT = 47482;
+const BASE = `http://127.0.0.1:${PORT}/api`;
+let passed = 0, failed = 0;
+const ok = (cond, label, extra = '') => { if (cond) { passed++; console.log(`  ok ${label}`); } else { failed++; console.log(`  FAIL ${label} ${extra}`); } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'fgsb-quote-test-'));
+const APP = path.join(T, 'app');
+const BOOKS = path.join(T, 'books');
+for (const f of ['server.js', 'package.json', 'src/utils.js', 'src/brand.js', ...fs.readdirSync(path.join(ROOT, 'src', 'utils')).filter((n) => n.endsWith('.js')).map((n) => `src/utils/${n}`)]) {
+  fs.mkdirSync(path.dirname(path.join(APP, f)), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, f), path.join(APP, f));
+}
+fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(APP, 'node_modules'), 'junction');
+fs.mkdirSync(path.join(BOOKS, 'data'), { recursive: true });
+fs.writeFileSync(path.join(BOOKS, 'data', 'port.txt'), String(PORT));
+
+const child = spawn(process.execPath, [path.join(APP, 'server.js')], {
+  cwd: APP, env: { ...process.env, FGSB_HOME: BOOKS, FGSB_PHONE_ACCESS: '', FGSB_PIN: '' }, stdio: ['ignore', 'pipe', 'pipe'],
+});
+let out = '';
+child.stdout.on('data', (d) => { out += d; });
+child.stderr.on('data', (d) => { out += d; });
+const exited = new Promise((r) => child.on('exit', r));
+
+const call = async (method, url, body) => {
+  const res = await fetch(BASE + url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  let json = null;
+  try { json = await res.json(); } catch { /* none */ }
+  return { status: res.status, json };
+};
+const meta = () => JSON.parse(fs.readFileSync(path.join(BOOKS, 'data', 'meta.json'), 'utf8'));
+
+const F = { prefix: 'WFK/QT', yearFormat: 'short', separator: '/', padding: 3 };
+const KEY = 'counter_QUO#2026-27@NAME:wefik';
+
+try {
+  let up = false;
+  for (const end = Date.now() + 20000; Date.now() < end && !up; await sleep(250)) {
+    try { up = (await fetch(`${BASE}/version`)).ok; } catch { /* starting */ }
+  }
+  if (!up) throw new Error(`server did not start:\n${out}`);
+
+  // 1. Two reservations at once.
+  const [a, b] = await Promise.all([
+    call('POST', `/meta/${encodeURIComponent(KEY)}/increment`, { start: 1 }),
+    call('POST', `/meta/${encodeURIComponent(KEY)}/increment`, { start: 1 }),
+  ]);
+  ok(a.status === 200 && b.status === 200, 'both reservations answered');
+  ok([a.json?.value, b.json?.value].sort().join(',') === '1,2', 'two quotations reserved together get 1 and 2', JSON.stringify([a.json, b.json]));
+
+  // 2. Rename carries the format and the counter.
+  ok((await call('POST', '/meta/invoiceNumberSeries', { value: { 'NAME:wefik': { quotation: F } } })).status === 200, 'save the business series with its quotation format');
+  const moved = await call('POST', '/number-series/rename', { from: 'NAME:wefik', to: '29ABCDE1234F1ZW' });
+  ok(moved.json?.moved === true, 'the series is renamed');
+  const m = meta();
+  ok(JSON.stringify(m.invoiceNumberSeries?.['29ABCDE1234F1ZW']?.quotation) === JSON.stringify(F), 'the quotation format moved with it', JSON.stringify(m.invoiceNumberSeries));
+  ok(m['counter_QUO#2026-27@29ABCDE1234F1ZW'] === 2 && !(KEY in m), 'the 2026-27 quotation counter moved, value 2', JSON.stringify(m));
+} catch (e) {
+  failed++;
+  console.log(`  FAIL the test could not finish: ${e.message}`);
+} finally {
+  child.kill();
+  await Promise.race([exited, sleep(3000)]);
+  try { fs.rmSync(T, { recursive: true, force: true }); } catch { /* Windows may hold a file a moment */ }
+}
+
+console.log(`\nquote-number-server-test: ${passed} passed, ${failed} failed`);
+if (failed) process.exit(1);

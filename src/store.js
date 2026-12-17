@@ -1,7 +1,7 @@
 // File-based storage via local Express API server
 // All data persists as JSON files in the ./data/ folder
 
-import { getFinancialYearLabel, parseLocalDate, nextCounterValue, startFor, numberSeriesFor, counterKeyFor, formatDocNumber, seriesNumberOf, INVOICE_TYPES, savedPdfNameFor, stockUpdates, appliedStock, stockDelta, isModuleEnabled, businessKeyOf, findSameBusiness } from './utils';
+import { getFinancialYearLabel, parseLocalDate, nextCounterValue, startFor, numberSeriesFor, counterKeyFor, formatDocNumber, quotationFormatOf, formatQuoteNumber, quoteCounterKey, seriesNumberOf, INVOICE_TYPES, savedPdfNameFor, stockUpdates, appliedStock, stockDelta, isModuleEnabled, businessKeyOf, findSameBusiness } from './utils';
 import { poCounterKey, formatPoNumber } from './utils/purchaseOrders';
 import { dnCounterKey, formatDnNumber } from './utils/debitNotes';
 import { salesOrderOf, releaseChallansPlan, reabsorbChallansPlan } from './utils/salesOrders';
@@ -385,6 +385,14 @@ export const activePriceLevels = () => (isModuleEnabled('priceLevels', getEnable
 // value is written out (shared by the two functions below).
 const seriesOf = async (prefix, { explicitPrefix = false, invoiceType = null, businessKey = '', invoiceDate = '' }) => {
   const settings = await getNumberSeries(businessKey);
+  // v1.10.90 - a quotation format from Settings › Quotations (kept on the
+  // server, so every browser agrees) wins over any per-type prefix; the
+  // year in it and in its counter is the quotation date's.
+  const quoteFmt = invoiceType === 'quotation' ? quotationFormatOf(settings) : null;
+  if (quoteFmt) {
+    const fy = getFinancialYearLabel(invoiceDate ? parseLocalDate(invoiceDate) : new Date());
+    return { key: quoteCounterKey(settings, businessKey, fy, quoteFmt), start: 1, format: (next) => formatQuoteNumber(quoteFmt, fy, next) };
+  }
   const typePrefix = settings.own ? (INVOICE_TYPES[invoiceType]?.prefix || prefix) : prefix;
   return {
     key: counterKeyFor(typePrefix, settings, businessKey),
