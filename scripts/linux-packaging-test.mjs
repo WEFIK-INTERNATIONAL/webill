@@ -31,13 +31,20 @@ const snapshot = (dir) => {
 try {
   // ---- The earlier-copy finder ----
   const home = join(tmp, 'home');
-  const oneLine = join(home, '.local', 'share', 'free-gst-billing', '_system');
+  const oneLine = join(home, '.local', 'share', 'webill', '_system');
   put(join(oneLine, 'server.js'), '// old');
+  put(join(oneLine, 'package.json'), '{"name":"webill"}');
   put(join(oneLine, 'data', 'profile.json'), JSON.stringify({ name: 'DiceCodes', gstin: '29ABCDE1234F1ZW' }));
   put(join(oneLine, 'data', 'bills', 'INV-1.json'), JSON.stringify({ id: 'INV-1', client: 'DiceCodes' }));
   put(join(oneLine, 'Saved Invoices', 'DiceCodes', 'INV-1.pdf'), '%PDF-1.4 demo');
-  const unzipped = join(home, 'Downloads', 'Free-GST-Billing', '_system');
+  const unzipped = join(home, 'Downloads', 'WEBILL', '_system');
   put(join(unzipped, 'server.js'), '// old, never used');
+  put(join(unzipped, 'package.json'), '{"name":"webill"}');
+  // v1.10.90 - another product's copy, same layout and with books: never reported.
+  const other = join(home, 'Documents', 'Other-App', '_system');
+  put(join(other, 'server.js'), '// someone else');
+  put(join(other, 'package.json'), '{"name":"some-other-app"}');
+  put(join(other, 'data', 'a.json'), '{}');
   mkdirSync(join(unzipped, 'data', 'bills'), { recursive: true }); // empty: nothing to report
   put(join(home, '.cache', 'x', '_system', 'server.js'));           // hidden: not searched
   put(join(home, '.cache', 'x', '_system', 'data', 'a.json'), '{}');

@@ -1,11 +1,11 @@
-# Free GST Billing - Windows restore-from-backup.
+# WEBILL - Windows restore-from-backup.
 #
 # Prompts for a backup ZIP via a file-picker dialog. Snapshots
 # CURRENT data/ first as safety net, then puts the backup in its
 # place. Never destructive without a pre-restore snapshot.
 
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'Free GST Billing - Restore'
+$Host.UI.RawUI.WindowTitle = 'WEBILL - Restore'
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SystemDir = $ScriptDir
@@ -34,7 +34,7 @@ else {
   $owner = New-Object System.Windows.Forms.Form
   $owner.TopMost = $true
   $dlg = New-Object System.Windows.Forms.OpenFileDialog
-  $dlg.Title = 'Select a Free GST Billing backup ZIP'
+  $dlg.Title = 'Select a WEBILL backup ZIP'
   $dlg.Filter = 'ZIP files (*.zip)|*.zip'
   # v1.10.90 (ERR-120) - where the newest backup is (beside the books when
   # Windows does not allow Documents).
@@ -92,7 +92,7 @@ if (-not $source) {
     Write-Host '  choose the backup ZIP that was inside:'
     $inner | ForEach-Object { Write-Host "    $($_.Name)" }
   } else {
-    Write-Host '  This ZIP does not look like a Free GST Billing backup.' -ForegroundColor Red
+    Write-Host '  This ZIP does not look like a WEBILL backup.' -ForegroundColor Red
     Write-Host '  A backup ZIP holds profile.json and folders such as bills and clients.'
   }
   Write-Host '  Nothing was changed.'

@@ -1,4 +1,4 @@
-# Free GST Billing - Windows backup.
+# WEBILL - Windows backup.
 #
 # Zips the books (the data/ folder) into
 #   %USERPROFILE%\Documents\FreeGSTBill Backups\backup-YYYY-MM-DD_HH-mm-ss.zip
@@ -9,7 +9,7 @@
 #   "Saving to: <folder>", "<n>% done", "Saved: <file>"
 
 $ErrorActionPreference = 'Stop'
-$Host.UI.RawUI.WindowTitle = 'Free GST Billing - Backup'
+$Host.UI.RawUI.WindowTitle = 'WEBILL - Backup'
 # Read by the app as UTF-8: a folder name can be in any language.
 if ([Console]::IsOutputRedirected) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }
 

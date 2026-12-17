@@ -8,17 +8,22 @@
 //   - the SHA-256 GitHub publishes for it (asset "digest"), when it does;
 //   - a Windows program ("MZ").
 //
-// Standalone on purpose (Node built-ins only): server.js imports it and the
-// release ZIP ships it (build-release-zip.mjs).
+// Standalone on purpose (Node built-ins and src/brand.js only): server.js
+// imports it and the release ZIP ships it (build-release-zip.mjs).
 import crypto from 'crypto';
+// v1.10.90 - the releases repo comes from brand.js, so it is named in one place.
+import { RELEASES_REPO } from '../brand.js';
 
-export const SETUP_NAME = 'Free-GST-Billing-Windows-Setup.exe';
-const REPO_DOWNLOADS = 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/download/';
+export const SETUP_NAME = 'WEBILL-Windows-Setup.exe';
+const REPO_DOWNLOADS = `https://github.com/${RELEASES_REPO}/releases/download/`;
 export const DOWNLOAD_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
 
 export function allowedDownloadUrl(url) {
   try {
     const u = new URL(url);
+    // v1.10.90 - a github.com address must be WEFIK's own releases repo; the
+    // other hosts are where GitHub sends the file after that.
+    if (u.hostname === 'github.com') return u.protocol === 'https:' && u.href.startsWith(REPO_DOWNLOADS);
     return u.protocol === 'https:' && DOWNLOAD_HOSTS.includes(u.hostname);
   } catch {
     return false;
