@@ -136,3 +136,31 @@ test('the app links only to help sections that still exist', () => {
   const hits = srcFiles('src').filter((f) => gone.some((a) => read(f).includes(`"${a}"`) || read(f).includes(`'${a}'`)));
   assert.deepEqual(hits, []);
 });
+
+// ---- no old names where people see them ---------------------------------------
+const OLD_NAMES = /Free GST Billing|Free-GST-Billing|DiceCodes|dicecodes\.com|IamRamgarhia|free-gst-software-documentation/i;
+const isComment = (l) => /^\s*(\/\/|\*|\/\*|\{\/\*|<!--)/.test(l);
+const oldNameHits = (files) => files.flatMap((f) => read(f).split('\n')
+  .map((l, i) => (!isComment(l) && OLD_NAMES.test(l) ? `${f}:${i + 1}: ${l.trim().slice(0, 120)}` : null)).filter(Boolean));
+
+test('no product-facing DiceCodes or Free GST Billing left in the app and server', () => {
+  const files = [...srcFiles('src').filter((f) => !f.endsWith('.json')), 'server.js', 'index.html', 'src/index.html', 'vite.config.js',
+    ...fs.readdirSync(path.join(ROOT, 'public')).filter((n) => n.endsWith('.js')).map((n) => `public/${n}`)];
+  assert.deepEqual(oldNameHits(files), []);
+});
+
+test('no internal identifier renamed (existing books and settings still load)', () => {
+  assert.match(read('src/App.jsx'), /freegstbill_onboarded/);
+  assert.match(read('src/utils/appHome.js'), /FGSB_HOME/);
+  assert.match(read('vite.config.js'), /'api-cache'/);
+  assert.match(read('src/utils/weeklyAsk.js'), /freegstbill_weeklyAsk/);
+});
+
+test('backups go to WEBILL\'s own folder, never the DiceCodes app\'s', () => {
+  // Both apps on one PC: WEBILL's "remove all backups" must not touch DiceCodes' folder.
+  const files = ['server.js', ...srcFiles('src'), ...srcFiles('scripts').filter((f) => !f.endsWith('brand-test.mjs')),
+    ...fs.readdirSync(path.join(ROOT, 'release-templates/_system-scripts')).map((n) => `release-templates/_system-scripts/${n}`),
+    ...fs.readdirSync(path.join(ROOT, 'installer')).filter((n) => /\.(iss|mjs|ps1)$/.test(n)).map((n) => `installer/${n}`)]
+    .filter((f) => !/\.(ico|png|json)$/.test(f));
+  assert.deepEqual(files.filter((f) => read(f).includes('FreeGSTBill Backups')), []);
+});

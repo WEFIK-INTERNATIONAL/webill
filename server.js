@@ -39,6 +39,8 @@ import {
   readWebLoginConfig, credentialsMatch, createSessions, createLoginLimiter, clientIp, safeNext,
   sessionCookie, clearedSessionCookie, createWebLoginGate, loginPageHtml, LOGIN_PAGE_CSP, SESSION_COOKIE,
 } from './src/utils/webLogin.js';
+// v1.10.90 - WEBILL's names and addresses: update checks and help links.
+import { RELEASES_REPO, DOCS_URL } from './src/brand.js';
 import { makeSelfSignedCert, certStillGood } from './src/utils/selfSignedCert.js';
 import { pairPageHtml, pairPageCsp, guidePageHtml, guidePageCsp } from './src/utils/pairPage.js';
 
@@ -94,11 +96,11 @@ try { makeDir(DATA_DIR); } catch { /* reported below */ }
   const lock = await acquireLock(LOCK_FILE, { pid: process.pid, host: LOCK_HOST, id: LOCK_ID, identify: portIdentity });
   if (!lock.ok) {
     if (lock.reason === 'other-host') {
-      console.log(`\n  These books are open in Free GST Billing on another computer (${lock.held.host}).`);
+      console.log(`\n  These books are open in WEBILL on another computer (${lock.held.host}).`);
       console.log(`  Close the app there first. If it is not running there, delete ${LOCK_FILE} and open the app again.\n`);
       process.exit(1);
     }
-    console.log(`\n  Free GST Billing is already running for these books${lock.held?.port ? ` at http://localhost:${lock.held.port}` : ''} (process ${lock.held?.pid}).`);
+    console.log(`\n  WEBILL is already running for these books${lock.held?.port ? ` at http://localhost:${lock.held.port}` : ''} (process ${lock.held?.pid}).`);
     console.log('  Not starting a second copy: two copies would overwrite each other\'s changes.\n');
     process.exit(0);
   }
@@ -232,7 +234,7 @@ try {
   const why = err.code === 'ENOSPC' ? 'The disk is full. Free some space and open the app again.'
     : (err.code === 'EACCES' || err.code === 'EPERM') ? 'The app is not allowed to write to its data folder. Move the app folder to Documents (not Program Files), or allow it in your antivirus.'
       : `The data folder could not be created (${err.code || err.message}).`;
-  console.error(`\n  Free GST Billing cannot start: ${why}\n  Data folder: ${DATA_DIR}\n  Help: https://dicecodes.com/free-gst-software-documentation/troubleshooting.html#${err.code === 'ENOSPC' ? 'disk-full' : 'no-permission'}\n`);
+  console.error(`\n  WEBILL cannot start: ${why}\n  Data folder: ${DATA_DIR}\n  Help: ${DOCS_URL}troubleshooting.html#${err.code === 'ENOSPC' ? 'disk-full' : 'no-permission'}\n`);
   try { fs.appendFileSync(path.join(DATA_DIR, 'errors.log'), `[${new Date().toISOString()}] [startup] ${why} ${err.code || ''}\n`, 'utf-8'); } catch { /* the folder is the problem */ }
   process.exit(1);
 }
@@ -1593,7 +1595,7 @@ function phoneCertificate() {
     if (certStillGood(cert, key)) return { key, cert, fingerprint256: new crypto.X509Certificate(cert).fingerprint256 };
   } catch { /* none yet */ }
   const isIp = (h) => /^\d+\.\d+\.\d+\.\d+$/.test(h);
-  const made = makeSelfSignedCert({ names: phoneHostNames().filter((h) => !isIp(h)), ips: [...lanAddresses(), ...PHONE_EXTRA_HOSTS.filter(isIp)], commonName: `Free GST Billing on ${os.hostname()}` });
+  const made = makeSelfSignedCert({ names: phoneHostNames().filter((h) => !isIp(h)), ips: [...lanAddresses(), ...PHONE_EXTRA_HOSTS.filter(isIp)], commonName: `WEBILL on ${os.hostname()}` });
   makeDir(PHONE_DIR);
   fs.writeFileSync(PHONE_KEY, made.key, { mode: 0o600 });
   fs.writeFileSync(PHONE_CERT, made.cert);
@@ -2344,7 +2346,7 @@ app.get('/api/check-update', async (req, res) => {
     // so a flaky network can't lock the UI.
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
-    const relRes = await fetch('https://api.github.com/repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest', {
+    const relRes = await fetch(`https://api.github.com/repos/${RELEASES_REPO}/releases/latest`, {
       signal: ctrl.signal,
       headers: { 'Accept': 'application/vnd.github+json', 'User-Agent': 'FreeGSTBill-update-check' },
     }).catch(() => null);
@@ -2593,7 +2595,7 @@ app.post('/api/control-panel/open-data-folder', (req, res) => {
 app.post('/api/control-panel/open-backups-folder', (req, res) => {
   // v1.10.90 (ERR-120) - where the last ZIP really is; Documents before the first one.
   const last = lastBackupZip();
-  const backupsHome = last ? path.dirname(last.file) : path.join(process.env.USERPROFILE || process.env.HOME || '', 'Documents', 'FreeGSTBill Backups');
+  const backupsHome = last ? path.dirname(last.file) : path.join(process.env.USERPROFILE || process.env.HOME || '', 'Documents', 'WEBILL Backups');
   try {
     if (!fs.existsSync(backupsHome)) makeDir(backupsHome);
     if (isWindows && last) spawn('explorer.exe', [`/select,"${last.file}"`], { detached: true, windowsVerbatimArguments: true }).unref();
@@ -2609,7 +2611,7 @@ app.post('/api/control-panel/open-backups-folder', (req, res) => {
 // clipboard, so the user presses Ctrl+V in the WhatsApp chat (a web page can
 // only hand WhatsApp text). PC-only: it lives under /api/control-panel/.
 // Never takes a path from the page; only the file just written is copied.
-const SHARE_TMP = path.join(os.tmpdir(), 'free-gst-billing-share');
+const SHARE_TMP = path.join(os.tmpdir(), 'webill-share');
 function runClipboard({ cmd, args, env, input }) {
   return new Promise((resolve) => {
     let child;
@@ -2673,7 +2675,7 @@ async function updateWithSetup() {
   } else {
     let asset;
     try {
-      const rel = await fetch('https://api.github.com/repos/IamRamgarhia/Free-GST-Billing-Software/releases/latest', {
+      const rel = await fetch(`https://api.github.com/repos/${RELEASES_REPO}/releases/latest`, {
         signal: AbortSignal.timeout(20000), headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'FreeGSTBill-updater' },
       });
       asset = rel.ok ? setupAssetFrom(await rel.json()) : null;
@@ -2870,10 +2872,10 @@ function todayLocalIso() {
 // v1.10.80 (#99) - a second copy of every daily backup in a folder the user
 // picks (another drive, a USB disk, a synced folder), so a failed C: drive does
 // not take the backups with it. Stored in meta.json as `backupFolder`; the
-// copies go in "<folder>/FreeGSTBill Backups/<date>", 30 days kept, and are
+// copies go in "<folder>/WEBILL Backups/<date>", 30 days kept, and are
 // listed and restorable like the ones in data/backups.
 const BACKUP_FOLDER_KEY = 'backupFolder';
-const EXTRA_BACKUP_SUBDIR = 'FreeGSTBill Backups';
+const EXTRA_BACKUP_SUBDIR = 'WEBILL Backups';
 const DATE_DIR = /^\d{4}-\d{2}-\d{2}$/;
 const extraBackupsDir = () => {
   const folder = readJSON(META_PATH, {})[BACKUP_FOLDER_KEY];
@@ -3313,7 +3315,7 @@ app.get('{*path}', (req, res) => {
 function servePlaceholder(req, res) {
     if (req.path.startsWith('/api')) return res.status(404).json({ error: 'No such endpoint' });
     res.status(503).send(`<!doctype html>
-<html><head><meta charset="utf-8"><title>Free GST Billing Software — building…</title>
+<html><head><meta charset="utf-8"><title>WEBILL — building…</title>
 <meta http-equiv="refresh" content="3">
 <style>
   body { font-family: -apple-system, Segoe UI, Inter, sans-serif; max-width: 560px;
@@ -3328,7 +3330,7 @@ function servePlaceholder(req, res) {
   .box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.85rem 1rem; border-radius: 8px; margin-top: 1rem; }
 </style></head>
 <body>
-  <h1>Free GST Billing Software</h1>
+  <h1>WEBILL</h1>
   <p><span class="spinner"></span> The app is still building. This page refreshes every 3 seconds.</p>
   <div class="box">
     <p style="margin:0 0 0.5rem"><strong>Local install?</strong></p>
@@ -3450,12 +3452,12 @@ function startServer(port) {
     // say how to open the app instead (Docker Desktop's Run button skips the
     // settings in docker-compose.yml, and then nothing is reachable).
     if (INSTALL_KIND === 'docker') {
-      console.log('\n  Free GST Billing Software is running in Docker.');
+      console.log('\n  WEBILL is running in Docker.');
       if (!PHONE_HEADLESS) console.warn("  It cannot be opened yet: start it with docker-compose.yml (docker compose up -d), not with Docker Desktop's Run button. The compose file opens port 47443 and sets your PIN.");
       else if (!currentLock()) console.warn('  It cannot be opened yet: set FGSB_PIN in docker-compose.yml to 6 or 8 digits (not CHANGE-ME), then run docker compose up -d again.');
       else console.log(`  Open https://127.0.0.1:${PHONE_PORT} on this computer, or https://<this computer's address>:${PHONE_PORT} on another device (https, not http). The browser warns once that the connection is not private: choose Advanced, then Continue.`);
     } else if (WEB) console.log(`\n  WEBILL team web copy: https://${WEB.publicHost} (sign-in required), served at http://localhost:${port}`);
-    else console.log(`\n  Free GST Billing Software running at http://localhost:${port}`);
+    else console.log(`\n  WEBILL running at http://localhost:${port}`);
     console.log(`  Data stored in: ${DATA_DIR}\n`);
     // v1.10.85 - and the phone listener, when it was left on.
     // v1.10.90 - never in the web copy: it is reached through its login only.

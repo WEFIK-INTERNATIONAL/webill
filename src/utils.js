@@ -1,3 +1,4 @@
+import { DOCS_URL } from './brand.js';
 export const numberToWords = (num) => {
   if (num === 0) return 'Zero Rupees Only';
 
@@ -1014,7 +1015,8 @@ export const markUnpaidPatch = (bill) => {
 // The online documentation. Help buttons link straight to the section for
 // their screen, and the sidebar User Guide opens the start (v1.10.75). The
 // build of docs-site checks that every doc="page#section" used in src exists.
-export const DOCS_URL = 'https://dicecodes.com/free-gst-software-documentation/';
+// v1.10.90 - WEBILL's help pages (brand.js; imported at the top of this file).
+export { DOCS_URL };
 export const docsLink = (doc = '') => {
   const [page, section] = String(doc).split('#');
   if (!page || page === 'index') return DOCS_URL + (section ? `#${section}` : '');

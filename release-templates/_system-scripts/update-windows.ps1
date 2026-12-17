@@ -47,13 +47,13 @@ $dataDir = Join-Path $SystemDir 'data'
 if (Test-Path $dataDir) {
   # v1.10.87 (#225) - Documents can be missing or moved (OneDrive): Windows
   # then gives an empty path and New-Item failed with "Could not find file
-  # 'FreeGSTBill Backups'", stopping the update. Try Documents, then the
+  # 'WEBILL Backups'", stopping the update. Try Documents, then the
   # user's own Documents folder, then a backups folder beside the app.
   $backupsHome = $null
   $candidates = @()
   $docs = [Environment]::GetFolderPath('MyDocuments')
-  if ($docs) { $candidates += (Join-Path $docs 'FreeGSTBill Backups') }
-  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'FreeGSTBill Backups') }
+  if ($docs) { $candidates += (Join-Path $docs 'WEBILL Backups') }
+  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'WEBILL Backups') }
   $candidates += (Join-Path $RootDir 'backups')
   foreach ($c in $candidates) {
     try {

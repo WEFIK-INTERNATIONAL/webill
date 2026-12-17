@@ -39,10 +39,10 @@ else {
   # v1.10.90 (ERR-120) - where the newest backup is (beside the books when
   # Windows does not allow Documents).
   $places = @((Join-Path $HomeDir 'backups'))
-  if ($docs) { $places += (Join-Path $docs 'FreeGSTBill Backups') }
+  if ($docs) { $places += (Join-Path $docs 'WEBILL Backups') }
   $newest = Get-ChildItem -Path ($places | ForEach-Object { Join-Path $_ '*.zip' }) -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
   if ($newest) { $dlg.InitialDirectory = $newest.DirectoryName }
-  elseif ($docs) { $dlg.InitialDirectory = Join-Path $docs 'FreeGSTBill Backups' }
+  elseif ($docs) { $dlg.InitialDirectory = Join-Path $docs 'WEBILL Backups' }
   $picked = $dlg.ShowDialog($owner)
   $owner.Dispose()
   if ($picked -ne 'OK') {
@@ -108,8 +108,8 @@ if (Test-Path -LiteralPath $dataDir) { $current = @(Get-ChildItem -LiteralPath $
 if ($current.Count -gt 0) {
   $backupsHome = $null
   $candidates = @()
-  if ($docs) { $candidates += (Join-Path $docs 'FreeGSTBill Backups') }
-  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'FreeGSTBill Backups') }
+  if ($docs) { $candidates += (Join-Path $docs 'WEBILL Backups') }
+  if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'WEBILL Backups') }
   $candidates += (Join-Path $HomeDir 'backups')
   foreach ($c in $candidates) {
     try {

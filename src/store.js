@@ -980,7 +980,7 @@ const updateSteps = async () => {
           }
         } catch { wentAway = true; /* stopped for the update: still installing */ }
       }
-      return { ok: false, error: `The new version did not start within 6 minutes. Open Free GST Billing again from its icon. What happened is written in ${data.log}.` };
+      return { ok: false, error: `The new version did not start within 6 minutes. Open WEBILL again from its icon. What happened is written in ${data.log}.` };
     }
     // v1.10.86 - a ZIP copy: the new files are in, but this server is still
     // the old program. Restart it (Control Panel's Restart) and reload once a
@@ -996,7 +996,7 @@ const updateSteps = async () => {
         } catch { /* still starting */ }
       }
     }
-    return { ok: false, error: 'The new version is in place, but the app could not restart by itself. Close Free GST Billing and open it again from its icon.' };
+    return { ok: false, error: 'The new version is in place, but the app could not restart by itself. Close WEBILL and open it again from its icon.' };
   } catch (e) {
     return { ok: false, error: e.message };
   } finally {

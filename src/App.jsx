@@ -73,6 +73,7 @@ import LockButton from './components/LockButton';
 import { LogOut } from 'lucide-react';
 import { loadWebCopy, logOut, toLogin } from './utils/webCopy';
 import BrandWarning from './components/BrandWarning';
+import { RELEASES_URL } from './brand';
 import { lockNow } from './utils/appLock';
 import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere } from './utils/businessSwitch';
@@ -478,7 +479,7 @@ function App() {
   // v1.10.83 - the "Install as Desktop App" banner is gone. The browser icon
   // it made opens only a browser window: it cannot start the app's server, so
   // after a restart it showed "Needs a Quick Start". The installers' own
-  // Free GST Billing icon starts the server and opens the app.
+  // WEBILL icon starts the server and opens the app.
 
   useEffect(() => {
     sessionStorage.setItem('gst_currentView', currentView);
@@ -785,7 +786,7 @@ function App() {
   // program ("Invoices - Dice Codes"), not the long search-engine title.
   const pageEntry = NAV_EXTRAS[currentView] || menu.find(m => m.id === currentView);
   const pageLabel = pageEntry?.title || pageEntry?.label;
-  const windowName = String(brand?.businessName || '').trim() || 'Free GST Billing';
+  const windowName = String(brand?.businessName || '').trim() || 'WEBILL';
   // v1.10.84 - and says so when an update is waiting (the taskbar shows it too).
   const updateNote = updateBannerVisible ? ` (update ${updateInfo.latest} available)` : '';
   useEffect(() => {
@@ -989,9 +990,9 @@ function App() {
         background: darkMode ? '#0f172a' : '#f0f2f5', color: darkMode ? '#e2e8f0' : '#0f172a',
       }}>
         <img src="/icons/icon-192.png" alt="" width={72} height={72} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>Free GST Billing</h2>
+        <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>WEBILL</h2>
         <div className="server-down-waiting"><div className="server-down-spinner" /><span>Starting again…</span></div>
-        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by DiceCodes</p>
+        <p style={{ position: 'absolute', bottom: 28, margin: 0, fontSize: '0.8rem', color: darkMode ? '#94a3b8' : '#64748b' }}>by WEFIK</p>
       </div>
     );
   }
@@ -1001,7 +1002,7 @@ function App() {
       <div className="server-down-overlay">
         <div className="server-down-modal">
           <FileText size={48} color="#3b82f6" />
-          <h2>Free GST Billing Software Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
+          <h2>WEBILL Needs a Quick Start <HelpButton title="Needs a Quick Start" doc="shortcuts#app-not-running" size={16} /></h2>
           <p>
             Your data is <strong>100% safe</strong> on your computer — nothing is lost.
             The app just needs to be started once.
@@ -1017,13 +1018,13 @@ function App() {
           <div className="server-down-steps">
             <p className="server-down-hint">How to start it:</p>
             <ol>
-              <li>Double-click the <strong>Free GST Billing</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
-              <li>Or search <strong>"Free GST Billing"</strong> in the Start Menu</li>
+              <li>Double-click the <strong>WEBILL</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
+              <li>Or search <strong>"WEBILL"</strong> in the Start Menu</li>
             </ol>
             {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
                 removed in this version) opens this window but cannot start the
                 app. Say so, or people keep clicking it. */}
-            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the Free GST Billing icon instead; you can remove the other one (right-click it, then Uninstall).</p>
+            <p className="server-down-hint">Opened this from a Chrome or Edge app icon? That icon cannot start the app. Use the WEBILL icon instead; you can remove the other one (right-click it, then Uninstall).</p>
           </div>
           <p className="server-down-safe">All your invoices, clients, and data are safely stored on your computer. They are never deleted or shared.</p>
           <div className="server-down-waiting">
@@ -1072,7 +1073,7 @@ function App() {
           {/* v1.10.86 - a dot when something inside the menu has one. */}
           <NavDot dot={anyDot} />
         </button>
-        <span className="mobile-topbar-title">GST Billing</span>
+        <span className="mobile-topbar-title">WEBILL</span>
         <span className="mobile-topbar-business">{profile?.businessName || ''}</span>
         {searchBox}
         <LockButton />
@@ -1089,7 +1090,7 @@ function App() {
           </div>
           {/* "by DiceCodes" always stays, under their name too. */}
           <div className="sidebar-brand-text">
-            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
+            <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - WEBILL` : undefined}>{ownBrand ? brand.businessName : 'WEBILL'}</h2>
             {/* v1.10.90 - the maker's credit; utils/brandCheck.js looks for it. */}
             <p className="sidebar-subtitle" data-webill-credit="">by WEFIK</p>
           </div>
@@ -1543,13 +1544,13 @@ function App() {
                   <ul style={{ margin: 0, paddingLeft: '1.2rem' }}>
                     {releaseNoteTitles(updateInfo.releaseNotes).map((t) => <li key={t} style={{ marginBottom: '0.2rem' }}>{t}</li>)}
                   </ul>
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest'} target="_blank" rel="noopener noreferrer"
+                  <a href={updateInfo.releaseUrl || `${RELEASES_URL}/latest`} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-block', marginTop: '0.5rem', color: 'var(--primary)' }}>Read the full notes on GitHub</a>
                 </>
               ) : updateInfo.releaseNotes ? <div style={{ whiteSpace: 'pre-wrap' }}>{updateInfo.releaseNotes}</div> : (
                 <span style={{ color: 'var(--text-muted)' }}>
                   No release notes available — see the full changelog at{' '}
-                  <a href={updateInfo.releaseUrl || 'https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases'} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
+                  <a href={updateInfo.releaseUrl || RELEASES_URL} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)' }}>GitHub Releases</a>.
                 </span>
               )}
             </div>

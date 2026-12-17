@@ -46,7 +46,7 @@ That is all — your data is not touched.
 ### Is my data safe?
 Yes. Invoices, clients, products and settings live in `_system/data/`,
 which an update never touches. The updater also takes an automatic backup
-to `Documents\FreeGSTBill Backups\` before it changes anything.
+to `Documents\WEBILL Backups\` before it changes anything.
 
 ### Installed the Linux .deb, the AppImage or Docker?
 The Update button does not apply to those. Download the new file from the

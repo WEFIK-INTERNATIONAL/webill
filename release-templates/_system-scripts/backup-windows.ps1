@@ -1,7 +1,7 @@
 # WEBILL - Windows backup.
 #
 # Zips the books (the data/ folder) into
-#   %USERPROFILE%\Documents\FreeGSTBill Backups\backup-YYYY-MM-DD_HH-mm-ss.zip
+#   %USERPROFILE%\Documents\WEBILL Backups\backup-YYYY-MM-DD_HH-mm-ss.zip
 # Opens the folder in Explorer so the user knows where it went.
 #
 # v1.10.90 (ERR-120) - the app reads these lines for its progress bar and to
@@ -38,8 +38,8 @@ $candidates = @()
 # FGSB_BACKUP_TO: a folder to use instead (scripts/backup-script-test.mjs).
 if ($env:FGSB_BACKUP_TO) { $candidates += $env:FGSB_BACKUP_TO }
 $docs = [Environment]::GetFolderPath('MyDocuments')
-if ($docs) { $candidates += (Join-Path $docs 'FreeGSTBill Backups') }
-if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'FreeGSTBill Backups') }
+if ($docs) { $candidates += (Join-Path $docs 'WEBILL Backups') }
+if ($env:USERPROFILE) { $candidates += (Join-Path (Join-Path $env:USERPROFILE 'Documents') 'WEBILL Backups') }
 $candidates += (Join-Path $HomeDir 'backups')
 foreach ($c in $candidates) {
   try {

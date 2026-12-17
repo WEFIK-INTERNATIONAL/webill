@@ -375,7 +375,7 @@ launcher again and click **Install App**.
 
 ### Update broke something
 Your data folder is untouched, so your bills are safe — and the updater took a
-backup to `Documents\FreeGSTBill Backups\` before it started. Either:
+backup to `Documents\WEBILL Backups\` before it started. Either:
 1. Run the update again — most updates self-heal on a second run.
 2. Or download the previous version from the
    [Releases page](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases)

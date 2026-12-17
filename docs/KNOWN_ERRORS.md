@@ -758,7 +758,7 @@ backup")
 
 **Symptom.** The bell said only "Backing up...". Closed and opened again, it
 offered "Back up now" as if nothing was running, and a second click would start
-a second backup. At the end it said Documents/FreeGSTBill Backups, but the ZIP
+a second backup. At the end it said Documents/WEBILL Backups, but the ZIP
 was in the `backups` folder next to the books.
 
 **Cause.** "Busy" was kept in the bell's own component, which is gone when the
@@ -1056,12 +1056,12 @@ invoice never changes it. Every hidden option has a tick in Settings.
 
 ---
 
-## ERR-098 - Update / Create Backup: "Could not find file 'FreeGSTBill Backups'"
+## ERR-098 - Update / Create Backup: "Could not find file 'WEBILL Backups'"
 
 **Version:** every Windows version before v1.10.87 · fixed in v1.10.87
 **Reported by:** #225 (Windows 11, Setup copy on 1.10.84)
 
-**Symptom** - "Update failed - New-Item : Could not find file 'FreeGSTBill Backups'. At ...\_system\update-windows.ps1:49".
+**Symptom** - "Update failed - New-Item : Could not find file 'WEBILL Backups'. At ...\_system\update-windows.ps1:49".
 **Cause** - [Environment]::GetFolderPath('MyDocuments') is empty when Documents is missing or redirected (OneDrive), so the backup folder became a bare relative name.
 **Rule** - never build a user folder from one known-folder call: try known folder, USERPROFILE\Documents, then a folder beside the app; stop with a plain message only if none works.
 **Guard** - PowerShell parse check in release:check; by hand: run the candidate block with an empty MyDocuments.
@@ -1310,7 +1310,7 @@ It fails without the fix.
 
 **Symptom** (expected, not yet reported) - with Windows Security's "Controlled
 folder access" on, Control Panel -> Open backups folder (it makes
-`Documents\FreeGSTBill Backups`), or an extra backup folder chosen inside
+`Documents\WEBILL Backups`), or an extra backup folder chosen inside
 Documents / Desktop, could make the whole app stop answering; extra backups
 could stop for good without an error.
 

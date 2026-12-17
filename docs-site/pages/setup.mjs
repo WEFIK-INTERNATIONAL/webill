@@ -628,7 +628,7 @@ export default [
   <li><strong>Wait</strong>A window in the middle of the app, <b>Updating WEBILL…</b>, shows each step (backing up, downloading, unpacking, putting the new version in place) with a progress bar. It takes about a minute; do not close the app. On Windows a black updater window may open behind the app: leave it, it closes by itself.</li>
   <li><strong>Done</strong>The page reloads by itself on the new version. If something went wrong, the window says what: click ${ui('Close')}. What the updater printed is in <a href="#result">the result panel</a> under the card.</li>
 </ol>
-<p>Every update first saves a backup of your data, <code>pre-update-<i>date</i>.zip</code> (Mac and Linux: <code>.tar.gz</code>), in <code>Documents\\FreeGSTBill Backups</code>. Your invoices, data and saved PDFs are never touched; on Mac and Linux, if an update fails half way, the old app files are put back. The .deb, AppImage, Docker and Mac app copies update by installing the new package: after a check the card says how, with a download link. For the other ways to update, see <a href="backup.html#update">Updating</a>.</p>
+<p>Every update first saves a backup of your data, <code>pre-update-<i>date</i>.zip</code> (Mac and Linux: <code>.tar.gz</code>), in <code>Documents\\WEBILL Backups</code>. Your invoices, data and saved PDFs are never touched; on Mac and Linux, if an update fails half way, the old app files are put back. The .deb, AppImage, Docker and Mac app copies update by installing the new package: after a check the card says how, with a download link. For the other ways to update, see <a href="backup.html#update">Updating</a>.</p>
 <h3>Something wrong?</h3>
 <ul>
   <li><b>"Could not check for updates"</b>: check your internet connection and try again.</li>
@@ -687,12 +687,12 @@ export default [
     <ul>
       <li><b>My invoices, clients, products and settings</b>: the data folder, with the daily backups inside it.</li>
       <li><b>Saved invoice PDFs</b>: the <code>Saved Invoices</code> and <code>Trash</code> folders.</li>
-      <li><b>All backup files</b> in <code>Documents\\FreeGSTBill Backups</code>.</li>
+      <li><b>All backup files</b> in <code>Documents\\WEBILL Backups</code>.</li>
     </ul>
     ${ui('Select everything')} ticks all three, for a computer you are giving away.</li>
   <li>Click ${ui('Remove the app')}. If your data is ticked, it asks once more. The app closes and the page says it is being removed. Close the window.</li>
 </ol>
-<p><b>Is it safe?</b> If you delete your data but keep the backups, a last copy, <code>before-removal-<i>date</i>.zip</code> (Mac and Linux: <code>.tar.gz</code>), is saved in <code>Documents\\FreeGSTBill Backups</code> first. If that copy cannot be made, your data is kept. Whatever you keep stays in the app folder; install the app into the same folder again and it is all there. Other files you put in the app folder yourself are not touched, and neither is a second backup folder you chose in Settings.</p>
+<p><b>Is it safe?</b> If you delete your data but keep the backups, a last copy, <code>before-removal-<i>date</i>.zip</code> (Mac and Linux: <code>.tar.gz</code>), is saved in <code>Documents\\WEBILL Backups</code> first. If that copy cannot be made, your data is kept. Whatever you keep stays in the app folder; install the app into the same folder again and it is all there. Other files you put in the app folder yourself are not touched, and neither is a second backup folder you chose in Settings.</p>
 <p><b>Something wrong?</b> If the button reads ${ui('How to remove it')}, the app is running from source code or an old ZIP and cannot remove itself; the button opens <a href="install.html#uninstall">Removing the app</a> with the other ways. On Windows, if a file is in use, a message names the folder to delete by hand after a restart.</p>
 </section>
 
@@ -764,25 +764,25 @@ export default [
 <p>On the ${ui('Data &amp; Backups')} tab of Settings, the second row of the Backups card, <b>Backup file (ZIP)</b>, saves your whole data folder as one ZIP file, to keep on a pen drive or carry to a new computer. (These buttons were on the Control Panel screen until version 1.10.86.)</p>
 <div class="table-wrap"><table>
   <tr><th>Card</th><th>Button</th><th>What it does</th></tr>
-  <tr><td><a href="#backup">Backup Data</a></td><td>${ui('Create Backup')}</td><td>Saves your data as a dated ZIP in <code>Documents\\FreeGSTBill Backups</code>.</td></tr>
+  <tr><td><a href="#backup">Backup Data</a></td><td>${ui('Create Backup')}</td><td>Saves your data as a dated ZIP in <code>Documents\\WEBILL Backups</code>.</td></tr>
   <tr><td><a href="#restore">Restore Backup</a></td><td>${ui('Choose Backup ZIP')}</td><td>Pick a backup ZIP to restore. What you have now is saved first, as a safety net.</td></tr>
   <tr><td><a href="#move">Move to Another PC</a></td><td>${ui('Export for Move')}</td><td>Saves your data and settings as one ZIP on your Desktop. See <a href="#move-pc">Moving to a new computer</a>.</td></tr>
   <tr><td>Open Data Folder</td><td>${ui('Open')}</td><td>Opens the folder with your bills, clients, products and settings.</td></tr>
-  <tr><td>Open Backups Folder</td><td>${ui('Open')}</td><td>Opens the folder with your newest backup ZIP, normally <code>Documents\\FreeGSTBill Backups</code>.</td></tr>
+  <tr><td>Open Backups Folder</td><td>${ui('Open')}</td><td>Opens the folder with your newest backup ZIP, normally <code>Documents\\WEBILL Backups</code>.</td></tr>
 </table></div>
 <p>Three kinds of backup, three rows of the same card: ${ui('Backup now')} in the daily backups row above makes today's daily backup inside the app's data folder; ${ui('Create Backup')} here makes a ZIP outside it; <a href="#export-backup">Export Backup</a> saves a <code>.json</code> file with the parts you choose. After each button here a panel shows whether it worked: see <a href="settings.html#result">The result panel</a>.</p>
 </section>
 
 <section id="backup">
 <h3>Backup Data</h3>
-<p><b>What it does.</b> Saves all your bills, clients, products and settings as one dated ZIP file, <code>backup-<i>date_time</i>.zip</code>, in the <code>Documents\\FreeGSTBill Backups</code> folder (Mac and Linux: <code>Documents/FreeGSTBill Backups</code>).</p>
+<p><b>What it does.</b> Saves all your bills, clients, products and settings as one dated ZIP file, <code>backup-<i>date_time</i>.zip</code>, in the <code>Documents\\WEBILL Backups</code> folder (Mac and Linux: <code>Documents/WEBILL Backups</code>).</p>
 <p><b>When to use it.</b> Before a big change, at the end of the month, or any time you want a copy to keep on a pen drive. The app also makes its own daily backup; this is an extra one at a moment you choose.</p>
 <ol>
   <li>Click ${ui('Create Backup')}. A bar shows how far it is and the folder it is saving to. You can go to another screen; the backup carries on.</li>
   <li>When it is done, the file's full name, its size and the folder are shown, with an ${ui('Open folder')} button.</li>
   <li>Copy that ZIP to a pen drive or cloud storage so it survives if this computer breaks. ${ui('Open Backups Folder')}, on the same card, opens the folder.</li>
 </ol>
-<p><b>Where is it?</b> Normally in <code>Documents\\FreeGSTBill Backups</code>. If Windows does not let the app write there (Windows Security, <b>Controlled folder access</b>), the ZIP goes into a <code>backups</code> folder next to your books, and the app says so.</p>
+<p><b>Where is it?</b> Normally in <code>Documents\\WEBILL Backups</code>. If Windows does not let the app write there (Windows Security, <b>Controlled folder access</b>), the ZIP goes into a <code>backups</code> folder next to your books, and the app says so.</p>
 <p><b>What is in it?</b> Your bills, clients, products, purchases and settings. The 30 daily copies and the list of paired phones stay on this computer, and a restore leaves them as they are. On a new computer, pair your phone again.</p>
 <p><b>Is it safe?</b> Yes. It only reads your data and writes a new file. Old backups are never replaced.</p>
 <p><b>Something wrong?</b> If it says "No data folder found - nothing to back up", or fails with a disk or permission message, see <a href="troubleshooting.html#restore-failed">a backup or restore failed</a>, <a href="troubleshooting.html#disk-full">the disk is full</a> and <a href="troubleshooting.html#no-permission">the app is not allowed to write</a>. More ways to back up: <a href="backup.html">Backups and updates</a>.</p>
@@ -793,7 +793,7 @@ export default [
 <p><b>What it does.</b> Replaces the data in the app with the data from a backup ZIP you choose.</p>
 <p><b>When to use it.</b> After moving to a new computer, or to go back to how things were on an earlier day. It works with ZIPs made by ${ui('Create Backup')} or ${ui('Export for Move')}.</p>
 <ol>
-  <li><b>Windows.</b> Click ${ui('Choose Backup ZIP')}. A file window opens in your <code>FreeGSTBill Backups</code> folder. Pick the ZIP and click <b>Open</b>. (Close the window to cancel; nothing changes.) The window opens in front of the app; if you cannot see it, look on the taskbar for <b>Select a WEBILL backup ZIP</b>.</li>
+  <li><b>Windows.</b> Click ${ui('Choose Backup ZIP')}. A file window opens in your <code>WEBILL Backups</code> folder. Pick the ZIP and click <b>Open</b>. (Close the window to cancel; nothing changes.) The window opens in front of the app; if you cannot see it, look on the taskbar for <b>Select a WEBILL backup ZIP</b>.</li>
   <li>The app checks the ZIP first. If it is not a backup, or it holds another ZIP (Google Drive packs a <i>folder</i> download that way), it says so and nothing changes: unzip the download and choose the <code>backup-<i>date</i>.zip</code> that was inside.</li>
   <li>The app first saves what you have now as <code>pre-restore-<i>date</i>.zip</code> in the same folder. This is your way back if you chose the wrong file.</li>
   <li>It then replaces the data with the backup's contents and shows <b>[OK] Restore complete!</b> Press <b>Enter</b> to close the black window.</li>
@@ -826,11 +826,11 @@ export default [
   <li><strong>Type a folder</strong>On another drive, a USB disk or a synced folder, such as <code>D:\\FreeGSTBill</code> or <code>E:\\</code>.</li>
   <li><strong>Save it</strong>Click ${ui('Save folder')}. The app checks it can write there and copies today's backup at once. The message says where the copies go.</li>
 </ol>
-<p>Each daily backup is then also copied into <code>FreeGSTBill Backups\\<i>date</i></code> inside that folder, keeping 30 days. The line under the box shows where. If a copy fails (a USB disk not plugged in), the card says so in red. ${ui('Stop copying')} turns it off; copies already made stay.</p>
+<p>Each daily backup is then also copied into <code>WEBILL Backups\\<i>date</i></code> inside that folder, keeping 30 days. The line under the box shows where. If a copy fails (a USB disk not plugged in), the card says so in red. ${ui('Stop copying')} turns it off; copies already made stay.</p>
 <p><b>If the computer fails</b>: install the app again, set the same folder here, and its backups appear in the list with ${ui('Restore')}.</p>
 <p>Or by hand:</p>
 <ul>
-  <li><strong>One click</strong>: ${ui('Create Backup')} under <a href="#backup-zip">Backup file (ZIP)</a>, or ${ui('Back up my data')} in the launcher under ${ui('More options')}, saves a ZIP in <code>Documents\\FreeGSTBill Backups</code>. Copy it to a pen drive or cloud storage.</li>
+  <li><strong>One click</strong>: ${ui('Create Backup')} under <a href="#backup-zip">Backup file (ZIP)</a>, or ${ui('Back up my data')} in the launcher under ${ui('More options')}, saves a ZIP in <code>Documents\\WEBILL Backups</code>. Copy it to a pen drive or cloud storage.</li>
   <li><strong>One file you choose</strong>: see <a href="#export-import">Export Backup</a>.</li>
   <li><strong>Google Drive</strong>: see <a href="settings.html#google-drive">Cloud Backup (Google Drive)</a>.</li>
 </ul>
@@ -940,7 +940,7 @@ export default [
   <li>${ui('Update Now')} in <a href="settings.html#updates">Settings → App &amp; updates</a>.</li>
   <li>In the launcher, ${ui('More options')}, then ${ui('Update to the latest version')}.</li>
 </ul>
-<p>Every update first saves a backup of your data in <code>Documents\\FreeGSTBill Backups</code>, then replaces the app. It never touches your data folder or your saved PDFs. It takes about a minute: a window shows each step, and the page reloads on the new version by itself.</p>
+<p>Every update first saves a backup of your data in <code>Documents\\WEBILL Backups</code>, then replaces the app. It never touches your data folder or your saved PDFs. It takes about a minute: a window shows each step, and the page reloads on the new version by itself.</p>
 <p>To update by hand instead: download the ZIP, stop the app, extract the ZIP over your app folder replacing the files, and open the launcher again.</p>
 <p>If you extract a new ZIP into a different folder by mistake, its launcher does not install a second copy. It shows <b>Already installed on this computer</b>, with the folder, version and number of invoices, and offers ${ui('Update the installed copy')} and ${ui('Open the installed copy')}. The update uses the files in the folder you extracted, so it needs no download and works without internet; your invoices, saved PDFs and trash stay as they are. The new folder can then be deleted.</p>
 <p>Updating also removes files that older versions left behind, such as launchers under their old names, once their replacements are in place. Your data, backups and Node.js are never touched.</p>

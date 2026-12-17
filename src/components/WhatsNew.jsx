@@ -12,9 +12,11 @@ import { parseChangelog, releaseTitles } from '../utils/changelog';
 import HelpButton from './HelpButton';
 import WhatsNewSlides from './WhatsNewSlides';
 import { APP_VERSION } from '../utils/problemLog';
+import { RELEASES_REPO } from '../brand';
 
-const REPO = 'https://github.com/IamRamgarhia/Free-GST-Billing-Software';
-const CHANGELOG_URL = `${REPO}/blob/main/CHANGELOG.md`;
+// v1.10.90 - WEBILL's public releases page: release notes, and reports.
+const REPO = `https://github.com/${RELEASES_REPO}`;
+const CHANGELOG_URL = `${REPO}/releases`;
 const card = { padding: '1.25rem 1.5rem' };
 
 // v1.10.86 - only each version's main titles here (maintainer, 14 Nov: "it
