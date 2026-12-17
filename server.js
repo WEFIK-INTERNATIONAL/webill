@@ -35,6 +35,10 @@ import {
   deviceCookie, cleanDeviceName, deviceLabel, lanAddresses, isPrivateIp, isLoopbackIp, shortFingerprint, hostAllowed,
   guidePortFor,
 } from './src/utils/phoneAccess.js';
+import {
+  readWebLoginConfig, credentialsMatch, createSessions, createLoginLimiter, clientIp, safeNext,
+  sessionCookie, clearedSessionCookie, createWebLoginGate, loginPageHtml, LOGIN_PAGE_CSP, SESSION_COOKIE,
+} from './src/utils/webLogin.js';
 import { makeSelfSignedCert, certStillGood } from './src/utils/selfSignedCert.js';
 import { pairPageHtml, pairPageCsp, guidePageHtml, guidePageCsp } from './src/utils/pairPage.js';
 
@@ -44,6 +48,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let APP_HOME;
 try {
   APP_HOME = resolveAppHome(__dirname);
+} catch (err) {
+  console.error(`\n  ${err.message}\n`);
+  process.exit(1);
+}
+// v1.10.90 - the WEFIK team web copy (src/utils/webLogin.js): on only when
+// WEBILL_LOGIN_ID, WEBILL_PASSWORD and WEBILL_PUBLIC_HOST are all set. Read
+// before the books are opened, so a wrong setting never takes their lock.
+let WEB = null;
+try {
+  WEB = readWebLoginConfig();
 } catch (err) {
   console.error(`\n  ${err.message}\n`);
   process.exit(1);
@@ -118,6 +132,13 @@ const MAX_PORT_SCAN = 50; // 47371 → 47420 is enough headroom for any conceiva
 const app = express();
 const PHONE_HEADLESS = process.env.FGSB_PHONE_ACCESS === '1';
 
+// v1.10.90 - in the web copy, before anything else: no session, no app (the
+// login page and its two calls excepted), and nothing that acts on this server
+// computer itself. On the desktop app (WEB null) nothing changes.
+const webSessions = WEB ? createSessions() : null;
+const webTries = WEB ? createLoginLimiter() : null;
+if (WEB) app.use(createWebLoginGate({ sessions: webSessions }));
+
 // v1.10.85 - the first check of every request. On the 127.0.0.1 listener it
 // changes nothing; on the phone listener (HTTPS, only while "Use on phone or
 // tablet" is on) a request passes only from the local network, naming this
@@ -147,7 +168,9 @@ app.use(createPhoneGate({
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 app.use((req, res, next) => {
   // The phone listener checked its own Host and Origin in the gate above.
-  if (req.socket.encrypted || LOCAL_HOST_RE.test(String(req.headers.host || ''))) return next();
+  const host = String(req.headers.host || '');
+  // v1.10.90 - the web copy also answers its public name (cloudflared passes it on).
+  if (req.socket.encrypted || LOCAL_HOST_RE.test(host) || (WEB && host.toLowerCase() === WEB.publicHost)) return next();
   return res.status(403).json({ error: 'This app only answers http://localhost' });
 });
 
@@ -158,7 +181,9 @@ app.use((req, res, next) => {
     !origin ||
     /^https?:\/\/localhost(:\d+)?$/i.test(origin) ||
     /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin) ||
-    /^https?:\/\/\[::1\](:\d+)?$/i.test(origin);
+    /^https?:\/\/\[::1\](:\d+)?$/i.test(origin) ||
+    // v1.10.90 - the web copy's own page.
+    (WEB && origin === `https://${WEB.publicHost}`);
   if (!allow) {
     return res.status(403).json({ error: 'Cross-origin request refused' });
   }
@@ -1415,6 +1440,43 @@ const checkPin = (res, lock, pin) => {
   res.status(401).json({ ok: false, error: 'wrong-pin', code: 'wrong-pin', triesLeft });
   return false;
 };
+
+// v1.10.90 - the web copy's sign-in (src/utils/webLogin.js). The status call
+// is always there: the app asks it whether to show Log out.
+app.get('/api/auth/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ online: !!WEB, signedIn: !!WEB && webSessions.touch(readCookie(req.headers.cookie, SESSION_COOKIE)) });
+});
+if (WEB) {
+  app.get('/login', (req, res) => {
+    const next = safeNext(req.query.next);
+    if (webSessions.touch(readCookie(req.headers.cookie, SESSION_COOKIE))) return res.redirect(302, next);
+    res.setHeader('Content-Security-Policy', LOGIN_PAGE_CSP);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.type('html').send(loginPageHtml({ error: String(req.query.error || ''), wait: Number(req.query.wait) || 0, next }));
+  });
+  // A plain form post (the login page has no script): answered with a redirect
+  // to where the person was going, or back to the login page saying why.
+  app.post('/api/auth/login', express.urlencoded({ extended: false, limit: '2kb' }), (req, res) => {
+    const ip = clientIp(req);
+    const next = safeNext(req.body?.next);
+    res.setHeader('Cache-Control', 'no-store');
+    const back = (error) => res.redirect(303, `/login?error=${error}${error === 'wait' ? `&wait=${webTries.wait(ip)}` : ''}&next=${encodeURIComponent(next)}`);
+    if (webTries.wait(ip)) return back('wait');
+    if (!credentialsMatch(WEB, req.body?.loginId, req.body?.password)) return back(webTries.fail(ip) === 0 ? 'wait' : 'wrong');
+    webTries.reset(ip);
+    res.setHeader('Set-Cookie', sessionCookie(webSessions.create()));
+    return res.redirect(303, next);
+  });
+  // Ends this browser's session and asks the browser to drop everything the
+  // app kept in it (the offline copy of the books included).
+  app.post('/api/auth/logout', (req, res) => {
+    webSessions.drop(readCookie(req.headers.cookie, SESSION_COOKIE));
+    res.setHeader('Set-Cookie', clearedSessionCookie());
+    res.setHeader('Clear-Site-Data', '"cache", "storage"');
+    res.json({ ok: true });
+  });
+}
 
 app.get('/api/lock', (req, res) => {
   const lock = currentLock();
@@ -3389,10 +3451,12 @@ function startServer(port) {
       if (!PHONE_HEADLESS) console.warn("  It cannot be opened yet: start it with docker-compose.yml (docker compose up -d), not with Docker Desktop's Run button. The compose file opens port 47443 and sets your PIN.");
       else if (!currentLock()) console.warn('  It cannot be opened yet: set FGSB_PIN in docker-compose.yml to 6 or 8 digits (not CHANGE-ME), then run docker compose up -d again.');
       else console.log(`  Open https://127.0.0.1:${PHONE_PORT} on this computer, or https://<this computer's address>:${PHONE_PORT} on another device (https, not http). The browser warns once that the connection is not private: choose Advanced, then Continue.`);
-    } else console.log(`\n  Free GST Billing Software running at http://localhost:${port}`);
+    } else if (WEB) console.log(`\n  WEBILL team web copy: https://${WEB.publicHost} (sign-in required), served at http://localhost:${port}`);
+    else console.log(`\n  Free GST Billing Software running at http://localhost:${port}`);
     console.log(`  Data stored in: ${DATA_DIR}\n`);
     // v1.10.85 - and the phone listener, when it was left on.
-    if (PHONE_HEADLESS || phoneState.enabled) startPhoneListener();
+    // v1.10.90 - never in the web copy: it is reached through its login only.
+    if (!WEB && (PHONE_HEADLESS || phoneState.enabled)) startPhoneListener();
   });
   server.on('error', (err) => {
     // v1.10.83 - EACCES too: Windows reserves port ranges for Hyper-V / WSL
