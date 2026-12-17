@@ -64,7 +64,10 @@ const SETTINGS_TAB_DOCS = {
   'section-reminders': 'settings#reminders',
 };
 
-export default function SettingsView({ onSaved, onOpenTrash }) {
+export default function SettingsView({ onSaved, onOpenTrash, webCopy }) {
+  // v1.10.90 - the WEFIK team web copy: no phone pairing, updates, restart or
+  // backup ZIPs here (they act on the server's computer, which refuses them).
+  const online = !!webCopy?.online;
   const [profile, setProfile] = useState({
     businessName: '', address: '', state: '', gstin: '', pan: '',
     email: '', phone: '', bankName: '', accountNumber: '', ifsc: '',
@@ -198,7 +201,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
   // The business this page belongs to (as saved), for its own numbering (#95).
   const [activeBusiness, setActiveBusiness] = useState(null);
   // v1.10.86 - what this copy can do, for App & updates and the backup ZIPs.
-  const appStatus = useAppStatus();
+  const appStatus = useAppStatus({ skip: online });
   const [regionMode, setRegionModeState] = useState(getRegionMode());
   // v1.10.83 - Business type + Features: a draft, applied by "Save all changes".
   const features = useFeatureDraft();
@@ -1189,7 +1192,7 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         <p className="save-note">Nothing to save: each button works when you click it. The backup folder has its own Save folder button.</p>
         <DailyBackups onOpenTrash={onOpenTrash} />
         {/* v1.10.86 - the Control Panel's Backup / Restore / folders. */}
-        <BackupFiles status={appStatus} />
+        {!online && <BackupFiles status={appStatus} />}
         <div id="section-data" className="settings-row">
           <h4 className="settings-row-title">Choose what to export or import <HelpButton title="Choose what to export or import" doc="backup#export-import" size={16} style={{ marginLeft: 6 }} /></h4>
           {/* Privacy notice — uses the global .notice .notice-info utility so dark/light look identical to every other info card. */}
@@ -1235,9 +1238,11 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
         <AppLockSettings />
       </div>
       {/* v1.10.85 - use on a phone or tablet on the same Wi-Fi (needs the PIN above). */}
-      <div id="section-phone" className="glass-panel p-6 mb-6" style={{ order: 7 }}>
-        <PhoneAccessSettings />
-      </div>
+      {!online && (
+        <div id="section-phone" className="glass-panel p-6 mb-6" style={{ order: 7 }}>
+          <PhoneAccessSettings />
+        </div>
+      )}
       <div id="section-privacy" className="glass-panel p-6 mb-6" style={{ order: 7 }}>
         <PrivacyInternet />
       </div>
@@ -2045,7 +2050,15 @@ export default function SettingsView({ onSaved, onOpenTrash }) {
            Profiles" still lands somewhere sensible. */}
 
       {/* ---- App & updates (v1.10.86: with the Control Panel's cards) ---- */}
-      <AppAndUpdates status={appStatus} />
+      {online ? (
+        <div id="section-updates" className="glass-panel p-6 mb-6" style={{ order: 11 }}>
+          <h3 className="section-title">WEFIK team web copy</h3>
+          <p className="save-note" style={{ marginBottom: 0 }}>
+            This copy runs on WEFIK&apos;s server. Updates, restarts and backup ZIPs are done on the server.
+            To keep a copy of the books on your own computer, use export under Backups.
+          </p>
+        </div>
+      ) : <AppAndUpdates status={appStatus} />}
 
       {/* ----------------------- Export modal ----------------------- */}
       {showExportModal && (

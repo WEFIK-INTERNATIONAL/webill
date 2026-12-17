@@ -95,6 +95,7 @@ export const clientIp = (req) => String(req.headers?.['cf-connecting-ip'] || req
 // (//evil.example, /\evil.example, or a tab or space a browser would drop).
 export function safeNext(next) {
   const s = typeof next === 'string' ? next : '';
+  // eslint-disable-next-line no-control-regex -- refusing control characters is the point
   if (!s.startsWith('/') || s.startsWith('//') || s.startsWith('/\\') || s.length > 500 || /[\x00-\x20\x7f\\]/.test(s)) return '/';
   return s;
 }
@@ -130,7 +131,9 @@ export function createWebLoginGate({ sessions }) {
   return function webLoginGate(req, res, next) {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'no-referrer');
+    // same-origin: other sites never see where the visitor was, and the login
+    // form's post still carries Origin (no-referrer would make it 'null').
+    res.setHeader('Referrer-Policy', 'same-origin');
     if (PUBLIC_PATHS.has(req.path)) return next();
     const token = readCookie(req.headers.cookie, SESSION_COOKIE);
     const isApi = String(req.path).startsWith('/api/');

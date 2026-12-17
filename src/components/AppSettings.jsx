@@ -51,14 +51,17 @@ const formatSize = (bytes) => {
 
 // What this copy can do (GET /api/control-panel/status). Settings asks once
 // and hands it to both cards. A paired phone gets { code: 'pc-only' }.
-export function useAppStatus() {
+// v1.10.90 - skip: the web copy, where the server's own computer is not
+// the user's (the server refuses these calls there).
+export function useAppStatus({ skip = false } = {}) {
   const [status, setStatus] = useState(null);
   useEffect(() => {
+    if (skip) return;
     fetch('/api/control-panel/status')
       .then(r => r.json())
       .then(setStatus)
       .catch(() => setStatus({ error: 'Could not reach server' }));
-  }, []);
+  }, [skip]);
   return status;
 }
 

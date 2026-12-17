@@ -71,6 +71,8 @@ import ReminderNotices from './components/ReminderNotices';
 import HelpButton from './components/HelpButton';
 import GearMenu from './components/GearMenu';
 import LockButton from './components/LockButton';
+import { LogOut } from 'lucide-react';
+import { loadWebCopy, logOut } from './utils/webCopy';
 import { lockNow } from './utils/appLock';
 import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere } from './utils/businessSwitch';
@@ -139,6 +141,10 @@ function App() {
     return last && last !== 'guide' ? fromControlPanel(last) : startView();
   });
   const [profile, setProfile] = useState(null);
+  // v1.10.90 - { online: true } in the WEFIK team web copy: Log out shows, and
+  // the parts that act on the server's computer do not.
+  const [webCopy, setWebCopy] = useState({ online: false, signedIn: false });
+  useEffect(() => { loadWebCopy().then(setWebCopy); }, []);
   // v1.10.83 - the menu's own name and logo, as last shown (see `brand` below).
   const [menuBrandCache] = useState(() => {
     try { return JSON.parse(localStorage.getItem(MENU_BRAND_KEY) || 'null'); } catch { return null; }
@@ -833,7 +839,8 @@ function App() {
       </button>,
     ],
     /* v1.10.86 - the pairing QR code, or why it cannot be shown yet. */
-    phone: <PhonePairButton key={id} className={`${row} topbar-phone`} onOpenSettings={() => {
+    /* v1.10.90 - not in the web copy: it is reached through its login only. */
+    phone: webCopy.online ? null : <PhonePairButton key={id} className={`${row} topbar-phone`} onOpenSettings={() => {
       try { sessionStorage.setItem('gst_settingsTab', 'section-phone'); } catch { /* storage blocked */ }
       setCurrentView('settings');
       setTimeout(() => window.dispatchEvent(new CustomEvent('fgsb:settings-open', { detail: 'section-phone' })), 80);
@@ -1222,6 +1229,12 @@ function App() {
                 </button>
               ),
             })[id])}
+            {/* v1.10.90 - the WEFIK team web copy only. */}
+            {webCopy.online && (
+              <button type="button" className="nav-btn" onClick={logOut} title="Sign out of the WEFIK team web copy">
+                <LogOut size={18} /> Log out
+              </button>
+            )}
           </div>
         </nav>
       </div>
@@ -1299,7 +1312,7 @@ function App() {
           <IncomeTax key={businessKey} />
         )}
         {currentView === 'settings' && (
-          <SettingsView key={switches} onSaved={async (p) => { await takeSettingsOf(p); setProfile(p); }}
+          <SettingsView key={switches} webCopy={webCopy} onSaved={async (p) => { await takeSettingsOf(p); setProfile(p); }}
             onOpenTrash={() => { setCurrentView('dashboard'); spotlight({ text: 'Trash', click: true }); }} />
         )}
         {currentView === 'support' && (

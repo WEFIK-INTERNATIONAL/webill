@@ -104,6 +104,7 @@ test('login page is served with its CSP', async () => {
   assert.equal(res.status, 200);
   assert.match(res.text, /Sign in to WEBILL/);
   assert.equal(res.headers['content-security-policy'], LOGIN_PAGE_CSP);
+  assert.equal(res.headers['referrer-policy'], 'same-origin');
 });
 
 test('wrong login, then lockout after 5 from one address', async () => {

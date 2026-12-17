@@ -8,6 +8,7 @@ import { salesOrderOf, releaseChallansPlan, reabsorbChallansPlan } from './utils
 import { DEFAULT_LEVEL_NAMES, normaliseLevelNames, priceLevelList } from './utils/priceLevels';
 
 import { logProblem } from './utils/problemLog';
+import { toLogin } from './utils/webCopy';
 import { setUpdateProgress } from './utils/updateNotice';
 import { defaultTermsFor, termsForType, isStockTerms } from './utils/termsDefaults';
 import { flushPrefs, readPrefs, writePrefs } from './utils/prefsMirror';
@@ -45,6 +46,8 @@ async function apiFetch(url, options = {}) {
     // v1.10.85 - a phone removed on the PC (or whose pairing ran out): back to
     // the pairing page instead of every screen failing.
     if (res.status === 401 && body?.code === 'not-paired' && typeof location !== 'undefined') location.assign('/pair');
+    // v1.10.90 - the web copy's session ended: sign in again, back to this page.
+    if (res.status === 401 && body?.code === 'signed-out' && typeof location !== 'undefined') toLogin();
     const err = new Error(body?.error || `API error: ${res.status}`);
     err.status = res.status;
     err.body = body;

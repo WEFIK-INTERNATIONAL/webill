@@ -89,7 +89,9 @@ const run = (gate, req) => {
 const SECURITY = (res) => {
   assert.equal(res.headers['x-frame-options'], 'DENY');
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
-  assert.equal(res.headers['referrer-policy'], 'no-referrer');
+  // same-origin, not no-referrer: with no-referrer a browser sends Origin: null
+  // on the login form's post, and the server's Origin check refuses it.
+  assert.equal(res.headers['referrer-policy'], 'same-origin');
 };
 
 test('gate: no session -> 401 for API and non-GET, redirect with next for pages', () => {
