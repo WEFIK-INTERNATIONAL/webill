@@ -124,6 +124,8 @@ const includeAtSystem = [
   'server.js',
   'README.md',
   'LICENSE',
+  // v1.10.90 - DiceCodes' MIT notice: it must stay with every copy (LICENSE).
+  'THIRD_PARTY_NOTICES.md',
   'CHANGELOG.md',
 ];
 for (const f of includeAtSystem) {

@@ -1,21 +1,37 @@
-MIT License
+WEBILL Licence
 
-Copyright (c) 2026 DiceCodes (Contact@dicecodes.com)
+Copyright (c) 2026 WEFIK INTERNATIONAL. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+WEBILL is the property of WEFIK INTERNATIONAL. The names "WEBILL" and
+"WEFIK", and their logos, belong to WEFIK INTERNATIONAL.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Free to use
+   You may download, install and use WEBILL free of charge, for any business
+   or personal purpose, on as many computers as you like.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. What you may not do
+   You may not:
+   a) remove, hide or change the WEBILL or WEFIK names, logos or credits, or
+      the line WEBILL prints on invoices and other documents;
+   b) sell WEBILL, charge for it, or offer it as a paid service;
+   c) give others a changed copy of WEBILL, or publish it, or a copy of it,
+      under another name.
+
+3. Who these terms bind
+   These terms bind everyone WEFIK INTERNATIONAL licenses WEBILL to. They do
+   not limit WEFIK INTERNATIONAL itself.
+
+4. Software by others
+   WEBILL includes software by DiceCodes, published under the MIT licence.
+   Its notice is in THIRD_PARTY_NOTICES.md, which must stay with every copy of
+   WEBILL. Other libraries WEBILL uses keep their own licences.
+
+5. No warranty
+   WEBILL is provided "as is", without warranty of any kind, express or
+   implied, including the warranties of merchantability, fitness for a
+   particular purpose and non-infringement. In no event shall WEFIK
+   INTERNATIONAL be liable for any claim, damages or other liability arising
+   from, out of or in connection with WEBILL or its use. Check your invoices,
+   tax figures and returns yourself before you rely on them.
+
+Questions about this licence: https://wefik.in

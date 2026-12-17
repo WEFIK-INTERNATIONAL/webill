@@ -1,12 +1,12 @@
 {
-  "name": "free-gst-billing-software",
+  "name": "webill",
   "version": "1.10.89",
-  "description": "Free, open-source GST invoice & billing software for India. Tax Invoice, Proforma, Credit Note, Bill of Supply, Delivery Challan, GSTR-1 / GSTR-3B JSON exports, GSTR-2B reconciliation, e-Way Bill, TDS / TCS reports (Form 26Q / 27EQ), multi-currency for 22 countries, per-line custom units, rich-text Terms with 13 India presets, granular backup with optional Google Drive sync. Offline-first PWA. By DiceCodes.",
-  "author": "DiceCodes <Contact@dicecodes.com>",
-  "license": "MIT",
+  "description": "WEBILL by WEFIK: free GST invoice and billing software for India. Tax invoices, quotations, GSTR-1 / GSTR-3B exports, GSTR-2B reconciliation, e-way bills, TDS / TCS reports, inventory and more. Works offline on your own computer.",
+  "author": "WEFIK INTERNATIONAL",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/IamRamgarhia/Free-GST-Billing-Software.git"
+    "url": "https://github.com/WEFIK-INTERNATIONAL/webill-releases.git"
   },
   "keywords": [
     "gst",
@@ -71,7 +71,8 @@
     "vite",
     "expressjs",
     "india",
-    "diceCodes"
+    "webill",
+    "wefik"
   ],
   "type": "module",
   "engines": {
