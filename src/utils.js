@@ -2830,6 +2830,34 @@ export const quoteCounterKey = (series, businessKey, fyLabel, fmt) => {
   return series?.own && businessKey ? `${base}@${businessKey}` : base;
 };
 
+// v1.10.90 - the invoice number panel saves the settings it loaded; the
+// quotation format in them is replaced by the latest one on the server (null:
+// there is none), so a format saved since is never wiped.
+export const keepQuotationFormat = (settings, latest) => {
+  const { quotation: _stale, ...rest } = settings || {};
+  return latest ? { ...rest, quotation: latest } : rest;
+};
+
+// v1.10.90 - Settings › Quotations, kept with the business (profile.quotation):
+// days a new quotation is valid, its default terms (one per line), its colour.
+export const QUOTE_DEFAULT_COLOUR = '#702BC5';
+export const quoteSettingsOf = (profile) => {
+  const q = profile?.quotation || {};
+  const days = Math.floor(Number(q.validDays));
+  const colour = String(q.colour || '').trim();
+  return {
+    validDays: Number.isFinite(days) && q.validDays !== '' && q.validDays != null ? Math.min(365, Math.max(1, days)) : 15,
+    terms: typeof q.terms === 'string' ? q.terms : '',
+    colour: /^#[0-9a-f]{6}$/i.test(colour) ? colour.toUpperCase() : QUOTE_DEFAULT_COLOUR,
+  };
+};
+export const validTillFor = (dateISO, days) => {
+  if (!dateISO) return '';
+  const d = parseLocalDate(dateISO);
+  d.setDate(d.getDate() + Number(days || 0));
+  return toLocalIsoDate(d);
+};
+
 // v1.10.90 - a quotation's status. Saved: draft, sent, accepted, declined
 // (a quotation from before v1.10.90 has none and was sent). Worked out:
 // converted (made into an invoice or order) and expired (draft or sent, and

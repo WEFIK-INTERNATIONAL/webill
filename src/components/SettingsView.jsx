@@ -33,6 +33,7 @@ import { BUSINESS_SETTINGS_EVENT, takeSettingsOf } from '../utils/businessSwitch
 import { liveBusiness } from '../utils/bizKeys';
 import { rekeyCentres } from '../utils/costCentres';
 import InvoiceNumberSettings from './InvoiceNumberSettings';
+import QuotationSettings from './QuotationSettings';
 import InvoiceStartSettings from './InvoiceStartSettings';
 import SignatureImages, { SIGN_LAYOUTS } from './SignatureImages';
 import { PURPOSE_CODE_OPTIONS } from '../utils/purposeCodes';
@@ -56,7 +57,7 @@ import { markBackupCopied } from '../utils/backupReminder';
 const SETTINGS_TAB_DOCS = {
   'section-biztype': 'settings#business-type',
   'section-company': 'settings#company-details', 'section-profiles': 'settings#business-profiles',
-  'section-invnumber': 'settings#invoice-numbers', 'section-taxrates': 'settings#tax-rates', 'section-roundoff': 'settings#round-off',
+  'section-invnumber': 'settings#invoice-numbers', 'section-quotations': 'settings#quotations', 'section-taxrates': 'settings#tax-rates', 'section-roundoff': 'settings#round-off',
   'section-terms': 'settings#terms', 'section-newinvoice': 'settings#new-invoice', 'section-print': 'print-settings', 'section-modules': 'settings#features',
   'section-stock': 'settings#stock', 'section-region': 'settings#region', 'section-lock': 'settings#lock', 'section-phone': 'phone', 'section-privacy': 'security#offline-mode',
   'section-backups': 'backup#automatic-backups', 'section-books': 'backup#close-books', 'section-cloud': 'settings#google-drive', 'section-data': 'backup#export-import',
@@ -1957,6 +1958,11 @@ export default function SettingsView({ onSaved, onOpenTrash, webCopy }) {
           showScope={businessProfiles.length > 1}
           businesses={businessProfiles.map((bp) => ({ key: businessKeyOf(bp), name: bp.businessName || bp.gstin || 'Unnamed business' }))}
           onDirtyChange={setInvNumDirty} onSavingChange={setInvNumSaving} />
+      </div>
+      {/* v1.10.90 - quotation number format, validity, colour and default terms. */}
+      <div id="section-quotations" className="glass-panel p-6 mb-6" style={{ order: 3 }}>
+        <QuotationSettings key={`quote-${bizTick}`} businessKey={businessKeyOf(activeBusiness)}
+          onSaved={(quotation) => setProfile((prev) => ({ ...prev, quotation }))} />
       </div>
       {/* v1.10.86 - what a new invoice starts with (type, due date, GST %, paid by, goods or services). */}
       <InvoiceStartSettings key={`start-${bizTick}`} country={profile?.country} />

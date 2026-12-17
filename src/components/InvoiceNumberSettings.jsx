@@ -10,7 +10,7 @@ import { Hash, Save } from 'lucide-react';
 import { getInvoiceNumberSettings, saveInvoiceNumberSettings, getNumberSeriesMap, saveNumberSeriesMap } from '../store';
 import {
   getFinancialYearLabel, nextCounterValue, MAX_START_NUMBER, DEFAULT_NUMBER_SETTINGS,
-  formatDocNumber, counterKeyFor, ownPrefixProblem, prefixClashWarning, numberFormatProblem,
+  formatDocNumber, counterKeyFor, ownPrefixProblem, prefixClashWarning, numberFormatProblem, keepQuotationFormat, quotationFormatOf,
 } from '../utils';
 import { TypePrefixes, usePrintSettings } from './InvoiceDefaults';
 import { toast } from './Toast';
@@ -155,6 +155,12 @@ const InvoiceNumberSettings = forwardRef(function InvoiceNumberSettings(
     }
     setSaving(true);
     try {
+      // v1.10.90 - the quotation format (Settings › Quotations) lives in these
+      // settings too: keep the one on the server now, not the one loaded here.
+      const latest = scope === 'own'
+        ? (await getNumberSeriesMap())[businessKey]?.quotation
+        : (await getInvoiceNumberSettings()).quotation;
+      settings = keepQuotationFormat(settings, latest || null);
       if (scope === 'own') {
         const map = { ...seriesMap, [businessKey]: settings };
         await saveNumberSeriesMap(map);
@@ -218,7 +224,7 @@ const InvoiceNumberSettings = forwardRef(function InvoiceNumberSettings(
         )}
         {brand && (
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0.4rem 0 0' }}>
-            Other documents count on their own: quotation {preview('QUO')}, delivery challan {preview('DC')}, credit note {preview('CN')}.
+            Other documents count on their own: quotation {quotationFormatOf(draft) ? '(set under Quotations below)' : preview('QUO')}, delivery challan {preview('DC')}, credit note {preview('CN')}.
           </p>
         )}
       </div>

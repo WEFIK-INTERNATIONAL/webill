@@ -16,7 +16,7 @@ export const ADD_BUSINESS_KEY = 'fgsb_addBusiness';
 
 export const SETTINGS_TABS = [
   ['tab-company',  'Business',           ['section-biztype', 'section-company', 'section-region', 'section-profiles']],
-  ['tab-invoices', 'Invoices',           ['section-invnumber', 'section-newinvoice', 'section-terms', 'section-taxrates', 'section-roundoff']],
+  ['tab-invoices', 'Invoices',           ['section-invnumber', 'section-quotations', 'section-newinvoice', 'section-terms', 'section-taxrates', 'section-roundoff']],
   ['tab-print',    'Print & PDF',        ['section-print']],
   ['tab-features', 'Features',           ['section-modules', 'section-costcentres', 'section-stock', 'section-reminders']],
   ['tab-privacy',  'Privacy & Security', ['section-lock', 'section-phone', 'section-privacy']],
@@ -47,6 +47,7 @@ export const SETTINGS_ITEMS = [
   { label: 'Your businesses', id: 'section-profiles', k: 'second business another company firm profiles switch hide' },
   { label: 'Invoice number format', id: 'section-invnumber', k: 'invoice number prefix series start numbering sequence' },
   { label: 'Prefix per document type', id: 'section-invnumber', find: 'Prefix per document type', k: 'custom prefix quotation challan credit note' },
+  { label: 'Quotations', id: 'section-quotations', k: 'quotation number format prefix wfk qt valid till validity days colour color default terms' },
   { label: 'New invoice starts with', id: 'section-newinvoice', k: 'default due date document type gst rate paid by goods services' },
   { label: 'Terms & conditions', id: 'section-terms', k: 'terms conditions templates notes footer' },
   { label: 'Tax rates', id: 'section-taxrates', k: 'gst rate custom percent presets' },
