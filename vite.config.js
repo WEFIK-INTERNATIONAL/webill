@@ -4,6 +4,7 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import JavaScriptObfuscator from 'javascript-obfuscator'
 
 // __dirname equivalent for ES modules. Used to resolve absolute paths
 // for Vite's root / publicDir / outDir so the build is stable regardless
@@ -40,6 +41,21 @@ export default defineConfig({
   publicDir: path.resolve(__dirname, 'public'),
   plugins: [
     react(),
+    // v1.10.90 - WEBILL's brand chunk (src/brand.js, utils/brandCheck.js) is
+    // obfuscated, so its names cannot be found and changed with a text search.
+    // Only that chunk: the rest of the app stays plainly minified (speed, size).
+    {
+      name: 'webill-brand-obfuscate',
+      apply: 'build',
+      enforce: 'post',
+      renderChunk(code, chunk) {
+        if (chunk.name !== 'brand') return null;
+        const out = JavaScriptObfuscator.obfuscate(code, {
+          compact: true, stringArray: true, stringArrayEncoding: ['base64'], stringArrayThreshold: 1, target: 'browser',
+        });
+        return { code: out.getObfuscatedCode(), map: null };
+      },
+    },
     VitePWA({
       // v1.10.2 — Prior 'autoUpdate' triggered an immediate location.reload()
       // via main.jsx's onNeedRefresh handler → cashier mid-invoice would
@@ -286,6 +302,8 @@ export default defineConfig({
           'pdf': ['jspdf', 'html2canvas'],
           'icons': ['lucide-react'],
           'qr': ['qrcode'],
+          // v1.10.90 - obfuscated by the webill-brand-obfuscate plugin above.
+          'brand': [path.resolve(__dirname, 'src/brand.js'), path.resolve(__dirname, 'src/utils/brandCheck.js')],
         },
       },
     },

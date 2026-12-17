@@ -73,6 +73,7 @@ import GearMenu from './components/GearMenu';
 import LockButton from './components/LockButton';
 import { LogOut } from 'lucide-react';
 import { loadWebCopy, logOut, toLogin } from './utils/webCopy';
+import BrandWarning from './components/BrandWarning';
 import { lockNow } from './utils/appLock';
 import { StartingNote } from './components/AppLock';
 import { takeSettingsOf, onSwitchElsewhere } from './utils/businessSwitch';
@@ -1060,6 +1061,8 @@ function App() {
       <WhatsNewAfterUpdate blocked={showWelcome} onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.88 - the weekly star / support window (replaced the StarBanner line). */}
       <WeeklyAsk onOpenSupport={() => setCurrentView('support')} />
+      {/* v1.10.90 - a notice only, when this copy's WEFIK credit was changed. */}
+      <BrandWarning />
       {/* v1.10.88 - "New on this screen", once per changed screen after an update. */}
       <ScreenNews screen={currentView} onOpenSupport={() => setCurrentView('support')} />
       {/* v1.10.66 (#59) — phone-only top bar with the menu button. CSS hides it
@@ -1089,7 +1092,8 @@ function App() {
           {/* "by DiceCodes" always stays, under their name too. */}
           <div className="sidebar-brand-text">
             <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - Free GST Billing` : undefined}>{ownBrand ? brand.businessName : 'GST Billing'}</h2>
-            <p className="sidebar-subtitle">by DiceCodes</p>
+            {/* v1.10.90 - the maker's credit; utils/brandCheck.js looks for it. */}
+            <p className="sidebar-subtitle" data-webill-credit="">by WEFIK</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}

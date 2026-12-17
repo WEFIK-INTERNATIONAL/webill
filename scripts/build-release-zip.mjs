@@ -147,6 +147,9 @@ for (const f of includeAtSystem) {
 // file is the whole fix. The rest of src/ stays out.
 mkdirSync(join(SYSTEM, 'src'), { recursive: true });
 copyFileSync(join(REPO_ROOT, 'src', 'utils.js'), join(SYSTEM, 'src', 'utils.js'));
+// v1.10.90 - WEBILL's brand names (src/brand.js): the server and the update
+// checks read them.
+copyFileSync(join(REPO_ROOT, 'src', 'brand.js'), join(SYSTEM, 'src', 'brand.js'));
 // v1.10.83 - the server redacts errors.log lines with the Problem log's own
 // rules (standalone too). assertServerImportsResolve() below checks it.
 mkdirSync(join(SYSTEM, 'src', 'utils'), { recursive: true });
