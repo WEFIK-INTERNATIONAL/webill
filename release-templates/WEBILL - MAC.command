@@ -27,7 +27,7 @@ clear
 echo
 echo "  ┌────────────────────────────────────────────────┐"
 echo "  │   WEBILL                                       │"
-echo "  │   Open-source · Offline-first · No signup      │"
+echo "  │   Free to use · Offline-first · No signup      │"
 echo "  └────────────────────────────────────────────────┘"
 echo
 

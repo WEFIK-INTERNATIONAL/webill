@@ -206,14 +206,16 @@ begin
   end;
 end;
 
-{ The user's own folder (C:\Users\<name>\WEBILL), not Documents:
+{ The user's own folder (C:\Users\<name>\WEBILL Books), not Documents:
+  v1.10.90 - "WEBILL Books", not "WEBILL": that is the ZIP copy's folder name,
+  and new books must never be written inside an earlier copy.
   Windows Security's "Controlled folder access" blocks unknown programs from
   writing in Documents and Desktop, so books there could not be saved (seen on
   the maintainer's PC, 4 Nov 2026). }
 function BooksHome: String;
 begin
-  if IsTest then Result := TestRoot + '\WEBILL'
-  else Result := ExpandConstant('{%USERPROFILE}\WEBILL');
+  if IsTest then Result := TestRoot + '\WEBILL Books'
+  else Result := ExpandConstant('{%USERPROFILE}\WEBILL Books');
 end;
 
 { A desktop that Windows will not let Setup write on: skip the Desktop icon
@@ -555,7 +557,7 @@ begin
   Root := Sys;
   if Lowercase(ExtractFileName(Sys)) = '_system' then Root := ExtractFileDir(Sys);
   Result := (Pos(Lowercase(AddBackslash(Sys)), Text) > 0) or
-            (Pos(Lowercase(AddBackslash(Root)) + 'WEBILL', Text) > 0);
+            (Pos(Lowercase(AddBackslash(Root)) + 'webill', Text) > 0);
 end;
 
 function IsOurs(Text: String): Boolean;
@@ -580,7 +582,7 @@ begin
       end;
       if Lowercase(ExtractFileExt(F.Name)) <> '.lnk' then continue;
       Text := LnkText(AddBackslash(Dir) + F.Name, FirstPath, Target, WorkDir);
-      if (Pos('gst', Lowercase(F.Name)) > 0) or (Pos('gst', Text) > 0) or (Pos('start-windows', Text) > 0) or (Pos('server.js', Text) > 0) then begin
+      if (Pos('webill', Lowercase(F.Name)) > 0) or (Pos('webill', Text) > 0) or (Pos('start-windows', Text) > 0) or (Pos('server.js', Text) > 0) then begin
         if FirstPath <> '' then AddStr(C, FirstPath);
         if (Target <> '') and not IsInside(Target, ExpandConstant('{win}')) then AddStr(C, Target);
         if WorkDir <> '' then AddStr(C, WorkDir);
@@ -595,7 +597,7 @@ procedure AddGstFolders(Dir: String; var C: TArrayOfString);
 var
   F: TFindRec;
 begin
-  if FindFirst(AddBackslash(Dir) + '*GST*', F) then
+  if FindFirst(AddBackslash(Dir) + '*WEBILL*', F) then
   try
     repeat
       if (F.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then AddStr(C, AddBackslash(Dir) + F.Name);

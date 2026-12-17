@@ -45,3 +45,37 @@ test('updates come from WEFIK only', () => {
   assert.equal(SETUP_NAME, 'WEBILL-Windows-Setup.exe');
   assert.equal(MAC_DMG_NAME, 'WEBILL-Mac.dmg');
 });
+
+// ---- v1.10.90 review fixes -------------------------------------------------
+const rd = (f) => readFileSync(join(ROOT, f), 'utf8');
+
+test('packages never call WEBILL open source or MIT-licensed', () => {
+  // The WEBILL licence is the enforceable part; a shipped "MIT" line would undercut it.
+  const CLAIM = /(?<!not )open[- ]source|MIT licen[cs]e|^\s*License:\s*MIT/im;
+  const files = ['release-templates/READ ME FIRST.txt', 'release-templates/WEBILL - LINUX.sh', 'release-templates/WEBILL - MAC.command',
+    'release-templates/WEBILL - WINDOWS.hta', 'scripts/build-mac-app.sh', 'scripts/winget-manifest.mjs', 'packaging/linux/build-in-container.sh'];
+  assert.deepEqual(files.filter((f) => CLAIM.test(rd(f))), []);
+});
+
+test('Windows Setup finds earlier WEBILL copies, and keeps new books apart from them', () => {
+  const iss = rd('installer/webill.iss');
+  assert.doesNotMatch(iss, /\+ 'WEBILL', Text\)/, 'OpensCopy compares a lower-cased text: the name must be lower case');
+  assert.match(iss, /Lowercase\(AddBackslash\(Root\)\) \+ 'webill', Text\)/);
+  assert.match(iss, /Pos\('webill', Lowercase\(F\.Name\)\)/, 'shortcuts named WEBILL are candidates');
+  assert.match(iss, /'\*WEBILL\*'/, 'WEBILL folders are scanned');
+  assert.match(iss, /\{%USERPROFILE\}\\WEBILL Books/, 'books folder is not the ZIP folder name');
+});
+
+test('release checklist publishes WEBILL files to the releases repo', () => {
+  const list = rd('docs/RELEASE_CHECKLIST.md');
+  assert.doesNotMatch(list, /Free GST Billing|Free-GST-Billing|IamRamgarhia|dicecodes/i);
+  const publishing = list.split('\n').filter((l) => /gh release (create|upload|edit)/.test(l));
+  assert.ok(publishing.length > 0);
+  for (const l of publishing) assert.match(l, /--repo WEFIK-INTERNATIONAL\/webill-releases/, l);
+  assert.match(rd('.github/workflows/docker-image.yml'), /WEFIK-INTERNATIONAL\/webill-releases/);
+});
+
+test('small texts name the right files', () => {
+  assert.doesNotMatch(rd('release-templates/_system-scripts/start-windows.ps1'), /WEBILL-Setup\.exe/);
+  assert.doesNotMatch(rd('packaging/linux/build-in-container.sh'), /WEBILL and invoicing/);
+});

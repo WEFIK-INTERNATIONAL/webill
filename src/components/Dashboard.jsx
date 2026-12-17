@@ -19,6 +19,7 @@ import PrintPreviewModal from './PrintPreviewModal';
 import { singleTableLines } from '../utils/invoiceFit';
 import InvoiceTrash from './InvoiceTrash';
 import WelcomeCard from './WelcomeCard';
+import MadeWithLine from './MadeWithLine';
 import { toast } from './Toast';
 import { confirmAction } from './ConfirmModal';
 import { useCostCentres } from './useCostCentres';
@@ -219,6 +220,8 @@ function ReceiptModal({ target, onClose }) {
           <div style={{ fontSize: '0.68rem', color: '#94a3b8', textAlign: 'center', marginTop: '0.75rem' }}>
             This is a computer-generated receipt. Recorded on {new Date(payment.recordedAt || Date.now()).toLocaleString('en-IN')}.
           </div>
+          {/* v1.10.90 - WEBILL's line on the printed receipt. */}
+          <MadeWithLine />
         </div>
         <div className="fgsb-receipt-noprint" style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem', marginTop: '0.75rem' }}>
           <button title="Close this receipt" className="btn btn-secondary" onClick={onClose}>Close</button>

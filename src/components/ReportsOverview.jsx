@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Printer, LayoutDashboard } from 'lucide-react';
+import MadeWithLine from './MadeWithLine';
 import { getAllReceipts, getAllDebitNotes, getStockAlertSettings } from '../store';
 import { formatCurrency, toLocalIsoDate } from '../utils';
 import { showInvoicesList } from '../utils/listPrefs';
@@ -365,6 +366,8 @@ export default function ReportsOverview({ bills, expenses, purchases, products, 
             items={data.suppliersBy.map((s) => ({ label: s.name, value: s.amount, display: money(s.amount) }))} />
         </Panel>
       </div>
+      {/* v1.10.90 - WEBILL's line, at the end of the printed overview too. */}
+      <MadeWithLine />
     </div>
   );
 }

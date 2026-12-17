@@ -62,7 +62,7 @@ Section: misc
 Priority: optional
 Recommends: xdg-utils, zip
 Homepage: https://github.com/WEFIK-INTERNATIONAL/webill-releases
-Description: WEBILL and invoicing software for India
+Description: WEBILL - GST billing and invoicing software for India
  GST tax invoices, credit notes, delivery challans, GSTR-1 / GSTR-3B
  exports, e-Way Bill and reports. Runs on this computer only (127.0.0.1)
  and keeps each user's books in ~/.local/share/webill-data.

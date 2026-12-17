@@ -2,7 +2,7 @@
 
 WEBILL is made by WEFIK INTERNATIONAL. It is built on "Free GST Billing Software" by DiceCodes, which is published under the MIT licence. That licence asks for its copyright notice and permission notice to be kept with every copy of the software, so it is reproduced here, word for word.
 
-The open-source libraries WEBILL uses (React, Express, jsPDF and others) carry their own licences, which are inside each library's folder under `node_modules/`.
+WEBILL also uses open-source libraries under their own licences (MIT, ISC, Apache-2.0 or BSD), among them React, Express, jsPDF, html2canvas, qrcode, DOMPurify and Lucide icons. Their licence texts come with each library's source package.
 
 ---
 

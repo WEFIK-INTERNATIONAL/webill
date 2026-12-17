@@ -78,7 +78,7 @@ export default defineConfig({
         short_name: 'WEBILL',
         // v1.10.90 - WEBILL by WEFIK INTERNATIONAL (free to use; not open source).
         description: 'WEBILL by WEFIK: offline GST invoicing for India and 21 other countries. Tax invoices, GSTR-1 / GSTR-3B / GSTR-2B, TDS / TCS, multi-currency, recurring billing. Your data stays on your computer. Free to use.',
-        theme_color: '#1e40af',
+        theme_color: '#702BC5',
         background_color: '#f8fafc',
         display: 'standalone',
         // display_override gives Edge / Chrome the option to render in a

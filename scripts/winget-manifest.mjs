@@ -62,7 +62,7 @@ PublisherUrl: https://wefik.in
 PublisherSupportUrl: https://github.com/${REPO}/issues
 PackageName: WEBILL
 PackageUrl: https://github.com/${REPO}
-License: MIT
+License: Freeware (WEBILL Licence)
 LicenseUrl: https://github.com/${REPO}/blob/main/LICENSE
 ShortDescription: Free, offline GST billing and invoicing for Indian small businesses.
 Description: |-

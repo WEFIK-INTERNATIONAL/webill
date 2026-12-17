@@ -164,3 +164,24 @@ test('backups go to WEBILL\'s own folder, never the DiceCodes app\'s', () => {
     .filter((f) => !/\.(ico|png|json)$/.test(f));
   assert.deepEqual(files.filter((f) => read(f).includes('FreeGSTBill Backups')), []);
 });
+
+// ---- v1.10.90 review fixes ------------------------------------------------------
+test('every print window and printed page carries the line', () => {
+  assert.match(read('src/components/Dashboard.jsx'), /<MadeWithLine \/>/, 'payment receipt');
+  assert.match(read('src/components/TableExport.jsx'), /madeWithHtml\(\)/, 'printed reports');
+  assert.match(read('src/components/ReportsOverview.jsx'), /<MadeWithLine \/>/, 'reports overview print');
+});
+
+test('the line and the credit are never machine-translated (no false tamper notice)', () => {
+  assert.match(read('src/components/MadeWithLine.jsx'), /translate="no"/);
+  assert.match(read('src/App.jsx'), /data-webill-credit="" translate="no"/);
+  assert.match(read('src/components/AppFooter.jsx'), /data-webill-credit="" translate="no"/);
+});
+
+test('a purchase bill PDF leaves room for the line', () => {
+  assert.match(read('src/components/PurchaseBills.jsx'), /if \(y > 270\) \{ doc\.addPage\(\); y = 20; \}/);
+});
+
+test('no "blue B" icon left in the instructions', () => {
+  assert.doesNotMatch(read('src/App.jsx'), /blue <strong>B/);
+});

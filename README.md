@@ -160,7 +160,7 @@ It installs to `%LOCALAPPDATA%\Programs\WEBILL`, adds the icons and opens the ap
 
 ### The WEBILL icon
 
-Every install puts a **WEBILL** icon on your computer (the blue **B**). Click it every day: it starts the app if needed and opens it. Update, restart and stop are in the app's **Settings → App & updates**; backup ZIPs, restore and moving to another PC in **Settings → Data & Backups**. Don't use the browser's own *Install app* button: that icon cannot start the app.
+Every install puts a **WEBILL** icon on your computer (the purple **W**). Click it every day: it starts the app if needed and opens it. Update, restart and stop are in the app's **Settings → App & updates**; backup ZIPs, restore and moving to another PC in **Settings → Data & Backups**. Don't use the browser's own *Install app* button: that icon cannot start the app.
 
 ---
 

@@ -1,15 +1,14 @@
 # Publishes the NAS / server image to GitHub Packages (free):
 #   ghcr.io/wefik-international/webill:<version> and :latest
-# Runs when a release is published, or by hand (Actions -> Docker image -> Run
-# workflow, with the release tag). The image is built from that release's
+# v1.10.90 - releases are published on the public WEFIK-INTERNATIONAL/webill-releases
+# repo, so this runs by hand after each release (Actions -> Docker image -> Run
+# workflow, with the release tag; docs/RELEASE_CHECKLIST.md). The image is built from that release's
 # WEBILL.zip exactly as scripts/build-linux.mjs builds it locally
 # (same files left out, same packaging/docker/Dockerfile), then started once
 # and checked before it is pushed.
 name: Docker image
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -24,20 +23,19 @@ jobs:
   image:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TAG: ${{ inputs.tag }}
+      RELEASES_REPO: WEFIK-INTERNATIONAL/webill-releases
       IMAGE: ghcr.io/wefik-international/webill
     steps:
-      - name: Check out the release
+      - name: Check out the packaging files
         uses: actions/checkout@v7
-        with:
-          ref: ${{ env.TAG }}
 
       - name: Stage the app from the release ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern WEBILL.zip --dir /tmp/rel
+          gh release download "$TAG" --repo "$RELEASES_REPO" --pattern WEBILL.zip --dir /tmp/rel
           unzip -q /tmp/rel/WEBILL.zip -d /tmp/rel
           mkdir -p /tmp/ctx/app
           cd /tmp/rel/WEBILL/_system

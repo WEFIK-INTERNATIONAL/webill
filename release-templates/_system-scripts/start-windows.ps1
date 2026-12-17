@@ -266,7 +266,7 @@ if ($Installed) {
   # v1.10.84 - the Setup put Node.js and the packages in place; nothing to fetch.
   $NodeExe = Join-Path $SystemDir 'node\node.exe'
   if (-not (Test-Path -LiteralPath $NodeExe)) {
-    Write-Host "  $NodeExe is missing. Run WEBILL-Setup.exe again to repair the app (your books are kept)." -ForegroundColor Yellow
+    Write-Host "  $NodeExe is missing. Run WEBILL-Windows-Setup.exe again to repair the app (your books are kept)." -ForegroundColor Yellow
     Exit-WithProblem
   }
 } else {

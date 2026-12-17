@@ -852,6 +852,8 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
       }
       if (pays.length || purchaseStatus(purchase) === 'Paid' || purchase._returned > 0) {
         y += pays.length ? 1 : 8;
+        // v1.10.90 - keep the totals clear of WEBILL's line at the foot (y 293).
+        if (y > 270) { doc.addPage(); y = 20; }
         doc.setFontSize(9); doc.setFont('helvetica', 'normal'); doc.setTextColor(0);
         if (pays.length) { doc.text('Paid', marginL + 100, y); doc.text(fmt(purchasePaid(purchase)), marginR, y, { align: 'right' }); y += 5; }
         if (purchase._returned > 0) { doc.text('Returned (debit notes)', marginL + 100, y); doc.text('-' + fmt(purchase._returned), marginR, y, { align: 'right' }); y += 5; }

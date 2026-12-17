@@ -247,6 +247,7 @@
 
 
 ===========================================================
-  This software is free and open source (MIT licence).
+  WEBILL is free to use under the WEBILL licence: see LICENSE
+  and THIRD_PARTY_NOTICES.md in the _system folder.
   If it saves you money, tell another shop owner about it.
 ===========================================================

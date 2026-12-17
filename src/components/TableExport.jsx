@@ -7,6 +7,7 @@ import { Download, FileSpreadsheet, Printer } from 'lucide-react';
 import { toCsvLine } from '../utils';
 import { buildXlsx } from '../utils/xlsx';
 import { toast } from './Toast';
+import { madeWithHtml } from '../utils/madeWith';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const save = (blob, name) => {
@@ -46,7 +47,7 @@ export default function TableExport({ title, subtitle = '', headers, rows, filen
       </style></head><body><h1>${esc(title)}</h1><p>${esc(subtitle)}</p>
       <table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
       ${rows.map((r) => `<tr>${r.map((v) => `<td${typeof v === 'number' ? ' class="n"' : ''}>${fmt(v)}</td>`).join('')}</tr>`).join('')}
-      </tbody></table></body></html>`);
+      </tbody></table>${madeWithHtml() /* v1.10.90 - WEBILL's line */}</body></html>`);
     w.document.close();
     w.focus();
     w.print();

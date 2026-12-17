@@ -125,7 +125,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.business</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSHumanReadableCopyright</key><string>WEFIK INTERNATIONAL. MIT License.</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 WEFIK INTERNATIONAL. WEBILL licence.</string>
 </dict>
 </plist>
 EOF

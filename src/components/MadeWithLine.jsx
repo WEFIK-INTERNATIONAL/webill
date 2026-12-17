@@ -5,7 +5,8 @@ import { INVOICE_LINE } from '../brand';
 
 export default function MadeWithLine() {
   return (
-    <div data-webill-line="" style={{
+    // translate="no": a translated page must not look like a changed copy.
+    <div data-webill-line="" translate="no" style={{
       textAlign: 'center', fontSize: '7.5pt', lineHeight: 1.3, padding: '6px 0 4px',
       color: '#94a3b8', fontWeight: 400, letterSpacing: 0, textShadow: 'none', textTransform: 'none',
     }}>{INVOICE_LINE}</div>

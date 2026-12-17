@@ -1018,7 +1018,7 @@ function App() {
           <div className="server-down-steps">
             <p className="server-down-hint">How to start it:</p>
             <ol>
-              <li>Double-click the <strong>WEBILL</strong> icon on your Desktop (the blue <strong>B</strong>)</li>
+              <li>Double-click the <strong>WEBILL</strong> icon on your Desktop (the purple <strong>W</strong>)</li>
               <li>Or search <strong>"WEBILL"</strong> in the Start Menu</li>
             </ol>
             {/* v1.10.83 - an icon made by the browser ("Install as Desktop App",
@@ -1092,7 +1092,7 @@ function App() {
           <div className="sidebar-brand-text">
             <h2 className={`sidebar-title${ownBrand ? ' sidebar-title-own' : ''}`} title={ownBrand ? `${brand.businessName} - WEBILL` : undefined}>{ownBrand ? brand.businessName : 'WEBILL'}</h2>
             {/* v1.10.90 - the maker's credit; utils/brandCheck.js looks for it. */}
-            <p className="sidebar-subtitle" data-webill-credit="">by WEFIK</p>
+            <p className="sidebar-subtitle" data-webill-credit="" translate="no">by WEFIK</p>
           </div>
           {/* v1.10.87 (maintainer) - collapse the menu to icons, or open it
               again (it no longer pops open on hover). Ctrl+B does the same. */}

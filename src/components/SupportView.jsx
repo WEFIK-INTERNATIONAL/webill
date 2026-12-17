@@ -47,7 +47,7 @@ export default function SupportView() {
       <div className="glass-panel" style={{ ...card, marginBottom: '1.25rem' }}>
         <h3 style={{ margin: '0 0 0.4rem', fontSize: '1.05rem' }}>{PRODUCT} <HelpButton title="About WEBILL" doc="support#about" size={16} /></h3>
         <p style={muted}>
-          {PRODUCT} is made by <b data-webill-credit="">{MAKER_LEGAL}</b>. Free to use, no ads, no account, and your books
+          {PRODUCT} is made by <b data-webill-credit="" translate="no">{MAKER_LEGAL}</b>. Free to use, no ads, no account, and your books
           stay on your own computer.
         </p>
         <p style={{ ...muted, marginTop: '0.75rem' }}>

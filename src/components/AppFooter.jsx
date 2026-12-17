@@ -28,7 +28,7 @@ export default function AppFooter({ onOpenSupport }) {
         <span>WEBILL{version ? ` v${version}` : ''}</span>
         <span aria-hidden="true">·</span>
         {/* v1.10.90 - the maker's credit; utils/brandCheck.js looks for it. */}
-        <a href={MAKER_SITE} target="_blank" rel="noopener noreferrer" style={link} data-webill-credit="">by WEFIK</a>
+        <a href={MAKER_SITE} target="_blank" rel="noopener noreferrer" style={link} data-webill-credit="" translate="no">by WEFIK</a>
         <span aria-hidden="true">·</span>
         <button type="button" onClick={onOpenSupport} title="Open the About page"
           style={{ ...link, background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
