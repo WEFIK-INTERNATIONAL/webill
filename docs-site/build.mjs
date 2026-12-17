@@ -26,7 +26,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'out', SITE.folder);
 const IMG_SRC = join(HERE, 'assets', 'img');
 const TODAY = new Date().toISOString().slice(0, 10);
-const BRAND = 'Free GST Billing Software';
+const BRAND = 'WEBILL';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pageUrl = (slug) => (slug === 'index' ? SITE.url : `${SITE.url}${slug}.html`);
@@ -160,12 +160,11 @@ function jsonLd(p, title, description) {
       applicationSubCategory: 'GST billing and invoicing',
       operatingSystem: 'Windows 10, Windows 11, macOS, Linux',
       softwareVersion: SITE.version,
-      license: 'https://opensource.org/licenses/MIT',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
       downloadUrl: SITE.download,
       url: SITE.url,
-      sameAs: [SITE.repo],
+      sameAs: [SITE.product],
       description,
       publisher,
     }, {
@@ -255,7 +254,7 @@ function page(p) {
     <img src="assets/img/icon.svg" alt="" width="30" height="30">
     <span>${esc(SITE.name)}</span>
   </a>
-  <a class="top-link" href="support.html"${p.slug === 'support' ? ' aria-current="page"' : ''}><span aria-hidden="true">♥</span> <span class="top-link-text">Support &amp; About</span></a>
+  <a class="top-link" href="support.html"${p.slug === 'support' ? ' aria-current="page"' : ''}><span class="top-link-text">About</span></a>
   <div class="search">
     <label class="sr-only" for="q">Search the docs</label>
     <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
@@ -269,7 +268,7 @@ function page(p) {
 </header>
 <div class="shell">
   <nav class="sidebar" id="sidebar" aria-label="Documentation">${sidebar(p.slug)}
-    <p class="sidebar-foot">Written for version ${esc(SITE.version)}. <a href="${SITE.repo}/blob/main/CHANGELOG.md">Changelog: what changed in each version</a></p>
+    <p class="sidebar-foot">Written for version ${esc(SITE.version)}. <a href="${SITE.repo}/releases">Changelog: what changed in each version</a></p>
   </nav>
   <div class="scrim" hidden></div>
   <main id="main" class="doc">
@@ -284,9 +283,8 @@ ${body}
       ${next ? `<a class="next" href="${next.slug}.html"><span>Next</span>${esc(next.nav || next.title)}</a>` : '<span></span>'}
     </nav>
     <footer class="foot">
-      <p>${esc(BRAND)} is free and open source under the MIT licence, made by <a href="${SITE.publisher.url}">${esc(SITE.publisher.name)}</a>. Something wrong or missing on this page?
-      <a href="${SITE.repo}/issues">Tell us on GitHub</a>.</p>
-      <p><a class="foot-star" href="${SITE.repo}" target="_blank" rel="noopener" title="Open the project on GitHub and click Star"><span aria-hidden="true">⭐</span> Star on GitHub</a> <span>· it helps other businesses find the app.</span></p>
+      <p>${esc(BRAND)} is free to use, made by <a href="${SITE.publisher.url}">${esc(SITE.publisher.name)}</a>. Something wrong or missing on this page?
+      <a href="${SITE.contact}">Tell us at wefik.in</a>.</p>
     </footer>
   </main>
   <aside class="toc" aria-label="On this page">
@@ -326,12 +324,13 @@ function llmsTxt() {
   const lines = [
     `# ${BRAND}`,
     '',
-    `> Free, open-source GST billing and invoicing software for small businesses in India, also usable in 20 currencies. It runs on the user's own Windows, macOS or Linux computer and opens in the web browser; there is no account, no subscription and no cloud. Version ${SITE.version}, made by ${SITE.publisher.name}.`,
+    `> GST billing and invoicing software, free to use, for small businesses in India, also usable in 20 currencies. It runs on the user's own Windows, macOS or Linux computer and opens in the web browser; there is no account, no subscription and no cloud. Version ${SITE.version}, made by ${SITE.publisher.name}.`,
     '',
     'It makes GST tax invoices, bills of supply, proforma estimates, credit notes and delivery challans; works out CGST, SGST, UTGST and IGST; tracks payments, clients, products and stock, purchases and expenses; and prepares GSTR-1 and GSTR-3B JSON for the GST portal. It does not file returns itself and does not generate e-invoice IRNs.',
     '',
     `- Download (always the latest version): ${SITE.download}`,
-    `- Source code and issues: ${SITE.repo}`,
+    `- Releases: ${SITE.repo}/releases`,
+    `- Maker: ${SITE.contact}`,
     `- Everything in one file: ${SITE.url}llms-full.txt`,
   ];
   for (const g of NAV) {
@@ -382,7 +381,7 @@ ${order.map((slug) => `  <url><loc>${pageUrl(slug)}</loc><lastmod>${TODAY}</last
 </urlset>
 `);
 // Search engines only read robots.txt at the root of the domain. This copy is
-// a ready-made block to add to https://dicecodes.com/robots.txt.
+// a ready-made block to add to https://webill.wefik.in/robots.txt.
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}sitemap.xml\n`);
 writeFileSync(join(OUT, 'llms.txt'), llmsTxt());
 writeFileSync(join(OUT, 'llms-full.txt'), llmsFullTxt());

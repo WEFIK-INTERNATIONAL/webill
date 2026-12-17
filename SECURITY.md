@@ -1,17 +1,17 @@
 # Security Policy
 
-Free GST Billing Software handles invoices, GSTINs and client records for
+WEBILL handles invoices, GSTINs and client records for
 real businesses. Reports are taken seriously.
 
 ## Supported versions
 
-This is a single-maintainer project that ships as a downloadable ZIP.
+WEBILL is made by WEFIK INTERNATIONAL and ships as a downloadable ZIP.
 Only the **latest release** receives security fixes — there are no
 maintained back-branches, and fixes are not backported.
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release ([see Releases](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest)) | ✅ |
+| Latest release ([see Releases](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest)) | ✅ |
 | Anything older | ❌ — please update first |
 
 If you are reporting against an older build, please confirm it still
@@ -20,15 +20,11 @@ button, or a manual ZIP download.
 
 ## Reporting a vulnerability
 
-**Do not open a public issue for a security problem.**
+**Do not post a security problem in public.**
 
-Two private options:
+Report it privately, through the maker's website:
 
-1. **GitHub private reporting** (preferred) — the
-   [Report a vulnerability](https://github.com/IamRamgarhia/Free-GST-Billing-Software/security/advisories/new)
-   button on the Security tab. Keeps everything in one thread and lets us
-   credit you on the published advisory.
-2. **Email** — Contact@dicecodes.com, with `SECURITY` in the subject.
+**<https://wefik.in>**. Say that it is a security problem, and keep the details out of any public place.
 
 Please include:
 
@@ -49,8 +45,7 @@ Reproduce with dummy data.
 | Initial assessment (valid / not / severity) | within 14 days |
 | Fix released for a confirmed high or critical issue | as soon as practical, typically the next release |
 
-This is maintained by one person alongside other work — these are honest
-targets, not a commercial SLA. If you have not heard back in 14 days,
+These are honest targets, not a commercial SLA. If you have not heard back in 14 days,
 please chase; it means the message was missed, not ignored.
 
 If a report is declined you will get a reason, not silence.
@@ -87,15 +82,15 @@ service, so the threat model is not a typical web app's.
   account or physical machine access
 - Missing hardening headers with no demonstrated impact
 - Vulnerabilities only in `devDependencies`, which are not shipped to
-  users (`npm run release:zip` ships runtime dependencies only)
+  users (the release ZIP ships runtime dependencies only)
 - Automated scanner output with no working proof of concept
-- Social engineering, or reports about a fork or modified build
+- Social engineering, or reports about a modified copy of the app
 
 ## Disclosure
 
 Coordinated disclosure. Please give a reasonable window to ship a fix
 before publishing — users have to download and install an update by hand,
-so a fix in `main` is not yet a fix on anyone's computer.
+so a fix we have made is not yet a fix on anyone's computer.
 
 Reporters are credited by name or handle in the release notes and the
 advisory, unless you would rather stay anonymous.
@@ -103,7 +98,7 @@ advisory, unless you would rather stay anonymous.
 ## For users
 
 - Download **only** from
-  [this repository's Releases page](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases).
+  [WEFIK's Releases page](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases).
   Copies hosted anywhere else are not published by us and have not been
   checked.
 - Keep automatic backups on — the updater writes one to

@@ -1,11 +1,11 @@
-# Free GST Billing Software — User Guide
+# WEBILL — User Guide
 
 A plain-language guide for everyone who uses this app — no coding background
 needed. If you only have 2 minutes, jump to [Quick Start](#quick-start).
 
 > **TL;DR**
-> 1. [Download the ZIP](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest/download/Free-GST-Billing.zip), **extract it**, and double-click **Free GST Billing - WINDOWS** once.
-> 2. Click **Install Node & App**, then **Open App**. A desktop icon appears called *Free GST Billing*. Use it from then on.
+> 1. [Download the ZIP](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest/download/WEBILL.zip), **extract it**, and double-click **WEBILL - WINDOWS** once.
+> 2. Click **Install Node & App**, then **Open App**. A desktop icon appears called *WEBILL*. Use it from then on.
 > 3. Your data lives in the `_system\data\` folder inside the app folder. Back that folder up and you have backed up everything.
 
 ---
@@ -55,11 +55,11 @@ internet, your data stays on your machine, and there is no monthly fee — ever.
 ### If you've never installed Node.js before — that's fine.
 
 1. **Download the release ZIP** from
-   <https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases/latest>
-   and save it somewhere you'll remember (e.g. `Documents\FreeGSTBill`).
+   <https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest>
+   and save it somewhere you'll remember (e.g. `Documents\WEBILL`).
 
-   > Use the **Releases** page, not the green *Code → Download ZIP* button.
-   > The green button gives you the source code without the built app.
+   > Use the **Releases** page, not a file called *Source code*.
+   > That file is not the built app.
 
 2. **Right-click the ZIP → Extract All.** This matters: everything the app
    needs sits next to the launcher, so the launcher has to be opened from the
@@ -68,13 +68,13 @@ internet, your data stays on your machine, and there is no monthly fee — ever.
    folder and the launcher will tell you the `_system` folder is missing —
    even though you can plainly see it in the window behind. Extract first.)
 
-3. **Open the extracted folder and double-click `Free GST Billing - WINDOWS`.**
+3. **Open the extracted folder and double-click `WEBILL - WINDOWS`.**
    (Each launcher is named after the system it is for, so there is nothing to
    work out — Mac and Linux users pick theirs.)
    A small window opens with buttons. Click **Install Node & App**.
    - It installs Node.js for you if it is not already on your computer.
    - It installs the app's dependencies (one-time, takes ~2 minutes).
-   - It creates a *Free GST Billing* shortcut on your Desktop and in the
+   - It creates a *WEBILL* shortcut on your Desktop and in the
      Start Menu.
 
 4. **Click `Open App`.** Your browser opens straight to the app. From now on,
@@ -86,11 +86,11 @@ If you are comfortable with a terminal, this does all of the above by itself.
 It needs no admin rights and writes nothing outside your own user folder:
 
 ```powershell
-[Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://raw.githubusercontent.com/IamRamgarhia/Free-GST-Billing-Software/main/install.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://raw.githubusercontent.com/WEFIK-INTERNATIONAL/webill-releases/main/install.ps1 | iex
 ```
 
-It installs to `%LOCALAPPDATA%\Programs\Free GST Billing`. To pick your own
-folder, run `$env:FREEGSTBILL_DIR = 'D:\Apps\Free GST Billing'` first.
+It installs to `%LOCALAPPDATA%\Programs\WEBILL`. To pick your own
+folder, run `$env:FREEGSTBILL_DIR = 'D:\Apps\WEBILL'` first.
 
 > **First-run wizard:** The first time you open the app, a 4-step wizard asks
 > for your business name, country, bank details, and so on. Pick *India*,
@@ -98,15 +98,8 @@ folder, run `$env:FREEGSTBILL_DIR = 'D:\Apps\Free GST Billing'` first.
 > adapts to your choice.
 
 ### macOS / Linux users
-The `.hta` launcher is Windows-only — use `Free GST Billing - MAC.command` or
-`Free GST Billing - LINUX.sh` from the same ZIP, or run it from source:
-```bash
-git clone https://github.com/IamRamgarhia/Free-GST-Billing-Software.git
-cd Free-GST-Billing-Software
-npm install
-npm start          # builds, then serves on http://localhost:47371
-```
-Open <http://localhost:47371> in your browser.
+The `.hta` launcher is Windows-only — use `WEBILL - MAC.command` or
+`WEBILL - LINUX.sh` from the same ZIP. The app opens at <http://localhost:47371> in your browser.
 
 **Updating on Linux or a NAS.** If you installed from the release ZIP, use
 *Settings → App & updates → Update Now* (v1.10.66 and later; the Control Panel until v1.10.85). It backs up your data first,
@@ -232,7 +225,7 @@ On the **old** computer:
    somewhere portable (USB drive, email to yourself, Google Drive).
 
 On the **new** computer:
-1. Install the app fresh (extract the ZIP, run `Free GST Billing - WINDOWS`, click
+1. Install the app fresh (extract the ZIP, run `WEBILL - WINDOWS`, click
    **Install Node & App**).
 2. Skip or fill in the welcome wizard — doesn't matter, the import will
    overwrite.
@@ -342,7 +335,7 @@ release. Your invoices, clients and settings are not touched.
 
 **Q: I want a feature that's missing.**
 A: Open an issue at
-<https://github.com/IamRamgarhia/Free-GST-Billing-Software/issues> — many
+<https://wefik.in — many
 features in this app started as community requests (the per-line *unit*
 feature came from a user named Apurba, for example).
 
@@ -353,12 +346,12 @@ feature came from a user named Apurba, for example).
 
 ### Windows shows "Windows protected your PC" or my antivirus blocked the installer
 
-This is normal for free open-source apps that aren't code-signed. The
+This is normal for free apps that aren't code-signed. The
 installer is plain text — you can open it in Notepad and read every line
 before running. To proceed:
 
 - **SmartScreen blue screen** → click **More info** → **Run anyway**
-- **"File came from another computer"** → right-click `Free GST Billing - WINDOWS`
+- **"File came from another computer"** → right-click `WEBILL - WINDOWS`
   → **Properties** → tick **Unblock** at the bottom → OK
 - **Antivirus quarantine** → add the project folder to your AV's exclusion
   list, then re-run the installer
@@ -367,8 +360,6 @@ The installer **does not** need admin rights, **does not** write to
 Program Files or HKLM, and **does not** auto-download executables (we open
 the nodejs.org page in your browser if Node.js is missing — you download
 the signed MSI yourself).
-
-Full source: <https://github.com/IamRamgarhia/Free-GST-Billing-Software>
 
 ### "Cannot connect to server" / blank page
 The local server isn't running. Open the launcher (Desktop shortcut) and click
@@ -387,12 +378,12 @@ Your data folder is untouched, so your bills are safe — and the updater took a
 backup to `Documents\FreeGSTBill Backups\` before it started. Either:
 1. Run the update again — most updates self-heal on a second run.
 2. Or download the previous version from the
-   [Releases page](https://github.com/IamRamgarhia/Free-GST-Billing-Software/releases)
+   [Releases page](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases)
    and extract it over the app folder (your `_system\data\` is not in the ZIP,
    so it survives).
 
 ### The launcher says "`_system` folder is missing"
-You opened `Free GST Billing - WINDOWS` while still looking **inside** the ZIP.
+You opened `WEBILL - WINDOWS` while still looking **inside** the ZIP.
 Windows unpacks just that one file to a temp folder and runs it there, so the
 rest of the app really is missing — from the temp folder, not from your
 download. Close the launcher, right-click the ZIP in your Downloads folder,
@@ -428,8 +419,6 @@ The code is React 19 + Vite 7 on the frontend, Express 5 on the backend, all
 in JavaScript (no TypeScript). Persistence is plain JSON files in `data/`.
 
 ```bash
-git clone https://github.com/IamRamgarhia/Free-GST-Billing-Software.git
-cd Free-GST-Billing-Software
 npm install
 npm run dev        # starts both Express server + Vite dev server
 npm run lint       # ESLint
@@ -443,7 +432,7 @@ Key files:
 - `server.js` — REST API surface, file persistence
 - `src/store.js` — frontend wrapper around the API
 
-PRs welcome. The project follows
+The changelog follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — see
 [CHANGELOG.md](./CHANGELOG.md).
 
@@ -451,5 +440,4 @@ PRs welcome. The project follows
 
 ## Need help?
 
-- File an issue: <https://github.com/IamRamgarhia/Free-GST-Billing-Software/issues>
-- Email DiceCodes: contact@dicecodes.com
+- Report a problem or ask for a feature: <https://wefik.in>

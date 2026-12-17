@@ -27,7 +27,7 @@ export default [
 
 <section id="customise">
 <h2>Customise Dashboard</h2>
-<p>${ui('Customise Dashboard')} in the <a href="shortcuts.html#gear-menu">gear menu</a> opens a list of the parts of this screen: <b>Welcome note and Getting started</b>, <b>Support card</b>, <b>Overdue invoices strip</b>, <b>Totals cards</b>, <b>Low stock strip</b> and <b>Invoice list</b>.</p>
+<p>${ui('Customise Dashboard')} in the <a href="shortcuts.html#gear-menu">gear menu</a> opens a list of the parts of this screen: <b>Welcome note and Getting started</b>, <b>Overdue invoices strip</b>, <b>Totals cards</b>, <b>Low stock strip</b> and <b>Invoice list</b>.</p>
 <ul>
   <li>Untick a part to hide it; tick it to show it again. A part that has nothing to show (no overdue invoice, nothing low in stock) stays out of the way either way.</li>
   <li>The up and down arrows move a part up or down the screen, for example the invoice list to the top.</li>
@@ -39,14 +39,13 @@ export default [
 
 <section id="welcome-card">
 <h2>The welcome note</h2>
-<p>A new install shows a large note at the top: <b>Thank you for choosing Free GST Billing</b>. It says the app is free for good, your data stays on your own computer and works offline, new features come every month and bug fixes every week, and support is welcome but never needed.</p>
+<p>A new install shows a large note at the top: <b>Thank you for choosing WEBILL</b>. It says the app is free, your data stays on your own computer and works offline, and new features come every month and bug fixes every week.</p>
 <table>
   <tr><th>Button</th><th>What it does</th></tr>
-  <tr><td>${ui('Support with any amount')}</td><td>Opens <a href="shortcuts.html#support">Support &amp; About</a>, where you can pay any amount by <a href="support.html#upi">UPI</a>. Nothing is charged unless you pay yourself.</td></tr>
   <tr><td>${ui('Share on WhatsApp')}</td><td>Opens WhatsApp with a short message about the app and its download link, so you can send it to a friend or your CA.</td></tr>
   <tr><td>${ui('Start billing')} or ${ui('✕')}</td><td>Closes the note for good on this computer and browser.</td></tr>
 </table>
-<p>It shows only while the business has fewer than 10 documents. From 10 on, the smaller <a href="#support-card">support card</a> takes its place, so the two never show together.</p>
+<p>It shows only while the business has fewer than 10 documents.</p>
 </section>
 
 <section id="getting-started">
@@ -71,24 +70,6 @@ export default [
 <figure><img src="${img('getting-started.png')}" alt="The Getting started list with three of four steps done"></figure>
 <div class="note tip"><strong>Something wrong?</strong>
 <p>A step stays unticked after you did it? Make sure you clicked ${ui('Save')} in Settings (see <a href="settings.html#save-bar">Saving your changes</a>), then come back to the Dashboard: the list is checked again each time the Dashboard opens. The bank step needs an account number or a UPI ID, not only a bank name.</p></div>
-</section>
-
-<section id="support-card">
-<h2>The support card</h2>
-<p>It shows once a week, on one day, then stays away for 7 days. Once the business has 10 or more documents, and the Getting started list is finished or hidden, a small card at the top shows how many invoices you have made with the app, a different short line each week about how the app is kept free, and, when the computer is online, how much users have given so far (with a progress bar when there is a goal).</p>
-<table>
-  <tr><th>Button</th><th>What it does</th></tr>
-  <tr><td>${ui('Support with UPI')}</td><td>Opens <a href="shortcuts.html#support">Support &amp; About</a>, and hides the card for the rest of the day.</td></tr>
-  <tr><td>${ui('Not now')}</td><td>Hides it for the rest of the day; it comes back next week.</td></tr>
-  <tr><td>${ui('Hide for 30 days')}</td><td>Hides it for a month.</td></tr>
-</table>
-<p><b>After a big moment.</b> Right after your first GSTR-1 file (JSON or Excel) is downloaded, your 100th invoice (tax invoices and bills of supply, not cancelled), a backup is restored, or the books are closed for a period, the card shows a one-time thank-you instead, with ${ui('Support with any amount')} (opens Support &amp; About), ${ui('Share on WhatsApp')} and ${ui('Not now')}. Each of these shows only once, and on that day it is the only support card. On a morning the weekly <a href="#star-banner">star or support window</a> shows, both cards wait for the next day.</p>
-<p>It never blocks your work, is never a pop-up, and is never printed on an invoice. It is remembered per browser, so a different browser or computer may show it again.</p>
-</section>
-
-<section id="star-banner">
-<h3>The weekly "star or support" window</h3>
-<p>Once a week, the first time you open the app in the morning (5 am to noon), a small window asks: <b>Enjoying Free GST Billing?</b> A star on GitHub or any amount by UPI keeps it free for every business. ${ui('⭐ Star on GitHub')} opens the app's GitHub page (a free account is needed to give a star), ${ui('Support with UPI')} opens <a href="support.html">Support &amp; About</a>, ${ui('Share on WhatsApp')} opens WhatsApp with a short message about the app, ${ui('Already did ✓')} stops the star part (a support-only note then comes once a month), and ${ui('Later')} (or Esc, or a click outside) closes it until next week. If you do not open the app on a morning that week, it waits for the next morning you do. It never shows on the first day you use the app, over another window or the PIN screen, or on a paired phone, and on a day it shows the Dashboard's support card waits for the next day.</p>
 </section>
 
 <section id="overdue">
