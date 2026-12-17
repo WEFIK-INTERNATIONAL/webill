@@ -20,6 +20,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   daily copies. A restore leaves the daily copies and paired phones on the PC as
   they are. The backup before a Windows ZIP update is faster too (ERR-121).
 - The private key used for phone access no longer goes into backup ZIPs (ERR-121).
+- **Purchases:** on a 1366 px screen the Balance due and Status columns were
+  hidden under the Actions buttons. The supplier's GSTIN now shows under the
+  supplier's name, and every column fits.
+- **Expenses:** the ⋯ button at the end of each row was cut off at the right edge.
+- **Products:** the Rate column showed "-" for products whose price was saved
+  only as the selling price (it now reads the selling price, as the CSV export
+  does). Edit and Delete line up down the list, also next to services.
+- **Clients:** Total, Paid and Outstanding line up from card to card, like table
+  columns; on a phone they sit in three even columns.
+- **Income Tax:** in the Old / New regime boxes a long label ran into its amount
+  ("Gross Total Income₹1,38,470.00"). The amounts use the app's own font.
+- **Phone:** the Reports and Income Tax tabs are one row you swipe, instead of
+  six rows of buttons before the report. The overdue banner on the Dashboard
+  puts Remind All under its sentence instead of squeezing it into a narrow
+  column. The Customer phone box hint is short enough to read in full.
 
 ---
 

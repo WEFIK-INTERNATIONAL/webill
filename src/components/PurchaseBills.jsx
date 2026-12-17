@@ -2324,13 +2324,14 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
           </div>
         ) : (
           <div className="table-scroll">
-            <table className="data-table" style={{ minWidth: '800px' }}>
+            {/* dense-table + GSTIN under the supplier: at 1366 px Balance due and
+                Status were hidden under the pinned Actions column. */}
+            <table className="data-table dense-table" style={{ minWidth: '800px' }}>
               <thead>
                 <tr>
                   <TickAllTh ticks={ticks} label="Tick all the bills shown" />
                   <SortTh col="date" label="Date" sort={sort} onSort={toggleSort} />
                   <SortTh col="supplier" label="Supplier" sort={sort} onSort={toggleSort} />
-                  <th>GSTIN</th>
                   <SortTh col="invoice" label="Bill no." sort={sort} onSort={toggleSort} />
                   <SortTh col="taxable" label="Taxable" style={{ textAlign: 'right' }} sort={sort} onSort={toggleSort} />
                   <SortTh col="tax" label="Tax" style={{ textAlign: 'right' }} sort={sort} onSort={toggleSort} />
@@ -2349,8 +2350,8 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
                     <tr key={p.id}>
                       <TickTd ticks={ticks} id={p.id} label={`Tick bill ${p.invoiceNumber}`} />
                       <td className="text-muted">{p.date ? new Date(p.date).toLocaleDateString('en-IN') : ''}</td>
-                      <td className="font-medium">{p.supplierName}</td>
-                      <td className="text-muted" style={{ fontSize: '0.78rem' }}>{p.supplierGstin || '-'}</td>
+                      <td className="font-medium">{p.supplierName}
+                        {p.supplierGstin && <div className="text-muted" style={{ fontSize: '0.72rem', fontWeight: 400, marginTop: 2 }} title="Supplier GSTIN">{p.supplierGstin}</div>}</td>
                       {/* v1.10.87 (#194) - our purchase number under the supplier's (none on older bills). */}
                       <td><span className="invoice-badge">{p.invoiceNumber}</span>
                         {p.voucherNumber && <div className="text-muted" style={{ fontSize: '0.72rem', marginTop: 2, whiteSpace: 'nowrap' }} title="Purchase no.">{p.voucherNumber}</div>}</td>
@@ -2395,7 +2396,7 @@ export default function PurchaseBills({ onOpenGstReturns, startTab = 'bills' } =
               </tbody>
               <tfoot>
                 <tr style={{ fontWeight: 'bold', borderTop: '2px solid var(--border)' }}>
-                  <td colSpan={5}>Total</td>
+                  <td colSpan={4}>Total</td>
                   <td style={{ textAlign: 'right' }}>{formatCurrency(totalStats.taxable)}</td>
                   <td style={{ textAlign: 'right' }}>{formatCurrency(totalStats.tax)}</td>
                   <td style={{ textAlign: 'right' }}>{formatCurrency(totalStats.total)}</td>

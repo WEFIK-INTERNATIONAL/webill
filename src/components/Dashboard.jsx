@@ -1735,13 +1735,14 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
 
       {blockOn('overdue') && overdueBills.length > 0 && (
         <div className="overdue-banner" title="Show only the overdue invoices" onClick={() => { setStatusFilter('overdue'); }}
-          style={{ ...blockOrder('overdue'), background: 'var(--danger-light)', border: '1px solid var(--danger-light)', borderRadius: 10, padding: '0.85rem 1.25rem', marginBottom: '1.25rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          style={{ ...blockOrder('overdue'), background: 'var(--danger-light)', border: '1px solid var(--danger-light)', borderRadius: 10, padding: '0.85rem 1.25rem', marginBottom: '1.25rem', cursor: 'pointer', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem 0.75rem' }}>
           <AlertTriangle size={20} style={{ color: '#dc2626', flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
-            <span style={{ fontWeight: 700, color: '#dc2626' }}>
+          {/* Wide enough for its sentence; on a phone the buttons go under it. */}
+          <div style={{ flex: '1 1 14rem' }}>
+            <span style={{ fontWeight: 700, color: '#dc2626', whiteSpace: 'nowrap' }}>
               {overdueBills.length} overdue invoice{overdueBills.length > 1 ? 's' : ''}
             </span>
-            <span style={{ color: '#991b1b', marginLeft: 8, fontSize: '0.85rem' }}>
+            <span style={{ color: '#991b1b', marginLeft: 8, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
               — {overdueStr} outstanding
             </span>
             {/* Its own click: the banner's click sets the Overdue filter. */}

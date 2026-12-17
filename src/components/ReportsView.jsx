@@ -247,7 +247,7 @@ export default function ReportsView({ onOpenView } = {}) {
       />
 
       {/* Tab Selector — v1.9.5 adds Client + Product tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+      <div className="tab-strip" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
         <button className={`btn ${activeTab === 'overview' ? 'btn-primary' : 'btn-secondary'}`} title="See the whole business on one page"
           onClick={() => setActiveTab('overview')}>
           <LayoutDashboard size={16} /> Overview

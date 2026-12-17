@@ -617,7 +617,7 @@ export default function ExpenseTracker() {
           </div>
         ) : (
           <div className="table-scroll">
-            <table className="data-table" style={{ minWidth: '800px' }}>
+            <table className="data-table dense-table" style={{ minWidth: '800px' }}>
               <thead>
                 <tr>
                   <TickAllTh ticks={ticks} label="Tick all the expenses shown" />

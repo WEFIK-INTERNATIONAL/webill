@@ -979,7 +979,7 @@ export default function ClientsView({ onEdit, onDuplicate, onNew, onPrint, onNew
                         {formatCurrency(Math.abs(stats.unpaid))}
                       </span>
                     </div>
-                    <div style={{ marginLeft: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    <div className="client-card-toggle" style={{ marginLeft: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       {isExpanded ? 'Hide' : 'View'} {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </div>
                   </div>

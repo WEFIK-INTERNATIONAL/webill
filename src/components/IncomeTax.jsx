@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Calculator, Landmark, FileText, TrendingUp, Upload, Info, Check, X, ChevronRight, Briefcase, Clock, Download } from 'lucide-react';
 import { getAllBills, getAllExpenses, getAllPurchases, getProfile, getAllDebitNotes } from '../store';
 import { debitNoteTotals } from '../utils/debitNotes';
@@ -98,6 +98,15 @@ const dueText = (iso) => parseLocalDate(iso).toLocaleDateString('en-IN', { day: 
 
 export default function IncomeTax() {
   const [tab, setTab] = useState('calculator');
+  // On a phone the tabs are one row you swipe (index.css .tab-strip). When a
+  // button below switches tab ("push numbers to Regime Calculator"), bring the
+  // chosen tab into that row's view; sideways only, the page itself stays put.
+  const tabStrip = useRef(null);
+  useEffect(() => {
+    const strip = tabStrip.current;
+    const on = strip?.querySelector('.btn-primary');
+    if (on) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - 8;
+  }, [tab]);
   // v1.10.84 - which year the figures are for: tax year 2026-27 (default) or
   // FY 2025-26 for late and revised returns. Remembered on this PC.
   const [fy, setFy] = useState(() => {
@@ -292,7 +301,7 @@ export default function IncomeTax() {
 
       {/* Sub-tab strip */}
       <div className="glass-panel" style={{ padding: '0.5rem', marginBottom: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <div className="tab-strip" ref={tabStrip} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {TABS.map(t => (
             <button key={t.key}
               className={`btn ${tab === t.key ? 'btn-primary' : 'btn-secondary'}`}
@@ -764,14 +773,16 @@ function RegimeCard({ title, result, highlighted, color }) {
 function Row({ label, value, bold, big, muted }) {
   return (
     <div style={{
-      display: 'flex', justifyContent: 'space-between',
+      // A gap, so a long label never runs into its amount ("Gross Total Income₹1,38,470.00").
+      display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.75rem',
       fontSize: big ? '1rem' : '0.8rem',
       fontWeight: bold ? 700 : 400,
       marginBottom: 2,
       opacity: muted ? 0.5 : 1,
     }}>
       <span>{label}</span>
-      <span style={{ fontFamily: 'monospace' }}>{formatCurrency(value)}</span>
+      {/* The app's font with even-width digits: the amounts still line up, without the typewriter look. */}
+      <span style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{formatCurrency(value)}</span>
     </div>
   );
 }

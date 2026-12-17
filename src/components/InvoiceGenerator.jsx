@@ -5128,7 +5128,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   <label className="form-label" htmlFor="phone-first">Customer phone</label>
                   <input id="phone-first" type="tel" inputMode="tel" className="form-input" value={phoneQuery}
                     onChange={(e) => onPhoneChange(e.target.value)}
-                    placeholder="Type the phone number: finds the customer, or adds a new one" autoComplete="off" />
+                    placeholder="Find or add by phone number"
+                    title="Type the phone number: finds the customer, or adds a new one" autoComplete="off" />
                   {phoneIsNew && (
                     <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.4rem', flexWrap: 'wrap' }}>
                       <input type="text" className="form-input" style={{ flex: '1 1 12rem' }} value={newPhoneName}

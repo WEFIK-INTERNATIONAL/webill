@@ -27,7 +27,7 @@ import SortTh from './SortTh';
 const SORT_GETTERS = {
   name: (p) => p.name,
   hsn: (p) => p.hsn,
-  rate: (p) => Number(p.rate) || 0,
+  rate: (p) => Number(p.sellingPrice ?? p.rate) || 0,
   gst: (p) => Number(p.taxPercent) || 0,
   stock: (p) => trackedStock(p),
 };
@@ -608,7 +608,8 @@ export default function InventoryView({ onOpenPurchases }) {
                     </td>
                     <td className="text-muted">{product.hsn || '-'}</td>
                     <td className="font-bold">
-                      {product.rate ? formatCurrency(product.rate, profileCurrency) : '-'}
+                      {/* sellingPrice is the price (rate only mirrors it), as in the CSV export. */}
+                      {Number(product.sellingPrice ?? product.rate) ? formatCurrency(product.sellingPrice ?? product.rate, profileCurrency) : '-'}
                       {Number(product.mrp) > 0 && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>MRP {formatCurrency(product.mrp, profileCurrency)}</div>}
                     </td>
                     <td>{product.taxPercent ? `${product.taxPercent}%` : '-'}</td>
@@ -648,6 +649,8 @@ export default function InventoryView({ onOpenPurchases }) {
                             <SlidersHorizontal size={15} />
                           </button>
                         )}
+                        {/* No stock to adjust: an empty slot, so Edit and Delete line up down the list. */}
+                        {(isServiceProduct(product) || isKit(product)) && <span className="icon-btn" aria-hidden="true" style={{ visibility: 'hidden' }} />}
                         <button className="icon-btn icon-btn-red" onClick={() => handleDelete(product.id)} title="Delete">
                           <Trash2 size={15} />
                         </button>
