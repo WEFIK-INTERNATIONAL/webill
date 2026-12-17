@@ -15,6 +15,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = 'wefik-international/webill';
 const offline = process.argv.includes('--offline');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+// A file the gate expects but cannot find is a finding, not a stack trace:
+// the whole point of this script is to list what is wrong before a release.
+const readOr = (p, fallback = '') => { try { return read(p); } catch { return fallback; } };
 let failed = 0;
 const ok = (label) => console.log(`  ✓ ${label}`);
 const bad = (label, why) => { failed += 1; console.log(`  ✗ ${label}\n      ${why}`); };
@@ -46,7 +49,9 @@ check('package-lock.json has the same version', lock.version === version && lock
   `package-lock.json says ${lock.version} / ${lock.packages?.['']?.version}. Bump both "version" fields.`);
 check('docs-site/site.mjs has the same version', read('docs-site/site.mjs').includes(`version: '${version}'`),
   `Set version: '${version}' in docs-site/site.mjs (the docs show it).`);
-const changelog = read('CHANGELOG.md').split('\r\n').join('\n');
+const changelog = readOr('CHANGELOG.md').split('\r\n').join('\n');
+check('CHANGELOG.md exists', changelog !== '',
+  'WEBILL has no CHANGELOG.md. The upstream one is kept as history in docs/UPSTREAM-CHANGELOG.md; this is WEBILL\'s own, and each release needs an entry in it.');
 const top = /^## \[([^\]]+)\] - (.+)$/m.exec(changelog);
 check('CHANGELOG starts with this version', top && top[1] === version, `The first entry is ${top ? top[1] : 'missing'}; add "## [${version}] - YYYY-MM-DD" at the top.`);
 check('...and it is dated (not "unreleased")', top && /^\d{4}-\d{2}-\d{2}$/.test(top[2].trim()), `Replace "${top?.[2]}" with today's date.`);
