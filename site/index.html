@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WEBILL: free GST invoicing, stock and returns, by WEFIK</title>
+  <meta name="description" content="WEBILL makes GST invoices and quotations, keeps customers and stock in order, and gets GSTR-1 and GSTR-3B ready to file. Free to use, works offline, and your books stay on your computer. Made by WEFIK INTERNATIONAL." />
+  <link rel="canonical" href="https://webill.wefik.in/" />
+  <meta name="theme-color" content="#702BC5" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="WEBILL by WEFIK" />
+  <meta property="og:title" content="WEBILL: GST invoicing, stock and returns. Free." />
+  <meta property="og:description" content="Invoices, quotations, customers, stock and GST returns in one app that runs on your own computer. Made by WEFIK INTERNATIONAL." />
+  <meta property="og:url" content="https://webill.wefik.in/" />
+  <meta property="og:image" content="https://webill.wefik.in/screens/dashboard-1600.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="image" href="/screens/dashboard-1600.webp" imagesrcset="/screens/dashboard-960.webp 960w, /screens/dashboard-1600.webp 1600w" imagesizes="(min-width: 1240px) 1152px, calc(100vw - 48px)" fetchpriority="high" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "WEBILL",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows, macOS, Linux",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+    "url": "https://webill.wefik.in/",
+    "author": { "@type": "Organization", "name": "WEFIK INTERNATIONAL", "url": "https://wefik.in" }
+  }
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="WEBILL home">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <span>WEBILL</span>
+      </a>
+      <nav class="nav-links" id="site-menu" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#download">Download</a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="https://app.webill.wefik.in/login">Login</a>
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open the menu" data-menu-btn>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-copy">
+        <p class="chip" data-hero>Free GST billing software by WEFIK</p>
+        <h1 data-hero>GST invoicing, stock and returns. In one free app.</h1>
+        <p class="lead" data-hero>WEBILL makes tax invoices and quotations in minutes, keeps your customers and stock in order, and gets GSTR-1 and GSTR-3B ready to file. It runs on your own computer, even without the internet.</p>
+        <div class="cta-row" data-hero>
+          <a class="btn btn-primary" href="#download">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+            Download free
+          </a>
+          <a class="btn btn-secondary" href="#tour">See how it works</a>
+        </div>
+        <p class="fineprint" data-hero>Windows, Mac and Linux · No account · No ads</p>
+      </div>
+      <div class="wrap">
+        <figure class="frame hero-frame" data-hero-frame>
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+          <img src="/screens/dashboard-1600.webp" srcset="/screens/dashboard-960.webp 960w, /screens/dashboard-1600.webp 1600w"
+            sizes="(min-width: 1240px) 1152px, calc(100vw - 48px)" width="1600" height="1000" fetchpriority="high"
+            alt="The WEBILL dashboard: totals invoiced, tax collected and outstanding, overdue invoices, low stock and the invoice list." />
+        </figure>
+      </div>
+    </section>
+
+    <!-- Product tour: pinned on scroll on wide screens, a plain list elsewhere -->
+    <section class="tour" id="tour" aria-labelledby="tour-title">
+      <div class="wrap tour-grid">
+        <div class="tour-copy">
+          <p class="eyebrow">A tour of the app</p>
+          <h2 id="tour-title">The whole working day, in one place</h2>
+          <ol class="tour-steps">
+            <li class="tour-step is-active" data-step="0">
+              <h3>Open it, and know where you stand</h3>
+              <p>The dashboard shows what you have billed, what is owed, what is overdue and what is running low, the moment you open it.</p>
+              <img class="tour-inline" src="/screens/dashboard-960.webp" width="960" height="600" loading="lazy" alt="The dashboard with totals, overdue invoices and low stock." />
+            </li>
+            <li class="tour-step" data-step="1">
+              <h3>Make an invoice while the customer waits</h3>
+              <p>Pick the customer, add items, and the CGST and SGST, or IGST, are worked out for you. Save it as a PDF, print it, or send it on WhatsApp.</p>
+              <img class="tour-inline" src="/screens/new-invoice-960.webp" width="960" height="600" loading="lazy" alt="Making a tax invoice, with a live preview beside the form." />
+            </li>
+            <li class="tour-step" data-step="2">
+              <h3>Every customer, every rupee</h3>
+              <p>Each customer's invoices, payments and balance in one place, with a statement ready to send.</p>
+              <img class="tour-inline" src="/screens/clients-960.webp" width="960" height="600" loading="lazy" alt="The customer list with balances." />
+            </li>
+            <li class="tour-step" data-step="3">
+              <h3>Stock that keeps itself up to date</h3>
+              <p>Every bill and purchase moves your stock, and you are told before an item runs out.</p>
+              <img class="tour-inline" src="/screens/products-960.webp" width="960" height="600" loading="lazy" alt="The product list with prices, HSN codes and stock levels." />
+            </li>
+            <li class="tour-step" data-step="4">
+              <h3>Returns, ready for the GST portal</h3>
+              <p>GSTR-1 and GSTR-3B summaries and the JSON files the portal accepts, made from the invoices you already have.</p>
+              <img class="tour-inline" src="/screens/gst-gstr1-960.webp" width="960" height="600" loading="lazy" alt="The GSTR-1 screen with sections and totals for the month." />
+            </li>
+          </ol>
+        </div>
+        <div class="tour-stage" aria-hidden="true">
+          <div class="frame tour-frame">
+            <div class="frame-bar"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+            <div class="tour-shots">
+              <img class="tour-shot is-active" data-shot="0" src="/screens/dashboard-1600.webp" srcset="/screens/dashboard-960.webp 960w, /screens/dashboard-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1000" loading="lazy" alt="" />
+              <img class="tour-shot" data-shot="1" src="/screens/new-invoice-1600.webp" srcset="/screens/new-invoice-960.webp 960w, /screens/new-invoice-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1000" loading="lazy" alt="" />
+              <img class="tour-shot" data-shot="2" src="/screens/clients-1600.webp" srcset="/screens/clients-960.webp 960w, /screens/clients-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1000" loading="lazy" alt="" />
+              <img class="tour-shot" data-shot="3" src="/screens/products-1600.webp" srcset="/screens/products-960.webp 960w, /screens/products-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1000" loading="lazy" alt="" />
+              <img class="tour-shot" data-shot="4" src="/screens/gst-gstr1-1600.webp" srcset="/screens/gst-gstr1-960.webp 960w, /screens/gst-gstr1-1600.webp 1600w" sizes="(min-width: 900px) 60vw, 100vw" width="1600" height="1000" loading="lazy" alt="" />
+            </div>
+          </div>
+          <div class="tour-progress"><span data-tour-bar></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="eyebrow">What it does</p>
+        <h2 id="features-title" class="section-title">Everything a GST&#8209;registered business needs, and nothing to pay</h2>
+
+        <article class="feature" data-reveal>
+          <div class="feature-copy">
+            <h3>Billing and GST invoices</h3>
+            <p>Tax invoices that get the tax right: CGST and SGST inside your state, IGST outside it, worked out from the place of supply.</p>
+            <ul class="checks">
+              <li>Tax invoice, bill of supply, credit note and delivery challan</li>
+              <li>UPI QR code on the invoice, so customers pay in one scan</li>
+              <li>E-way bill and e-invoice details when you need them</li>
+            </ul>
+          </div>
+          <div class="feature-visual">
+            <div class="demo-invoice" data-demo-invoice role="img" aria-label="An example invoice: Laptop stand, 2 at 1,800 rupees, and USB-C cable, 2 at 450 rupees. Subtotal 4,500, CGST 405, SGST 405, total 5,310 rupees, paid.">
+              <div class="di-head">
+                <div><b>TAX INVOICE</b><span>KT/26-27/013</span></div>
+                <div class="di-from"><b>Kavya Tech Solutions</b><span>Bengaluru, Karnataka</span></div>
+              </div>
+              <div class="di-to"><span>Billed to</span><b>Sharma Electronics</b></div>
+              <div class="di-table">
+                <div class="di-row di-th"><span>Item</span><span>Qty</span><span>Rate</span><span>Amount</span></div>
+                <div class="di-row" data-di-line><span>Laptop stand</span><span>2</span><span>1,800</span><span>3,600</span></div>
+                <div class="di-row" data-di-line><span>USB-C cable</span><span>2</span><span>450</span><span>900</span></div>
+              </div>
+              <div class="di-totals">
+                <div data-di-total><span>Subtotal</span><span>₹<b data-count="4500">4,500</b></span></div>
+                <div data-di-total><span>CGST 9%</span><span>₹<b data-count="405">405</b></span></div>
+                <div data-di-total><span>SGST 9%</span><span>₹<b data-count="405">405</b></span></div>
+                <div class="di-grand" data-di-total><span>Total</span><span>₹<b data-count="5310">5,310</b></span></div>
+              </div>
+              <span class="di-paid" data-di-paid>Paid</span>
+              <p class="di-foot">Made with WEBILL · webill.wefik.in</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature feature-flip" data-reveal>
+          <div class="feature-copy">
+            <h3>Quotations and proforma invoices</h3>
+            <p>Send a quotation first. When the customer says yes, turn it into an invoice in one click, with nothing typed twice.</p>
+            <ul class="checks">
+              <li>Their own numbers, separate from your invoices</li>
+              <li>Proforma invoices for advance payments</li>
+              <li>A quotation is never counted as a sale</li>
+            </ul>
+          </div>
+          <div class="feature-visual">
+            <div class="demo-convert" data-demo-convert role="img" aria-label="A quotation, KT/QUO/004 to Mehta Traders for 28,320 rupees, turned into tax invoice KT/26-27/014 with one click.">
+              <div class="dc-card dc-quote">
+                <span class="dc-kind">Quotation</span>
+                <b>KT/QUO/004</b>
+                <span>Mehta Traders</span>
+                <span class="dc-amount">₹28,320</span>
+              </div>
+              <div class="dc-action"><span class="dc-btn" data-dc-btn>Convert to invoice</span></div>
+              <div class="dc-card dc-invoice" data-dc-invoice>
+                <span class="dc-kind dc-kind-ok">Tax invoice</span>
+                <b>KT/26-27/014</b>
+                <span>Mehta Traders</span>
+                <span class="dc-amount">₹28,320</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature" data-reveal>
+          <div class="feature-copy">
+            <h3>Customers</h3>
+            <p>Know who owes what. Record payments as they come in, and remind everyone who is overdue in one go.</p>
+            <ul class="checks">
+              <li>Balances, part payments and payment history</li>
+              <li>Statements of account as PDF</li>
+              <li>Reminders on WhatsApp</li>
+            </ul>
+          </div>
+          <figure class="feature-visual frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+            <img src="/screens/clients-960.webp" srcset="/screens/clients-960.webp 960w, /screens/clients-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" width="960" height="600" loading="lazy" alt="The customer list with each customer's balance." />
+          </figure>
+        </article>
+
+        <article class="feature feature-flip" data-reveal>
+          <div class="feature-copy">
+            <h3>Products and inventory</h3>
+            <p>Your price list, HSN and SAC codes and stock, kept in step with every sale and every purchase.</p>
+            <ul class="checks">
+              <li>Low stock and out of stock alerts</li>
+              <li>Batches and expiry dates</li>
+              <li>Units you choose for each line</li>
+            </ul>
+          </div>
+          <figure class="feature-visual frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+            <img src="/screens/products-960.webp" srcset="/screens/products-960.webp 960w, /screens/products-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" width="960" height="600" loading="lazy" alt="The product list with prices and stock levels." />
+          </figure>
+        </article>
+
+        <article class="feature" data-reveal>
+          <div class="feature-copy">
+            <h3>Purchases and expenses</h3>
+            <p>Record supplier bills and day-to-day spending, so your input tax credit and your profit are always up to date.</p>
+            <ul class="checks">
+              <li>Purchase bills, purchase orders and supplier payments</li>
+              <li>Expenses by category</li>
+              <li>A cash and bank book</li>
+            </ul>
+          </div>
+          <figure class="feature-visual frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+            <img src="/screens/purchases-960.webp" srcset="/screens/purchases-960.webp 960w, /screens/purchases-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" width="960" height="600" loading="lazy" alt="The purchase bills list." />
+          </figure>
+        </article>
+
+        <article class="feature feature-flip" data-reveal>
+          <div class="feature-copy">
+            <h3>GST returns and reports</h3>
+            <p>Your returns and reports come from the invoices and bills you already have. There is nothing to type in again.</p>
+            <ul class="checks">
+              <li>GSTR-1 and GSTR-3B, with JSON files for the GST portal</li>
+              <li>GSTR-2B reconciliation of your purchases</li>
+              <li>TDS and TCS, profit and loss, and a balance sheet</li>
+            </ul>
+          </div>
+          <figure class="feature-visual frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>webill.wefik.in</span></div>
+            <img src="/screens/reports-960.webp" srcset="/screens/reports-960.webp 960w, /screens/reports-1600.webp 1600w" sizes="(min-width: 900px) 560px, 100vw" width="960" height="600" loading="lazy" alt="The reports overview with sales, tax and profit." />
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title" class="section-title">From download to your first invoice in about five minutes</h2>
+        <ol class="steps">
+          <li data-reveal><span class="step-num">1</span><h3>Download and install</h3><p>The Setup program on Windows, one line in Terminal on a Mac, or the AppImage on Linux. No administrator password needed.</p></li>
+          <li data-reveal><span class="step-num">2</span><h3>Add your business</h3><p>Your name, GSTIN, address, logo, bank and UPI details. They go on every invoice you make.</p></li>
+          <li data-reveal><span class="step-num">3</span><h3>Make your first invoice</h3><p>Add a customer and an item, and save. Print it, keep it as a PDF, or send it on WhatsApp.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="benefits" aria-labelledby="benefits-title">
+      <div class="wrap">
+        <h2 id="benefits-title" class="section-title">Your books stay yours</h2>
+        <ul class="benefit-grid">
+          <li data-reveal>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" /><path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" /><path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" /></svg>
+            <h3>Works offline</h3>
+            <p>Billing, printing, stock and returns all work without the internet.</p>
+          </li>
+          <li data-reveal>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /><path d="M6 16h.01M10 16h.01" /></svg>
+            <h3>On your computer</h3>
+            <p>No account and no cloud. Your invoices, customers and bank details never leave your PC.</p>
+          </li>
+          <li data-reveal>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg>
+            <h3>Backed up every day</h3>
+            <p>A dated copy each day, kept for 30 days, and a second folder or Google Drive if you like.</p>
+          </li>
+          <li data-reveal>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
+            <h3>Free to use</h3>
+            <p>No subscription, no ads and no locked features. A PIN lock for shared computers.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <p class="eyebrow">Download</p>
+        <h2 id="download-title" class="section-title">Get WEBILL for your computer</h2>
+        <p class="lead section-lead">Each button always gets the newest version. Your books are kept when you update.</p>
+        <div class="os-grid">
+          <article class="os-card" data-reveal>
+            <svg class="i os-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8M12 17v4" /></svg>
+            <h3>Windows</h3>
+            <p>Windows 10 and 11. The Setup program, about 35 MB.</p>
+            <a class="btn btn-primary" href="https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest/download/WEBILL-Windows-Setup.exe">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+              Download for Windows
+            </a>
+          </article>
+          <article class="os-card" data-reveal>
+            <svg class="i os-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-6-6-6" /><path d="M12 19h8" /></svg>
+            <h3>Mac</h3>
+            <p>macOS 11 or newer, Intel and Apple silicon. Open Terminal and paste this line:</p>
+            <div class="cmd">
+              <code id="mac-cmd">curl -fsSL https://raw.githubusercontent.com/WEFIK-INTERNATIONAL/webill-releases/main/install.sh | bash</code>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy="#mac-cmd">Copy</button>
+            </div>
+            <a class="quiet-link" href="/docs/install-mac.html">Step-by-step guide for Mac</a>
+          </article>
+          <article class="os-card" data-reveal>
+            <svg class="i os-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="m7 8 3 3-3 3" /><path d="M12 14h5" /></svg>
+            <h3>Linux</h3>
+            <p>Any 64-bit Linux. The AppImage, or the .deb for Ubuntu, Mint and Debian.</p>
+            <a class="btn btn-primary" href="https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest/download/WEBILL-Linux-x86_64.AppImage">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+              Download AppImage
+            </a>
+            <a class="quiet-link" href="https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest">.deb and all files on the release page</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final call to action -->
+    <section class="final" aria-labelledby="final-title">
+      <div class="wrap final-inner" data-reveal>
+        <h2 id="final-title">Make your first invoice today</h2>
+        <p class="lead">Free to use, on your own computer, with nothing to sign up for.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#download">Download free</a>
+          <a class="btn btn-secondary" href="/docs/">Read the guide</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-on-dark" href="/" aria-label="WEBILL home">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <span>WEBILL</span>
+        </a>
+        <p>WEBILL is made by WEFIK INTERNATIONAL.</p>
+      </div>
+      <nav aria-label="Product">
+        <h2>Product</h2>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#download">Download</a>
+        <a href="/docs/">Help and guides</a>
+      </nav>
+      <nav aria-label="Company">
+        <h2>WEFIK</h2>
+        <a href="https://wefik.in">wefik.in</a>
+        <a href="https://app.webill.wefik.in/login">Team login</a>
+        <a href="https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases">Release notes</a>
+      </nav>
+      <nav aria-label="Legal">
+        <h2>Legal</h2>
+        <a href="/licence.txt">WEBILL licence</a>
+        <a href="/notices.txt">Third-party notices</a>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <p>© 2026 WEFIK INTERNATIONAL. WEBILL and the WEFIK name are WEFIK INTERNATIONAL's.</p>
+    </div>
+  </footer>
+</body>
+</html>

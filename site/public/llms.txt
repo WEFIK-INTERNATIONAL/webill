@@ -1,0 +1,13 @@
+# WEBILL
+
+> Free GST invoicing, stock and GST returns software for Indian businesses, made by WEFIK INTERNATIONAL. It runs on your own computer (Windows, Mac and Linux), works offline, and keeps your books on your computer.
+
+WEBILL makes tax invoices, quotations, proforma invoices, credit notes and delivery challans; keeps customers, products, stock, purchases and expenses; and prepares GSTR-1 and GSTR-3B (with JSON files for the GST portal) and GSTR-2B reconciliation. It is free to use under the WEBILL licence.
+
+## Links
+
+- [Homepage](https://webill.wefik.in/)
+- [Help and guides](https://webill.wefik.in/docs/)
+- [Download the latest version](https://github.com/WEFIK-INTERNATIONAL/webill-releases/releases/latest)
+- [WEBILL licence](https://webill.wefik.in/licence.txt)
+- [WEFIK INTERNATIONAL](https://wefik.in)

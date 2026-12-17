@@ -106,6 +106,7 @@
     "release:exe": "node scripts/build-installer.mjs",
     "release:winget": "node scripts/winget-manifest.mjs",
     "docs:zip": "node scripts/build-docs-zip.mjs",
+    "build:docs": "node docs-site/build.mjs",
     "help:index": "node scripts/build-help-index.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "test:design": "node tests/design-check.mjs",

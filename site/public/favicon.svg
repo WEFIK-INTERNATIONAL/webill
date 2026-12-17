@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- v1.10.90 - WEBILL by WEFIK: the purple W (was the blue B). -->
+  <rect width="64" height="64" rx="14" fill="#501B91"/>
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="#702BC5"/>
+  <path d="M14 20h7.2l4.6 18.6L31 20h5.4l5.2 18.6L46.2 20H53l-8.4 26h-6.4L33.6 29l-4.8 17h-6.4z" fill="#fff"/>
+</svg>
