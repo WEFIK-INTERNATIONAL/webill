@@ -46,7 +46,9 @@ That is all — your data is not touched.
 ### Is my data safe?
 Yes. Invoices, clients, products and settings live in `_system/data/`,
 which an update never touches. The updater also takes an automatic backup
-to `Documents\FreeGSTBill Backups\` before it changes anything.
+to `Documents\WEBILL Backups\` before it changes anything. (A copy updating
+from an older install keeps reading its existing `FreeGSTBill Backups`
+folder, so nothing already backed up is lost.)
 
 ### Installed the Linux .deb, the AppImage or Docker?
 The Update button does not apply to those. Download the new file from the
@@ -56,10 +58,8 @@ new file instead of the old one). Your books in
 `~/.local/share/webill-data` are kept.
 
 ### Something went wrong?
-Open an issue with a screenshot of the error:
-https://webill.wefik.in/support
-
-If this app helps you, please ⭐ [star the repo](https://webill.wefik.in) — it helps other businesses find it.
+Write to support@wefik.in with a screenshot of the error, or see
+https://webill.wefik.in/docs/help.html
 ```
 
 ### The download table (every release, under the How to update block)

@@ -491,7 +491,7 @@ export default [
 <div class="note tip"><strong>Something wrong?</strong>
 <p><b>"The dates are month first"</b>: your Excel wrote dates as MM/DD/YYYY. Change the date column to DD-MM-YYYY or YYYY-MM-DD. A yellow line saying <b>Dates are read day first</b> is a reminder to check one example date.</p>
 <p><b>"The file has no rows under the header"</b>, or nothing is read: the file is not a real CSV, or the headings are not in the first row. See <a href="troubleshooting.html#csv-import">A CSV import did not work</a>.</p>
-<p><b>I imported the bills but do not see them.</b> The list shows one financial year. After an import it now shows all years; before version 1.10.89 pick <b>All years</b> yourself.</p>
+<p><b>I imported the bills but do not see them.</b> The list shows one financial year. After an import it shows all years; an older copy made you pick <b>All years</b> yourself.</p>
 <p><b>A bill was skipped that I wanted.</b> The import window names each skipped bill and the one already there. One with the same supplier and invoice number is already there. Delete it first if you want to bring it in again.</p></div>
 </section>
 

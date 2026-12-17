@@ -11,7 +11,7 @@ export const SITE = {
   publisher: { name: 'WEFIK', legal: 'WEFIK International', url: 'https://wefik.in' },
   supportEmail: 'support@wefik.in',
   copyright: '\u00a9 2026 WEFIK International. All rights reserved.',
-  version: '1.10.89',
+  version: '1.0.0',
   // The product site. There is no public repository: WEBILL is private.
   site: 'https://webill.wefik.in',
   support: 'https://webill.wefik.in/support',

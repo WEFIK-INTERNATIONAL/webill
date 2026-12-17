@@ -42,6 +42,7 @@ import {
   newToken as newSessionToken, hashToken as hashSessionToken, readCookie as readAuthCookie,
   cookieNameFor, SESSION_IDLE_MS,
 } from './src/utils/userAccounts.js';
+import { isUpdate } from './src/utils/updateLine.js';
 import { makeSelfSignedCert, certStillGood } from './src/utils/selfSignedCert.js';
 import { pairPageHtml, pairPageCsp, guidePageHtml, guidePageCsp } from './src/utils/pairPage.js';
 
@@ -2560,15 +2561,6 @@ app.get('/api/errors-log', (req, res) => {
 
 // Naive semver compare — returns +1 if a > b, -1 if a < b, 0 if equal.
 // "1.4.10" > "1.4.2" correctly (numeric parts), unlike a string compare.
-function compareSemver(a, b) {
-  const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
-  const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return 1;
-    if ((pa[i] || 0) < (pb[i] || 0)) return -1;
-  }
-  return 0;
-}
 
 // v1.10.81 - "What's new" on the Support & About page: the CHANGELOG.md that
 // ships in every ZIP next to this file, so it works offline. The page parses
@@ -2617,7 +2609,7 @@ app.get('/api/check-update', async (req, res) => {
     // day, was offered with no notes: an update that could not be installed.
     const latest = /^v?\d+\.\d+\.\d+$/.test(releaseTag || '') ? releaseTag.replace(/^v/, '') : null;
     if (!latest) throw new Error('GitHub Releases could not be read');
-    const updateAvailable = compareSemver(latest, pkg.version) > 0;
+    const updateAvailable = isUpdate(latest, pkg.version);
 
     res.json({
       current: pkg.version,
