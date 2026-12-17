@@ -71,6 +71,39 @@ try {
   const m = meta();
   ok(JSON.stringify(m.invoiceNumberSeries?.['29ABCDE1234F1ZW']?.quotation) === JSON.stringify(F), 'the quotation format moved with it', JSON.stringify(m.invoiceNumberSeries));
   ok(m['counter_QUO#2026-27@29ABCDE1234F1ZW'] === 2 && !(KEY in m), 'the 2026-27 quotation counter moved, value 2', JSON.stringify(m));
+
+  // 3. The status changes in one call, and nothing else on the quotation does.
+  const quote = {
+    id: 'WFK/QT/26-27/001', invoiceNumber: 'WFK/QT/26-27/001', invoiceType: 'quotation', invoiceDate: '2026-12-10', clientName: 'Asha Studio',
+    status: 'unpaid', totalAmount: 1180, quoteStatus: 'draft',
+    data: { details: { invoiceNumber: 'WFK/QT/26-27/001', invoiceDate: '2026-12-10', validUntil: '2026-12-25', subject: 'Brochure design' }, items: [{ name: 'Brochure', quantity: 1, rate: 1000, taxPercent: 18 }] },
+  };
+  const file = path.join(BOOKS, 'data', 'bills', 'WFK_QT_26-27_001.json');
+  const statusUrl = (id) => `/bills/${encodeURIComponent(id)}/quote-status`;
+  ok((await call('POST', '/bills', quote)).status === 200, 'save a quotation');
+  const savedFile = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+  const before = savedFile();
+  const acc = await call('POST', statusUrl(quote.id), { quoteStatus: 'accepted' });
+  ok(acc.status === 200 && acc.json?.quoteStatus === 'accepted', 'set it to accepted', JSON.stringify(acc));
+  const afterAcc = savedFile();
+  const { quoteStatus: s1, ...restAfter } = afterAcc;
+  const { quoteStatus: s0, ...restBefore } = before;
+  ok(s0 === 'draft' && s1 === 'accepted' && JSON.stringify(restAfter) === JSON.stringify(restBefore), 'only quoteStatus changed on disk');
+  const sent = await call('POST', statusUrl(quote.id), { quoteStatus: 'sent' });
+  const firstSentAt = savedFile().sentAt;
+  ok(sent.status === 200 && typeof firstSentAt === 'string' && !Number.isNaN(Date.parse(firstSentAt)), 'sent records when', JSON.stringify(sent));
+  await sleep(20);
+  await call('POST', statusUrl(quote.id), { quoteStatus: 'sent' });
+  ok(savedFile().sentAt === firstSentAt, 'sent again keeps the first time');
+  ok((await call('POST', statusUrl(quote.id), { quoteStatus: 'bogus' })).status === 400, 'an unknown status is refused');
+  ok((await call('POST', statusUrl('WFK/QT/26-27/999'), { quoteStatus: 'sent' })).status === 404, 'a missing quotation is 404');
+  const inv = { ...quote, id: 'INV-0001', invoiceNumber: 'INV-0001', invoiceType: 'tax-invoice' };
+  ok((await call('POST', '/bills', inv)).status === 200, 'save a tax invoice');
+  const notQ = await call('POST', statusUrl('INV-0001'), { quoteStatus: 'sent' });
+  ok(notQ.status === 400 && notQ.json?.code === 'not-a-quotation', 'a tax invoice has no quotation status', JSON.stringify(notQ));
+  const conv = { ...quote, id: 'WFK/QT/26-27/002', invoiceNumber: 'WFK/QT/26-27/002', convertedTo: 'INV-0001' };
+  ok((await call('POST', '/bills', conv)).status === 200, 'save a converted quotation');
+  ok((await call('POST', statusUrl(conv.id), { quoteStatus: 'declined' })).status === 409, 'a converted quotation keeps its status');
 } catch (e) {
   failed++;
   console.log(`  FAIL the test could not finish: ${e.message}`);

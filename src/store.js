@@ -443,6 +443,11 @@ export const getNextInvoiceNumber = async (prefix = 'INV', { peek = false, expli
 };
 
 // ---- Bills ----
+// v1.10.90 - change only a quotation's status (draft, sent, accepted,
+// declined); the server leaves everything else on it as it is.
+export const setQuoteStatus = (id, quoteStatus) =>
+  apiFetch(`${API}/bills/${encodeURIComponent(id)}/quote-status`, { method: 'POST', body: JSON.stringify({ quoteStatus }) });
+
 // Pass overwrite: true when the caller knows they're updating an existing
 // bill (edit flow, bulk-status change, auto-fire re-process). Default is
 // to refuse silent overwrites — server returns 409 with an actionable

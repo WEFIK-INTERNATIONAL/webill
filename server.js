@@ -560,6 +560,26 @@ app.post('/api/bills', (req, res) => {
   res.json({ success: true });
 });
 
+// v1.10.90 - a quotation's status (draft, sent, accepted, declined) changes
+// here alone, so the Quotations list never sends a whole bill back (one it
+// may not have loaded in full). One synchronous read and write. A converted
+// quotation keeps its status. The period lock needs no check: it lets
+// through any change that leaves the date, number, items and amounts alone.
+const QUOTE_STATUS_VALUES = ['draft', 'sent', 'accepted', 'declined'];
+app.post('/api/bills/:id/quote-status', (req, res) => {
+  const quoteStatus = req.body?.quoteStatus;
+  if (!QUOTE_STATUS_VALUES.includes(quoteStatus)) return res.status(400).json({ error: 'Unknown quotation status', code: 'bad-status' });
+  const filePath = path.join(DATA_DIR, 'bills', safeFileName(req.params.id) + '.json');
+  const bill = fs.existsSync(filePath) ? readJSON(filePath, null) : null;
+  if (!bill) return res.status(404).json({ error: 'No such quotation', code: 'not-found' });
+  if (bill.invoiceType !== 'quotation') return res.status(400).json({ error: 'Only a quotation has this status', code: 'not-a-quotation' });
+  if (bill.convertedTo) return res.status(409).json({ error: 'This quotation is converted already', code: 'converted' });
+  const next = { ...bill, quoteStatus };
+  if (quoteStatus === 'sent' && !bill.sentAt) next.sentAt = new Date().toISOString();
+  writeJSON(filePath, next);
+  res.json({ quoteStatus, ...(next.sentAt ? { sentAt: next.sentAt } : {}) });
+});
+
 // v1.10.31 — Data-F9.1: block deletion of a bill that's a client-credit
 // SOURCE for another live bill. Deleting it would leave the target bill
 // showing "paid" via credit-applied without a real source, breaking the

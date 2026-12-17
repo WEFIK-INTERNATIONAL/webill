@@ -2830,6 +2830,20 @@ export const quoteCounterKey = (series, businessKey, fyLabel, fmt) => {
   return series?.own && businessKey ? `${base}@${businessKey}` : base;
 };
 
+// v1.10.90 - a quotation's status. Saved: draft, sent, accepted, declined
+// (a quotation from before v1.10.90 has none and was sent). Worked out:
+// converted (made into an invoice or order) and expired (draft or sent, and
+// past its valid-till date; an old quotation's due date is that date).
+export const QUOTE_STATUSES = ['draft', 'sent', 'accepted', 'declined'];
+export const quoteValidUntil = (bill) => bill?.data?.details?.validUntil || bill?.data?.details?.dueDate || '';
+export const quoteStatusOf = (bill, todayISO) => {
+  if (bill?.convertedTo) return 'converted';
+  const saved = QUOTE_STATUSES.includes(bill?.quoteStatus) ? bill.quoteStatus : 'sent';
+  const until = quoteValidUntil(bill);
+  if ((saved === 'draft' || saved === 'sent') && until && todayISO && until < todayISO) return 'expired';
+  return saved;
+};
+
 // v1.10.84 (#145) - the counter value a hand-typed number stands for, when it
 // is written exactly as the series writes its numbers (same prefix, year,
 // separator; any zero padding); otherwise null. `format` is the series'
