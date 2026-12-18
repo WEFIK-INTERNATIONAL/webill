@@ -2888,6 +2888,8 @@ export const filterQuotations = (bills, { q = '', from = '', to = '', status = '
   .filter((b) => { const d = quoteDateOf(b); return (!from || d >= from) && (!to || d <= to); })
   .filter((b) => !status || status === 'all' || quoteStatusOf(b, todayISO) === status)
   .sort((a, b) => quoteDateOf(b).localeCompare(quoteDateOf(a)) || String(b.invoiceNumber || '').localeCompare(String(a.invoiceNumber || '')));
+// The open business's quotations (as the Dashboard shows its invoices).
+export const quotationsOf = (bills, profile) => (bills || []).filter((b) => b?.invoiceType === 'quotation' && belongsToProfile(b, profile));
 export const quoteStatusCounts = (bills, todayISO) => {
   const counts = { all: 0, draft: 0, sent: 0, accepted: 0, declined: 0, expired: 0, converted: 0 };
   for (const b of bills || []) {

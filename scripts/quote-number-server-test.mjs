@@ -104,6 +104,17 @@ try {
   const conv = { ...quote, id: 'WFK/QT/26-27/002', invoiceNumber: 'WFK/QT/26-27/002', convertedTo: 'INV-0001' };
   ok((await call('POST', '/bills', conv)).status === 200, 'save a converted quotation');
   ok((await call('POST', statusUrl(conv.id), { quoteStatus: 'declined' })).status === 409, 'a converted quotation keeps its status');
+
+  // 4. "Sent" after a download or share changes only a draft: a status set by
+  // someone else (accepted, declined) stays.
+  const onlyIfDraft = (id) => call('POST', statusUrl(id), { quoteStatus: 'sent', onlyIfDraft: true });
+  ok((await call('POST', statusUrl(quote.id), { quoteStatus: 'accepted' })).status === 200, 'set accepted again');
+  const kept = await onlyIfDraft(quote.id);
+  ok(kept.status === 200 && kept.json?.quoteStatus === 'accepted' && savedFile().quoteStatus === 'accepted', 'an accepted quotation is not set back to sent', JSON.stringify(kept));
+  const draft = { ...quote, id: 'WFK/QT/26-27/003', invoiceNumber: 'WFK/QT/26-27/003', quoteStatus: 'draft' };
+  ok((await call('POST', '/bills', draft)).status === 200, 'save a draft');
+  const nowSent = await onlyIfDraft(draft.id);
+  ok(nowSent.json?.quoteStatus === 'sent', 'a draft becomes sent', JSON.stringify(nowSent));
 } catch (e) {
   failed++;
   console.log(`  FAIL the test could not finish: ${e.message}`);

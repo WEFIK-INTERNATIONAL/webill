@@ -574,6 +574,10 @@ app.post('/api/bills/:id/quote-status', (req, res) => {
   if (!bill) return res.status(404).json({ error: 'No such quotation', code: 'not-found' });
   if (bill.invoiceType !== 'quotation') return res.status(400).json({ error: 'Only a quotation has this status', code: 'not-a-quotation' });
   if (bill.convertedTo) return res.status(409).json({ error: 'This quotation is converted already', code: 'converted' });
+  // "Sent" after a download or share changes only a draft: a status someone
+  // set since (accepted, declined) stays. A quotation with none was sent.
+  const current = QUOTE_STATUS_VALUES.includes(bill.quoteStatus) ? bill.quoteStatus : 'sent';
+  if (req.body?.onlyIfDraft && current !== 'draft') return res.json({ quoteStatus: current, ...(bill.sentAt ? { sentAt: bill.sentAt } : {}) });
   const next = { ...bill, quoteStatus };
   if (quoteStatus === 'sent' && !bill.sentAt) next.sentAt = new Date().toISOString();
   writeJSON(filePath, next);

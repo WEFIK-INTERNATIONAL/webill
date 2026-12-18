@@ -1515,8 +1515,8 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   // v1.10.90 - a draft quotation downloaded or shared is sent now.
   const markQuoteSent = (bill) => {
     if (bill.invoiceType !== 'quotation' || quoteStatusOf(bill, localToday()) !== 'draft') return;
-    setQuoteStatus(bill.id, 'sent')
-      .then(() => setBills((prev) => prev.map((b) => (b.id === bill.id ? { ...b, quoteStatus: 'sent' } : b))))
+    setQuoteStatus(bill.id, 'sent', { onlyIfDraft: true })
+      .then((r) => setBills((prev) => prev.map((b) => (b.id === bill.id ? { ...b, quoteStatus: r?.quoteStatus || b.quoteStatus } : b))))
       .catch(() => {});
   };
   const shareWhatsApp = (bill) => sendPdfOnWhatsApp({

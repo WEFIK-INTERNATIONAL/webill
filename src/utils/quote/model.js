@@ -1,7 +1,8 @@
 // v1.10.90 - what a quotation document shows, worked out from a saved bill:
-// plain values, ready to lay out (layout.js). The business's details come
-// from the copy saved on the quotation, else from the business now; the
-// colour from Settings › Quotations.
+// plain values, ready to lay out (layout.js). The business is the copy saved
+// on the quotation, whole (details, logo, colour from Settings › Quotations),
+// so every route makes the same file for the same quotation; `business` is
+// used only for one with no saved copy.
 import {
   computeInvoiceTotals, formatCurrency, numberToWords, getAccountById, quoteSettingsOf, quoteValidUntil, INVOICE_TYPES,
 } from '../../utils.js';
@@ -73,10 +74,8 @@ const contactLines = (who) => [
 
 export const quoteView = (bill, business = {}, { today = '' } = {}) => {
   const d = bill?.data || {};
-  const snap = d.profile || {};
-  const biz = business || {};
-  const pick = (k) => String(snap[k] || biz[k] || '').trim();
-  const profile = { ...biz, ...Object.fromEntries(Object.entries(snap).filter(([, v]) => v !== '' && v != null)) };
+  const profile = d.profile?.businessName ? d.profile : (business || {});
+  const pick = (k) => String(profile[k] || '').trim();
   const details = d.details || {};
   const client = d.client || {};
   const opts = d.invoiceOptions || {};
@@ -87,7 +86,7 @@ export const quoteView = (bill, business = {}, { today = '' } = {}) => {
     ? d.totals
     : computeInvoiceTotals({ items, profile, client, details, showGST, invoiceOptions: opts, taxInclusive: !!d.taxInclusive });
   const money = (n) => formatCurrency(Number(n) || 0, currency);
-  const settings = quoteSettingsOf(biz.quotation ? biz : snap);
+  const settings = quoteSettingsOf(profile);
 
   const lines = totals.lines || [];
   const rows = items.map((it, i) => {
@@ -105,11 +104,14 @@ export const quoteView = (bill, business = {}, { today = '' } = {}) => {
       discount: disc > 0 ? money(disc) : '',
       gstRate: `${Number(it.taxPercent) || 0}%`,
       amount: money(amount),
+      value: Math.round(Number(amount) * 100) / 100,
     };
   });
 
-  const sums = [['Subtotal', totals.subtotal ?? totals.taxableAmount]];
-  if (Number(totals.totalDiscount) > 0) sums.push(['Discount', -totals.totalDiscount]);
+  // The Subtotal is what the rows add up to (their amounts are after line
+  // discounts and before GST), so the totals add up on a tax-inclusive or
+  // discounted quotation too; line discounts show in the Disc. column.
+  const sums = [['Subtotal', rows.reduce((s, r) => s + r.value, 0)]];
   for (const [label, key] of [['CGST', 'cgst'], ['SGST', 'sgst'], ['UTGST', 'utgst'], ['IGST', 'igst'], ['Cess', 'cess'], ['TCS', 'tcsAmount']]) {
     if (Number(totals[key]) > 0) sums.push([label, totals[key]]);
   }

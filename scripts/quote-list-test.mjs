@@ -4,7 +4,7 @@
 //
 // Run: `node scripts/quote-list-test.mjs`
 import assert from 'node:assert/strict';
-import { filterQuotations, quoteStatusCounts, billMatchesSearch } from '../src/utils.js';
+import { filterQuotations, quoteStatusCounts, billMatchesSearch, quotationsOf } from '../src/utils.js';
 
 const TODAY = '2026-12-17';
 const q = (n, date, over = {}, details = {}) => ({
@@ -46,5 +46,15 @@ assert.deepEqual(counts, { all: 5, draft: 0, sent: 1, accepted: 1, declined: 1, 
 assert.ok(billMatchesSearch(bills[0], 'website design'));
 assert.ok(billMatchesSearch(bills[3], '2627007'));
 assert.ok(!billMatchesSearch(bills[0], 'signboard'));
+
+// The Quotations screen shows the business that is open, as the Dashboard does.
+{
+  const alpha = { businessName: 'Alpha Studio', gstin: '29AAAAA1111A1Z5' };
+  const beta = { businessName: 'Beta Traders', gstin: '19BBBBB2222B1Z5' };
+  const mk = (id, profile, type = 'quotation') => ({ id, invoiceNumber: id, invoiceType: type, invoiceDate: '2026-12-01', data: { profile, details: {} } });
+  const all = [mk('A1', alpha), mk('B1', beta), mk('A-INV', alpha, 'tax-invoice')];
+  assert.deepEqual(quotationsOf(all, alpha).map((b) => b.id), ['A1']);
+  assert.deepEqual(quotationsOf(all, beta).map((b) => b.id), ['B1']);
+}
 
 console.log('quote-list-test: all passed');

@@ -69,6 +69,7 @@ import { escapeXml } from '../utils/quote/svg';
 import QuotationPages from './QuotationPages';
 import { quotationPdf, quotationPdfName } from '../utils/quote/pdf';
 import { loadQuoteFontBytes } from '../utils/quote/fonts';
+import { quotationPdfBlob } from '../utils/quote/file';
 import { setQuoteStatus } from '../store';
 import { QUOTE_STATUSES } from '../utils';
 import { downloadBlob } from '../utils/share';
@@ -1072,7 +1073,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   const [termsPicked, setTermsLast] = useState('');
   const presetText = TERMS_PRESETS.find((p) => p.id === termsPresetId)?.body;
   const termsLast = termsPicked || (presetText && presetText === customTerms ? 'preset' : '');
+  // v1.10.90 - a quotation's default terms, once filled in, are kept (the
+  // start terms can arrive after them: three requests against one).
+  const quoteTermsFilled = useRef(false);
   const showStartTerms = (start) => {
+    if (quoteTermsFilled.current) return;
     setSelectedTermsId(start.templateId);
     setTermsPresetId(start.presetId);
     setCustomTerms(start.text);
@@ -1321,7 +1326,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   // (the mount load below), so a bill saved without round-off could come back
   // rounded, with a different total, and the Settings switch flipped itself.
   const editingSaved = !!editingBill?.data && !editingBill?._isDuplicate;
-  const quoteTermsFilled = useRef(false);
   // v1.10.90 - a new quotation starts with the business's default quotation
   // terms (Settings › Quotations), once, when it has some.
   const fillQuoteTerms = () => {
@@ -2935,7 +2939,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       clientName: billClient.name,
       // v1.10.90 - a quotation starts as a draft and keeps the status it has
       // on the server (the Quotations list changes it on its own).
-      ...(invoiceType === 'quotation' ? { quoteStatus: serverCopy?.quoteStatus || (ownBill && editingBill?.quoteStatus) || 'draft' } : {}),
+      // (a quotation from before v1.10.90 has none: it was sent, and stays so)
+      ...(invoiceType === 'quotation' ? { quoteStatus: serverCopy?.quoteStatus || (ownBill ? (editingBill?.quoteStatus || 'sent') : 'draft') } : {}),
       ...(invoiceType === 'quotation' && (serverCopy?.sentAt || (ownBill && editingBill?.sentAt)) ? { sentAt: serverCopy?.sentAt || editingBill.sentAt } : {}),
       ...(billCreatedAt ? { createdAt: billCreatedAt } : {}),
       invoiceNumber: finalInvoiceNumber,
@@ -4356,7 +4361,16 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     (async () => {
       setSaving(true);
       try {
-        if (printRef.current && await printPreview()) {
+        // v1.10.90 - a quotation prints its own PDF, made from the stored copy
+        // (as the Dashboard's Download makes it).
+        let printed = false;
+        if (editingBill.invoiceType === 'quotation') {
+          const stored = (await getAllBills()).find((b) => b.id === editingBill.id) || editingBill;
+          printViaIframe(await quotationPdfBlob(stored, profile));
+          setQuoteStatus(editingBill.id, 'sent', { onlyIfDraft: true }).catch(() => {});
+          printed = true;
+        } else printed = !!(printRef.current && await printPreview());
+        if (printed) {
           const stored = (await getAllBills()).find((b) => b.id === editingBill.id);
           if (stored) {
             await saveBill({ ...stored, printedCount: (Number(stored.printedCount) || 0) + 1, lastPrintedAt: new Date().toISOString() }, { overwrite: true });
@@ -4443,7 +4457,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   const markQuoteSent = (id) => {
     if (!isQuote || quoteStatus !== 'draft' || !id) return;
     setQuoteStatusNow('sent');
-    setQuoteStatus(id, 'sent').catch(() => {});
+    setQuoteStatus(id, 'sent', { onlyIfDraft: true }).then((r) => { if (r?.quoteStatus) setQuoteStatusNow(r.quoteStatus); }).catch(() => {});
   };
 
   const generatePDF = async () => {
@@ -4530,7 +4544,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           payments: editingBill?._isDuplicate ? [] : editingBill?.payments,
           paidAmount: editingBill?._isDuplicate ? 0 : editingBill?.paidAmount,
           status: editingBill?._isDuplicate ? '' : editingBill?.status,
-          data: { details, invoiceOptions, totals },
+          data: { details: isQuote ? { ...details, validUntil: quoteValidTill } : details, invoiceOptions, totals },
         };
         const quotePdf = isQuote ? await quotationPdfFor(savedNumber) : null;
         const pdf = quotePdf ? null : await buildPDF();
@@ -5095,8 +5109,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 {/* v1.10.86 - "Document type" is the card's title now. */}
                 <label className="form-label" htmlFor="invoice-type">Type</label>
                 <select id="invoice-type" className="form-input type-select" value={invoiceType}
-                  disabled={isIssuedInvoice || readOnlyDoc}
-                  title={isIssuedInvoice ? 'The type cannot change once an invoice is saved. Duplicate it to make a different document.' : typeConfig?.description}
+                  disabled={isIssuedInvoice || readOnlyDoc || savedOnce}
+                  title={isIssuedInvoice || savedOnce ? 'The type cannot change once an invoice is saved. Duplicate it to make a different document.' : typeConfig?.description}
                   onChange={(e) => handleTypeChange(e.target.value)}>
                   {/* v1.10.85 (#135) - Sales Order only with the feature on (or on one already made). */}
                   {Object.entries(INVOICE_TYPES).filter(([key]) => typeAllowed(key) || invoiceType === key).map(([key, val]) => (

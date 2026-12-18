@@ -35,12 +35,22 @@ export const parseDescription = (text) => {
   }).filter(Boolean);
 };
 
-// Width in points of `text` at `size`.
+// Width in points of `text` at `size`. Each font remembers the widths it has
+// worked out (in font units, which scale with size): wrapping measures the
+// same words over and over, and shaping is the slow part.
+const widthCache = new WeakMap();
 export const textWidth = (font, text, size) => {
   if (!text) return 0;
-  const { glyphs } = font.layout(String(text));
-  let units = 0;
-  for (const g of glyphs) units += g.advanceWidth;
+  const key = String(text);
+  let cache = widthCache.get(font);
+  if (!cache) { cache = new Map(); widthCache.set(font, cache); }
+  let units = cache.get(key);
+  if (units === undefined) {
+    units = 0;
+    for (const g of font.layout(key).glyphs) units += g.advanceWidth;
+    if (cache.size > 20000) cache.clear(); // ponytail: a crude cap; an LRU if long sessions ever need one
+    cache.set(key, units);
+  }
   return (units * size) / font.unitsPerEm;
 };
 

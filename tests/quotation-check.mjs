@@ -46,6 +46,7 @@ try {
   await tab(page, /^\s*Invoices\s*$/);
   await page.fill('#quote-prefix', 'WFK/QT');
   await page.fill('#quote-padding', '3');
+  await page.fill('#quote-terms', 'Prices hold until the valid till date.');
   await page.getByRole('button', { name: /Save quotation settings/ }).click();
   await sleep(800);
   // New invoices due in 30 days: a quotation must not take that as its valid till.
@@ -64,9 +65,28 @@ try {
     must(value?.quotation?.prefix === 'WFK/QT', `quotation format kept: ${JSON.stringify(value?.quotation)}`);
   });
 
+  await check('0b. a later save of the business details keeps the quotation settings', async () => {
+    await tab(page, /^\s*Business\s*$/);
+    // Saving the Quotations box must not leave the business details looking
+    // unsaved: Discard would then bring back a copy without its settings.
+    const discard = page.getByRole('button', { name: /^\s*Discard/ }).first();
+    must(!(await discard.isVisible().catch(() => false)), 'nothing unsaved after saving the Quotations box');
+    await page.fill('input[name="phone"]', '+91 98450 00001');
+    await page.getByRole('button', { name: /Save all changes/ }).first().click();
+    await sleep(1200);
+    const prof = await api('/api/profile');
+    must(prof.phone === '+91 98450 00001', `phone saved: ${prof.phone}`);
+    must(String(prof.quotation?.terms || '').includes('Prices hold until the valid till date.'), `quotation terms kept: ${JSON.stringify(prof.quotation)}`);
+  });
+
   await demo.go(page, 'new-invoice');
   await page.selectOption('#invoice-type', 'quotation');
   await sleep(900);
+
+  await check('1b. a new quotation starts with the default terms saved a moment ago', async () => {
+    await page.waitForSelector('#invoice-preview [data-webill-line]', { timeout: 10000 });
+    must((await page.locator('#invoice-preview').innerText()).includes('Prices hold until the valid till date.'), 'default terms on the quotation');
+  });
 
   await check('1. the editor says quotation, not invoice', async () => {
     const labels = await page.locator('.form-label').allTextContents();
@@ -93,6 +113,7 @@ try {
     await sleep(1500);
     must(await page.inputValue('[data-testid="invoice-number"]') === 'WFK/QT/26-27/001', `number: ${await page.inputValue('[data-testid="invoice-number"]')}`);
     must(await page.locator('[data-testid="invoice-number"]').evaluate((el) => el.readOnly), 'read-only once saved');
+    must(await page.locator('#invoice-type').isDisabled(), 'the type is fixed once saved');
     const [q] = await quotations();
     must(q?.id === 'WFK/QT/26-27/001' && q.quoteStatus === 'draft', `saved draft: ${JSON.stringify({ id: q?.id, s: q?.quoteStatus })}`);
     must(q.data.details.validUntil === '2026-11-30' && q.data.details.subject === 'Office laptop stands', 'valid till and subject saved');
@@ -217,6 +238,40 @@ try {
     must((await page.inputValue('[data-testid="invoice-number"]')).startsWith('WFK/QT/26-27/'), 'numbered as a quotation');
   });
 
+  await check('15b. New invoice, last used as a quotation, keeps the quotation terms', async () => {
+    await demo.go(page, 'dashboard');
+    await page.locator('.sidebar, nav').getByText('New Invoice', { exact: true }).first().click();
+    await sleep(2500);
+    must(await page.inputValue('#invoice-type') === 'quotation', `type: ${await page.inputValue('#invoice-type')}`);
+    await page.waitForSelector('#invoice-preview [data-webill-line]', { timeout: 10000 });
+    must((await page.locator('#invoice-preview').innerText()).includes('Prices hold until the valid till date.'), 'quotation terms, not the invoice ones');
+  });
+
+  await check('15c. the WhatsApp message gives the same valid till as the PDF', async () => {
+    await page.locator('input[placeholder="Type client name to search or add new"]').fill('Sharma Electronics');
+    await sleep(400);
+    await page.keyboard.press('Escape');
+    const row = page.locator('.line-item-row').first();
+    await row.locator('textarea.line-item-name').first().fill('Laptop stand');
+    await page.keyboard.press('Escape');
+    const nums = row.locator('input[type="number"]');
+    await nums.nth(0).fill('2');
+    await nums.nth(1).fill('1800');
+    await page.evaluate(() => {
+      window.__waUrls = [];
+      window.open = () => {
+        const tab = { opener: null, document: { title: '', body: {} }, close() {}, location: {} };
+        Object.defineProperty(tab.location, 'href', { set(v) { window.__waUrls.push(v); }, get() { return ''; } });
+        return tab;
+      };
+    });
+    await toolbar(page, /WhatsApp/).click();
+    await page.waitForFunction(() => window.__waUrls.length > 0, null, { timeout: 30000 });
+    const url = await page.evaluate(() => window.__waUrls[0]);
+    const text = decodeURIComponent(String(url).split('text=')[1] || '');
+    must(/Valid till: 04 Nov 2026/.test(text), `message: ${text}`);
+  });
+
   await check('16. the Dashboard downloads the same quotation PDF', async () => {
     await demo.go(page, 'dashboard');
     await page.getByRole('button', { name: 'More actions for WFK/QT/26-27/002' }).click();
@@ -261,6 +316,31 @@ try {
     must(await page.inputValue('#quote-valid-till') === '2026-11-30', 'valid till is its old due date');
     await page.waitForSelector('#invoice-preview [data-webill-line]', { timeout: 10000 });
     must(JSON.stringify((await api('/api/bills')).find((b) => b.id === 'QUO/26-27/0001')) === before, 'its file is unchanged until saved');
+    await toolbar(page, /^\s*Save\s*$/).click();
+    await sleep(1500);
+    const saved = (await api('/api/bills')).find((b) => b.id === 'QUO/26-27/0001');
+    must(saved.quoteStatus === 'sent', `saved again, it stays sent: ${saved.quoteStatus}`);
+  });
+
+  await check('19. Print from the Dashboard prints a quotation', async () => {
+    await demo.go(page, 'dashboard');
+    const before = await page.evaluate(() => document.getElementById('fgsb-print-frame')?.src || '');
+    await page.getByRole('button', { name: 'More actions for WFK/QT/26-27/002' }).click();
+    await page.getByText('Print', { exact: true }).last().click();
+    await page.waitForFunction((b) => { const f = document.getElementById('fgsb-print-frame'); return f && f.src.startsWith('blob:') && f.src !== b; }, before, { timeout: 20000 });
+  });
+
+  await check('20. the quotation settings cannot be saved before they have loaded', async () => {
+    const slow = await demo.newPage({ height: 1000 });
+    await slow.route('**/api/meta/invoiceNumberSettings', async (r) => { await sleep(4000); await r.continue(); });
+    await demo.go(slow, 'settings-company');
+    await tab(slow, /^\s*Invoices\s*$/);
+    const save = slow.getByRole('button', { name: /Save quotation settings/ });
+    must(await save.isDisabled(), 'disabled while loading');
+    await sleep(4500);
+    must(!(await save.isDisabled()), 'enabled once loaded');
+    must(await slow.inputValue('#quote-prefix') === 'WFK/QT', 'and shows the saved format');
+    await slow.context().close();
   });
 } catch (e) {
   failed++;

@@ -25,6 +25,10 @@ export default function QuotationSettings({ businessKey, onSaved }) {
   const [opts, setOpts] = useState(quoteSettingsOf({}));
   const [counter, setCounter] = useState(0);
   const [saving, setSaving] = useState(false);
+  // Save only once the saved settings are here: saving the empty form
+  // would write its defaults over them.
+  const [loaded, setLoaded] = useState(false);
+  const [loadProblem, setLoadProblem] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -37,7 +41,8 @@ export default function QuotationSettings({ businessKey, onSaved }) {
       const f = quotationFormatOf(s);
       if (f) setFmt(f);
       setOpts(quoteSettingsOf(profile));
-    })().catch(() => {});
+      setLoaded(true);
+    })().catch(() => { if (live) setLoadProblem(true); });
     return () => { live = false; };
   }, [businessKey]);
 
@@ -81,11 +86,12 @@ export default function QuotationSettings({ businessKey, onSaved }) {
           <h3 className="section-title" style={{ margin: 0 }}><FileText size={18} style={{ verticalAlign: '-3px', marginRight: 6 }} />Quotations <HelpButton title="Quotations" doc="settings#quotations" size={16} style={{ marginLeft: 6 }} /></h3>
           <p className="save-note">Its own Save button.</p>
         </div>
-        <button title="Save the quotation settings" type="button" className="btn btn-primary" onClick={save} disabled={saving}>
+        <button title={loaded ? 'Save the quotation settings' : 'Loading the saved settings…'} type="button" className="btn btn-primary" onClick={save} disabled={saving || !loaded}>
           <Save size={16} /> {saving ? 'Saving…' : 'Save quotation settings'}
         </button>
       </div>
 
+      {loadProblem && <p role="alert" className="field-hint" style={{ color: 'var(--danger)' }}>The saved quotation settings could not be loaded. Reload the page before changing them.</p>}
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1rem' }}>
         <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 0.5rem' }}>Next quotation:</p>
         {current

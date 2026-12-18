@@ -83,7 +83,8 @@ const allTexts = (layout) => layout.pages.flatMap((p) => texts(p));
 
 // The quotation colour from Settings.
 {
-  const title = (biz) => lay(demoQuote(), biz).pages[0].ops.find((o) => o.tag === 'title').color;
+  // (the colour saved with the quotation: see "One business for every route" below)
+  const title = (biz) => lay(demoQuote({ data: { profile: biz } }), biz).pages[0].ops.find((o) => o.tag === 'title').color;
   assert.equal(title(demoBusiness()), '#702BC5');
   assert.equal(title(demoBusiness({ quotation: { colour: '#0E7C66' } })), '#0E7C66');
 }
@@ -227,6 +228,50 @@ const pageOfTag = (L, tag) => L.pages.findIndex((p) => p.ops.some((o) => o.tag =
   }
   const quiet = demoBusiness({ email: '', phone: '' });
   assert.equal(lay(demoQuote({ data: { profile: quiet } }), quiet).pages.flatMap((p) => texts(p, 'closing')).length, 0);
+}
+
+// ---- Final review fixes ----
+// One business for every route: the copy saved on the quotation wins whole
+// (colour included), and no field comes from another business.
+{
+  const snap = demoBusiness({ quotation: { colour: '#0E7C66' }, gstin: '' });
+  const live = demoBusiness({ businessName: 'Other Business', gstin: '29LIVEG1234A1Z5', quotation: { colour: '#B91C1C' } });
+  const v = quoteView(demoQuote({ data: { profile: snap } }), live, { today: TODAY });
+  assert.equal(v.colours.brand, '#0E7C66', 'the saved colour');
+  assert.equal(v.from.name, 'Kavya Tech Solutions');
+  assert.ok(!v.from.lines.some((l) => l.startsWith('GSTIN')), 'no GSTIN borrowed from another business');
+  const fresh = quoteView(demoQuote({ data: { profile: undefined } }), live, { today: TODAY });
+  assert.equal(fresh.from.name, 'Other Business', 'no saved copy: the business given');
+  assert.equal(fresh.colours.brand, '#B91C1C');
+}
+// The totals add up, and the Subtotal is the sum of the row amounts.
+{
+  const num = (t) => (String(t).trim().startsWith('-') ? -1 : 1) * Number(String(t).replace(/[^0-9.]/g, ''));
+  const cases = {
+    plain: demoQuote(),
+    'line discount': (() => { const b = demoQuote(); b.data.items[1] = { ...b.data.items[1], discount: 10, discountType: 'percent' }; return b; })(),
+    'tax inclusive': demoQuote({ data: { taxInclusive: true } }),
+    'discount after tax': demoQuote({ data: { invoiceOptions: { invoiceDiscountValue: 500, invoiceDiscountType: 'fixed' } } }),
+  };
+  for (const [name, bill] of Object.entries(cases)) {
+    const v = quoteView(bill, demoBusiness(), { today: TODAY });
+    const sum = v.totals.reduce((s, r) => s + num(r.value), 0);
+    assert.ok(Math.abs(sum - num(v.grand.value)) < 0.011, `${name}: ${JSON.stringify(v.totals)} = ${v.grand.value}`);
+    const rows = v.items.reduce((s, it) => s + num(it.amount), 0);
+    assert.ok(Math.abs(rows - num(v.totals[0].value)) < 0.011, `${name}: subtotal ${v.totals[0].value} is the rows' ${rows}`);
+  }
+}
+// Laying out a long quotation shapes each piece of text once, not thousands of times.
+{
+  const counted = openQuoteFonts(readFontBytes());
+  let calls = 0;
+  for (const w of ['regular', 'semibold', 'bold']) {
+    const font = counted[w];
+    const orig = font.layout.bind(font);
+    font.layout = (...a) => { calls++; return orig(...a); };
+  }
+  layoutQuotation(quoteView(longQuote(), demoBusiness(), { today: TODAY }), counted);
+  assert.ok(calls < 800, `font shaping calls: ${calls}`);
 }
 
 console.log('quote-layout-test: all passed');

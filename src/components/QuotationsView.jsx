@@ -7,7 +7,7 @@ import { Plus, Search, Eye, Pencil, Download, FileText, Copy, ClipboardList, Mes
 import { getAllBills, setQuoteStatus } from '../store';
 import {
   filterQuotations, quoteStatusCounts, quoteStatusOf, quoteValidUntil, formatCurrency, toLocalIsoDate,
-  QUOTE_STATUSES, getFYOptions, isModuleEnabled, validTillFor,
+  QUOTE_STATUSES, getFYOptions, isModuleEnabled, validTillFor, quotationsOf,
 } from '../utils';
 import { getEnabledModules } from '../store';
 import { quoteDate } from '../utils/quote/model';
@@ -33,7 +33,8 @@ export default function QuotationsView({ profile, onNew, onEdit, onDuplicate, on
   const [viewing, setViewing] = useState(null);
   const today = toLocalIsoDate(new Date());
 
-  const load = useCallback(() => getAllBills().then((all) => setBills(all.filter((b) => b.invoiceType === 'quotation'))).catch(() => setBills([])), []);
+  // The open business's quotations only, as the Dashboard shows its invoices.
+  const load = useCallback(() => getAllBills().then((all) => setBills(quotationsOf(all, profile))).catch(() => setBills([])), [profile]);
   useEffect(() => { load(); }, [load]);
 
   const list = useMemo(() => filterQuotations(bills || [], { q, from, to, status }, today), [bills, q, from, to, status, today]);
@@ -48,7 +49,12 @@ export default function QuotationsView({ profile, onNew, onEdit, onDuplicate, on
     } catch { toast('Could not change the status. Try again.', 'error'); }
   };
   // Downloaded or shared: a draft is sent now.
-  const markSent = (bill) => { if (quoteStatusOf(bill, today) === 'draft') changeStatus(bill, 'sent'); };
+  const markSent = (bill) => {
+    if (quoteStatusOf(bill, today) !== 'draft') return;
+    setQuoteStatus(bill.id, 'sent', { onlyIfDraft: true })
+      .then((r) => setBills((prev) => prev.map((b) => (b.id === bill.id ? { ...b, quoteStatus: r?.quoteStatus || b.quoteStatus } : b))))
+      .catch(() => {});
+  };
   const download = async (bill) => {
     try {
       downloadBlob(await quotationPdfBlob(bill, profile), quotationPdfName(bill));

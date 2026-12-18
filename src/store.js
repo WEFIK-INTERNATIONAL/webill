@@ -445,8 +445,10 @@ export const getNextInvoiceNumber = async (prefix = 'INV', { peek = false, expli
 // ---- Bills ----
 // v1.10.90 - change only a quotation's status (draft, sent, accepted,
 // declined); the server leaves everything else on it as it is.
-export const setQuoteStatus = (id, quoteStatus) =>
-  apiFetch(`${API}/bills/${encodeURIComponent(id)}/quote-status`, { method: 'POST', body: JSON.stringify({ quoteStatus }) });
+// onlyIfDraft: "sent" after a download or share, which leaves a status set
+// since (accepted, declined) alone.
+export const setQuoteStatus = (id, quoteStatus, { onlyIfDraft = false } = {}) =>
+  apiFetch(`${API}/bills/${encodeURIComponent(id)}/quote-status`, { method: 'POST', body: JSON.stringify({ quoteStatus, ...(onlyIfDraft ? { onlyIfDraft: true } : {}) }) });
 
 // Pass overwrite: true when the caller knows they're updating an existing
 // bill (edit flow, bulk-status change, auto-fire re-process). Default is
