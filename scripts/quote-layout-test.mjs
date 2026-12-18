@@ -3,7 +3,7 @@
 //
 // Run: `node scripts/quote-layout-test.mjs`
 import assert from 'node:assert/strict';
-import { openQuoteFonts } from '../src/utils/quote/text.js';
+import { openQuoteFonts, textWidth } from '../src/utils/quote/text.js';
 import { quoteView } from '../src/utils/quote/model.js';
 import { layoutQuotation, A4, MARGIN } from '../src/utils/quote/layout.js';
 import { INVOICE_LINE } from '../src/brand.js';
@@ -144,6 +144,25 @@ const rowOps = (page) => page.ops.filter((o) => ['row-title', 'row-desc', 'row-c
   for (const p of L.pages.slice(1)) assert.equal(rowOps(p)[0].tag, 'row-continued');
   // Nothing runs into the footer.
   for (const p of L.pages) for (const o of p.ops) if (o.t === 'text' && !['footer', 'page-no', 'made-with', 'closing'].includes(o.tag)) assert.ok(o.y < A4.h - MARGIN.footer, `${o.text} above the footer`);
+}
+
+// Large numbers never run into the next column: cells on a row do not overlap.
+{
+  const big = demoQuote({ data: { items: [
+    { name: 'Turnkey office fit-out', description: '- Design and build', quantity: 12345, unit: 'Pages', rate: 9999999, taxPercent: 28, hsn: '99831412', discount: 0 },
+    { name: 'Site visit', description: '', quantity: 1, unit: 'Nos', rate: 1000000, taxPercent: 18, hsn: '998314', discount: 0 },
+  ] } });
+  const L = lay(big);
+  const wOf = (o) => (o.t === 'text' ? textWidth(fonts[o.weight] || fonts.regular, o.text, o.size) : 0);
+  for (const p of L.pages) {
+    const byRow = {};
+    for (const o of p.ops) if (['row-no', 'row-cell', 'row-title'].includes(o.tag)) (byRow[`${o.row}:${o.y}`] ||= []).push(o);
+    for (const ops of Object.values(byRow)) {
+      ops.sort((a, b) => a.x - b.x);
+      for (let i = 1; i < ops.length; i++) assert.ok(ops[i - 1].x + wOf(ops[i - 1]) <= ops[i].x - 2, `"${ops[i - 1].text}" runs into "${ops[i].text}"`);
+      for (const o of ops) assert.ok(o.x + wOf(o) <= A4.w - MARGIN.side + 0.01, `"${o.text}" stays inside the page`);
+    }
+  }
 }
 
 // ---- Task 5: totals, payment details, signature, notes, terms, closing ----

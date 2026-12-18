@@ -85,30 +85,43 @@ export const layoutQuotation = (view, fonts) => {
   const cols = [
     { key: 'n', label: '#', w: 22 },
     { key: 'name', label: 'Item & description', w: 0 },
-    ...(view.columns.hsn ? [{ key: 'hsn', label: 'HSN/SAC', w: 52 }] : []),
-    { key: 'qty', label: 'Qty', w: 54, right: true },
-    { key: 'rate', label: 'Rate', w: 68, right: true },
+    ...(view.columns.hsn ? [{ key: 'hsn', label: 'HSN/SAC', w: 48 }] : []),
+    { key: 'qty', label: 'Qty', w: 46, right: true },
+    { key: 'rate', label: 'Rate', w: 62, right: true },
     ...(view.columns.disc ? [{ key: 'discount', label: 'Disc.', w: 58, right: true }] : []),
-    ...(view.columns.gst ? [{ key: 'gstRate', label: 'GST %', w: 42, right: true }] : []),
-    { key: 'amount', label: 'Amount', w: 76, right: true },
+    ...(view.columns.gst ? [{ key: 'gstRate', label: 'GST %', w: 40, right: true }] : []),
+    { key: 'amount', label: 'Amount', w: 70, right: true },
   ];
-  cols[1].w = CW - cols.reduce((s, col) => s + col.w, 0);
-  let cx = LEFT;
-  for (const col of cols) { col.x = cx; cx += col.w; }
   const CELL = 6;
-  const descX = cols[1].x + CELL;
-  const descW = cols[1].w - 2 * CELL;
   const HEAD_H = 20;
   const TITLE = { size: 9.5, lh: 13.5 };
   const DESC = { size: 9, lh: 12.6 };
+  // Each number column as wide as its widest value (the widths above are the
+  // least); the description takes the rest, at least 150 pt. Past that, the
+  // columns share what is left and a value too wide for its cell is set smaller.
+  const valuesOf = (col) => (col.key === 'n' ? view.items.map((_, i) => `${i + 1}.`) : view.items.map((it) => String(it[col.key] ?? '')));
+  for (const col of cols) {
+    if (col.key === 'name') continue;
+    col.w = Math.max(col.w, width(col.label, 8.5, 'semibold') + 2 * CELL, ...valuesOf(col).map((v) => width(v, TITLE.size) + 2 * CELL));
+  }
+  const MIN_DESC = 150;
+  const numbersW = cols.reduce((s, col) => s + (col.key === 'name' ? 0 : col.w), 0);
+  if (CW - numbersW < MIN_DESC) for (const col of cols) if (col.key !== 'name') col.w *= (CW - MIN_DESC) / numbersW;
+  cols[1].w = CW - cols.reduce((s, col) => s + (col.key === 'name' ? 0 : col.w), 0);
+  let cx = LEFT;
+  for (const col of cols) { col.x = cx; cx += col.w; }
+  const fit = (t, size, room, weight = 'regular') => Math.min(size, (size * room) / Math.max(0.01, width(t, size, weight)));
+  const descX = cols[1].x + CELL;
+  const descW = cols[1].w - 2 * CELL;
   const ROW_PAD = 7;
 
   const tableHead = () => {
     page.ops.push({ t: 'rect', x: LEFT, y, w: CW, h: HEAD_H, fill: c.brand, r: 3, tag: 'table-head' });
     for (const col of cols) {
       const opts = { weight: 'semibold', color: WHITE, tag: 'table-head' };
-      if (col.right) textRight(col.x + col.w - CELL, y + 5.5, col.label, 8.5, opts);
-      else text(col.x + CELL, y + 5.5, col.label, 8.5, opts);
+      const size = col.key === 'name' ? 8.5 : fit(col.label, 8.5, col.w - 2 * CELL, 'semibold');
+      if (col.right) textRight(col.x + col.w - CELL, y + 5.5, col.label, size, opts);
+      else text(col.x + CELL, y + 5.5, col.label, size, opts);
     }
     y += HEAD_H;
   };
@@ -138,8 +151,9 @@ export const layoutQuotation = (view, fonts) => {
       const v = col.key === 'n' ? `${n}.` : String(item[col.key] ?? '');
       if (!v) continue;
       const opts = { tag: col.key === 'n' ? 'row-no' : 'row-cell' };
-      if (col.right) textRight(col.x + col.w - CELL, y, v, TITLE.size, opts);
-      else text(col.x + CELL, y, v, TITLE.size, opts);
+      const size = fit(v, TITLE.size, col.w - 2 * CELL);
+      if (col.right) textRight(col.x + col.w - CELL, y, v, size, opts);
+      else text(col.x + CELL, y, v, size, opts);
       page.ops[page.ops.length - 1].row = n;
     }
     for (const t of titleLines) {
