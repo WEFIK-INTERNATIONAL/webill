@@ -63,6 +63,10 @@ import SaveLineProduct from './SaveLineProduct';
 import { lastBilledRate, lineStock, hsnSuggestions } from '../utils/lineHints';
 import { useInvoiceCards, InvoiceCard, useLineDrag } from './InvoiceCards';
 import { placeAt } from '../utils/invoiceCards';
+// v1.10.90 - quotations: their own document, valid till and default terms.
+import { quoteSettingsOf, validTillFor } from '../utils';
+import { escapeXml } from '../utils/quote/svg';
+import QuotationPages from './QuotationPages';
 
 // Load draft from sessionStorage
 function loadDraft() {
@@ -1904,6 +1908,16 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   }, [editingBill, allProfiles, activeProfile]);
 
   const isIssuedInvoice = !!editingBill && !editingBill._isDuplicate && !editingBill._convertToType;
+  // v1.10.90 - a quotation says so, and once saved keeps its number for good.
+  const isQuote = invoiceType === 'quotation';
+  // Valid till: as set on the quotation, else N days from its date (Settings ›
+  // Quotations), following the date until set by hand. Saved with it.
+  // A new quotation never takes the invoice due date it starts with; a saved
+  // quotation from before v1.10.90 has only that date, and it is its valid till.
+  const quoteValidTill = !isQuote ? '' : (details.validUntil
+    || (editingSaved ? details.dueDate || '' : validTillFor(details.invoiceDate || localToday(), quoteSettingsOf(profile).validDays)));
+  const [savedOnce, setSavedOnce] = useState(false);
+  const quoteTermsFilled = useRef(false);
   // v1.10.88 - how CGST and SGST are split (GST_SPLIT_EXACT for new documents);
   // a saved invoice keeps the split it was made with, so its figures never move.
   const gstSplit = isIssuedInvoice ? editingBill.data?.invoiceOptions?.gstSplit : GST_SPLIT_EXACT;
@@ -1955,6 +1969,14 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     peekedNumber.current = num;
     numberReserved.current = false;
     setDetails(prev => ({ ...prev, invoiceNumber: num }));
+    // v1.10.90 - a new quotation starts with the business's default quotation
+    // terms (Settings › Quotations), once, when it has some.
+    const quoteTerms = type === 'quotation' && !editingSaved && !quoteTermsFilled.current
+      ? quoteSettingsOf(profile).terms.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
+    if (quoteTerms.length) {
+      quoteTermsFilled.current = true;
+      setCustomTerms(`<ol>${quoteTerms.map((l) => `<li>${escapeXml(l)}</li>`).join('')}</ol>`);
+    }
 
     // Auto-set options based on type
     if (type === 'bill-of-supply') {
@@ -2077,6 +2099,12 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     () => spreadBillDiscount(items, { invoiceDiscountBeforeGst: !!discBeforeGst && showGST, invoiceDiscountValue: discValue, invoiceDiscountType: discType }, !showGST || taxInclusive),
     [items, discBeforeGst, discValue, discType, showGST, taxInclusive],
   );
+  // v1.10.90 - the quotation being edited, as a saved one looks, for its preview.
+  const quoteDraft = useMemo(() => (invoiceType !== 'quotation' ? null : {
+    id: details.invoiceNumber, invoiceNumber: details.invoiceNumber, invoiceType, clientName: client?.name || '',
+    currency: invoiceOptions.currency || 'INR',
+    data: { profile, client, details: { ...details, validUntil: quoteValidTill }, items: billItems, totals, invoiceType, customTerms, customNotes, invoiceOptions },
+  }), [invoiceType, details, quoteValidTill, client, invoiceOptions, profile, billItems, totals, customTerms, customNotes]);
 
   // v1.10.83 - exports and SEZ supplies under a LUT (Settings › Company).
   // A new invoice ticks "under LUT" by itself when the business's saved LUT
@@ -2790,6 +2818,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     // come out as Paid.
     const ownBill = !!editingBill && !editingBill._isDuplicate;
     const priorId = savedId.current;
+    // v1.10.90 - a saved quotation keeps its number for good: never renamed.
+    if (invoiceType === 'quotation' && priorId) finalInvoiceNumber = priorId;
     const renameFrom = priorId && priorId !== finalInvoiceNumber ? priorId : null;
     // A rename saves under the new number, then removes the old copy. The
     // server refuses to remove a bill whose credit paid another invoice, which
@@ -2887,6 +2917,9 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     const bill = {
       id: finalInvoiceNumber,
       clientName: billClient.name,
+      // v1.10.90 - a quotation starts as a draft and keeps the status it has
+      // on the server (the Quotations list changes it on its own).
+      ...(invoiceType === 'quotation' ? { quoteStatus: serverCopy?.quoteStatus || (ownBill && editingBill?.quoteStatus) || 'draft' } : {}),
       ...(billCreatedAt ? { createdAt: billCreatedAt } : {}),
       invoiceNumber: finalInvoiceNumber,
       invoiceDate: details.invoiceDate,
@@ -2911,7 +2944,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       ...((serverCopy?.einvoice || einvoice) ? { einvoice: serverCopy?.einvoice || einvoice } : {}),
       // v1.10.83 - the "TDS certificate received" tick from Reports › TDS & TCS.
       ...(ownBill && (serverCopy?.tdsCertificate || editingBill.tdsCertificate) ? { tdsCertificate: true } : {}),
-      data: { profile, client: billClient, details: { ...details, invoiceNumber: finalInvoiceNumber }, items: billItems, totals, invoiceType, customTerms, customNotes, internalNote, extraSections, invoiceOptions: invoiceOptionsWithSnapshot, taxInclusive,
+      data: { profile, client: billClient, details: { ...details, invoiceNumber: finalInvoiceNumber, ...(invoiceType === 'quotation' && quoteValidTill ? { validUntil: quoteValidTill } : {}) }, items: billItems, totals, invoiceType, customTerms, customNotes, internalNote, extraSections, invoiceOptions: invoiceOptionsWithSnapshot, taxInclusive,
         termsPresetId, termsTemplateId: selectedTermsId,
         // A converted quotation/proforma/challan's stock moved to its invoice:
         // its own record stays empty, or a save would take the stock twice.
@@ -3078,6 +3111,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     }
 
     savedId.current = savedNumber;
+    setSavedOnce(true);
     // v1.10.85 (#185) - the bill (with the payment) is saved; now its receipt,
     // written as the Dashboard writes it (same id as the payment, so the Cash
     // book pairs them). Only after the bill: a refused save (period lock, 423)
@@ -5062,8 +5096,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
           // Client Details
           if (cardId === 'client') return (
-          <InvoiceCard key="client" id="client" cards={cards} title="Billed To" onSettings={() => openSettings('client')} summary={cardSummary.client}
-            help={<HelpButton title="Billed To" doc="invoices#billed-to" size={16} />}>
+          <InvoiceCard key="client" id="client" cards={cards} title={isQuote ? 'Quotation for' : 'Billed To'} onSettings={() => openSettings('client')} summary={cardSummary.client}
+            help={<HelpButton title={isQuote ? 'Quotation for' : 'Billed To'} doc="invoices#billed-to" size={16} />}>
 
             {/* v1.10.24 — Client credit banner. Shows when the picked
                 client has overpayment sitting unused on prior bills;
@@ -5380,6 +5414,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           if (cardId === 'items') return (
           <InvoiceCard key="items" id="items" cards={cards} title="Line Items" onSettings={() => openSettings('items')} summary={cardSummary.items}
             help={<HelpButton title="Line Items" doc="invoices#items" size={16} />}>
+            {isQuote && (
+              <p className="field-hint" style={{ margin: '0 0 0.6rem' }}>
+                In a description, start a line with <code>- </code> for a bullet or <code>-- </code> for a sub-point, and put <code>**</code> around words to make them bold.
+              </p>
+            )}
             {/* v1.10.86 - moved from the title row, which now opens and closes the card. */}
             {showGST && (taxInclusive || showsExtra('taxInclusive')) && (
               <div className="inv-items-opts">
@@ -5557,11 +5596,11 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
 
           // Invoice Details
           if (cardId === 'details') return (
-          <InvoiceCard key="details" id="details" cards={cards} title="Invoice Details" onSettings={() => openSettings('details')} summary={cardSummary.details}
-            help={<HelpButton title="Invoice Details" doc="invoices#details" size={16} />}>
+          <InvoiceCard key="details" id="details" cards={cards} title={isQuote ? 'Quotation details' : 'Invoice Details'} onSettings={() => openSettings('details')} summary={cardSummary.details}
+            help={<HelpButton title={isQuote ? 'Quotation details' : 'Invoice Details'} doc="invoices#details" size={16} />}>
             <div className="grid grid-cols-2 gap-4">
               <div className="form-group">
-                <label className="form-label">Invoice Number</label>
+                <label className="form-label">{isQuote ? 'Quotation number' : 'Invoice Number'}</label>
                 {/* v1.10.86 - GST (Rule 46): with a GSTIN, a tax invoice or credit
                     note number is at most 16 letters, digits, - and /. The box
                     takes no more, so GSTR-1 never refuses it. */}
@@ -5570,6 +5609,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                   const len = String(details.invoiceNumber || '').length;
                   return (<>
                     <input type="text" className="form-input" value={details.invoiceNumber}
+                      readOnly={isQuote && (editingSaved || savedOnce)}
+                      title={isQuote && (editingSaved || savedOnce) ? 'A saved quotation keeps its number. Duplicate it for a new one.' : undefined}
                       maxLength={gstLimit ? 16 : undefined} data-testid="invoice-number"
                       onChange={(e) => setDetails({ ...details, invoiceNumber: gstLimit ? e.target.value.replace(/[^A-Za-z0-9\-/]/g, '') : e.target.value })} />
                     {gstLimit && (
@@ -5581,12 +5622,34 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 })()}
               </div>
               <div className="form-group">
-                <label className="form-label">Invoice Date</label>
-                <input type="date" className="form-input" value={details.invoiceDate}
+                <label className="form-label">{isQuote ? 'Quotation date' : 'Invoice Date'}</label>
+                <input type="date" className="form-input" value={details.invoiceDate} data-testid="invoice-date"
                   onChange={(e) => setDetails({ ...details, invoiceDate: e.target.value })} />
               </div>
+              {isQuote && (
+                <div className="form-group full-width">
+                  <label className="form-label" htmlFor="quote-subject">Subject</label>
+                  <input id="quote-subject" type="text" className="form-input" value={details.subject || ''} maxLength={150}
+                    placeholder="What this quotation is for, e.g. Website design and build"
+                    onChange={(e) => setDetails({ ...details, subject: e.target.value })} />
+                </div>
+              )}
               {/* v1.10.86 - Due date, Currency and Place of supply on one row (two or one when narrow). */}
               <div className="form-group full-width inv-row3">
+                {isQuote ? (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="quote-valid-till">Valid till</label>
+                  <input id="quote-valid-till" type="date" className="form-input" value={quoteValidTill}
+                    onChange={(e) => setDetails({ ...details, validUntil: e.target.value })} />
+                  <div style={{ display: 'flex', gap: '0.3rem', marginTop: '0.3rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Valid for</span>
+                    {[7, 15, 30].map(n => (
+                      <button title={`Make this quotation valid for ${n} days from its date`} key={n} type="button" className="btn btn-secondary" style={{ fontSize: '0.7rem', padding: '0.1rem 0.45rem' }}
+                        onClick={() => setDetails({ ...details, validUntil: validTillFor(details.invoiceDate || localToday(), n) })}>{n} days</button>
+                    ))}
+                  </div>
+                </div>
+                ) : (
                 <div className="form-group">
                   <div className="label-with-toggle"><label className="form-label">Due Date</label><PrintToggle optKey="showDueDate" label="Print" options={invoiceOptions} setOptions={setInvoiceOptions} disabled={readOnlyDoc} /></div>
                   <input type="date" className="form-input" value={details.dueDate}
@@ -5604,6 +5667,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                     ))}
                   </div>
                 </div>
+                )}
                 {/* v1.10.83 - the currency where the amounts are typed: shown when
                     the business bills abroad (Region: International or Both), the
                     client is abroad, or the invoice is already in another currency.
@@ -6057,6 +6121,12 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
               layout box at full sheet width. Now the frame is exactly the
               receipt's scaled width and .preview-pane centres it, so
               thermal and sheet both land correctly with one origin. */}
+          {/* v1.10.90 - a quotation shows its own pages, drawn from the same layout as its PDF. */}
+          {isQuote ? (
+            <div className="quote-preview" style={{ width: `${(794 * previewZoom) / 100}px`, maxWidth: '100%' }}>
+              <QuotationPages bill={quoteDraft} business={profile} />
+            </div>
+          ) : (
           <div className="preview-scaler-frame" style={previewNatural.w ? {
             width: previewNatural.w * (previewZoom / 100),
             height: previewNatural.h * (previewZoom / 100),
@@ -6071,6 +6141,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 cancelled={editingBill?.status === 'cancelled'} einvoice={einvoice} madeAt={madeAt} payments={printedPayments} />
             </div>
           </div>
+          )}
         </div>
       </div>
 

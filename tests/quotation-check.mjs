@@ -1,0 +1,106 @@
+// v1.10.90 - quotations in a real browser, on throw-away demo books
+// (tests/demo-app.mjs, clock frozen on 20 Oct 2026): the WFK/QT number
+// format, quotation wording, valid till, a number fixed once saved, and the
+// preview drawn from the quotation layout.
+//
+// Run: `npm run build && node tests/quotation-check.mjs`
+import { setTimeout as sleep } from 'timers/promises';
+import { startDemoApp } from './demo-app.mjs';
+import { INVOICE_LINE } from '../src/brand.js';
+
+let passed = 0, failed = 0;
+const check = async (label, fn) => {
+  try { await fn(); passed++; console.log(`  ok ${label}`); } catch (e) { failed++; console.log(`  FAIL ${label}: ${e.message.split('\n')[0]}`); }
+};
+const must = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+const demo = await startDemoApp();
+const api = async (url) => (await fetch(demo.APP + url)).json();
+const quotations = async () => (await api('/api/bills')).filter((b) => b.invoiceType === 'quotation');
+const tab = async (page, label) => { await page.locator('button, [role=tab], a').filter({ hasText: label }).first().click(); await sleep(700); };
+
+try {
+  const page = await demo.newPage({ height: 1000 });
+
+  // Set the team's format once, as the setup guide says.
+  await demo.go(page, 'settings-company');
+  await tab(page, /^\s*Invoices\s*$/);
+  await page.fill('#quote-prefix', 'WFK/QT');
+  await page.fill('#quote-padding', '3');
+  await page.getByRole('button', { name: /Save quotation settings/ }).click();
+  await sleep(800);
+  // New invoices due in 30 days: a quotation must not take that as its valid till.
+  await page.selectOption('#start-due', '30');
+  await sleep(500);
+
+  await check('0. saving the invoice number format keeps the quotation format', async () => {
+    await page.fill('#inv-start-number', '2');
+    await page.getByRole('button', { name: /Save all changes/ }).first().click();
+    await sleep(500);
+    const yes = page.getByRole('button', { name: /Yes, start from 2/ });
+    if (await yes.isVisible().catch(() => false)) await yes.click();
+    await sleep(900);
+    const { value } = await api('/api/meta/invoiceNumberSettings');
+    must(Number(value?.startNumber) === 2, `invoice start saved: ${JSON.stringify(value)}`);
+    must(value?.quotation?.prefix === 'WFK/QT', `quotation format kept: ${JSON.stringify(value?.quotation)}`);
+  });
+
+  await demo.go(page, 'new-invoice');
+  await page.selectOption('#invoice-type', 'quotation');
+  await sleep(900);
+
+  await check('1. the editor says quotation, not invoice', async () => {
+    const labels = await page.locator('.form-label').allTextContents();
+    const has = (t) => labels.some((l) => l.trim().startsWith(t));
+    for (const t of ['Quotation number', 'Quotation date', 'Valid till', 'Subject']) must(has(t), `label ${t}: ${JSON.stringify(labels.slice(0, 30))}`);
+    must(!has('Due Date') && !has('Invoice Number') && !has('Invoice Date'), 'no invoice labels');
+    must(await page.getByText('Quotation for', { exact: false }).first().isVisible(), 'Quotation for');
+  });
+
+  await check('2. valid till follows the date until set by hand', async () => {
+    must(await page.inputValue('#quote-valid-till') === '2026-11-04', `default valid till is the date + 15 days, not the 30-day invoice due date: ${await page.inputValue('#quote-valid-till')}`);
+    await page.fill('[data-testid="invoice-date"]', '2026-10-25');
+    await sleep(300);
+    must(await page.inputValue('#quote-valid-till') === '2026-11-09', `moves with the date: ${await page.inputValue('#quote-valid-till')}`);
+    await page.fill('#quote-valid-till', '2026-11-30');
+    await page.fill('[data-testid="invoice-date"]', '2026-10-20');
+    await sleep(300);
+    must(await page.inputValue('#quote-valid-till') === '2026-11-30', 'kept once set by hand');
+    await page.fill('#quote-subject', 'Office laptop stands');
+  });
+
+  await check('3. the first save numbers it WFK/QT/26-27/001, then the number is fixed', async () => {
+    await page.locator('.generator-toolbar button', { hasText: /^\s*Save\s*$/ }).first().click();
+    await sleep(1500);
+    must(await page.inputValue('[data-testid="invoice-number"]') === 'WFK/QT/26-27/001', `number: ${await page.inputValue('[data-testid="invoice-number"]')}`);
+    must(await page.locator('[data-testid="invoice-number"]').evaluate((el) => el.readOnly), 'read-only once saved');
+    const [q] = await quotations();
+    must(q?.id === 'WFK/QT/26-27/001' && q.quoteStatus === 'draft', `saved draft: ${JSON.stringify({ id: q?.id, s: q?.quoteStatus })}`);
+    must(q.data.details.validUntil === '2026-11-30' && q.data.details.subject === 'Office laptop stands', 'valid till and subject saved');
+  });
+
+  await check('4. saving again never renames it', async () => {
+    await page.fill('#quote-subject', 'Office laptop stands, 2 units');
+    await page.locator('.generator-toolbar button', { hasText: /^\s*Save\s*$/ }).first().click();
+    await sleep(1500);
+    const qs = await quotations();
+    must(qs.length === 1 && qs[0].id === 'WFK/QT/26-27/001', `one quotation, same number: ${qs.map((q) => q.id)}`);
+    must(qs[0].data.details.subject === 'Office laptop stands, 2 units', 'the change is saved');
+  });
+
+  await check('5. the preview is the quotation layout, with the Made-with line', async () => {
+    await page.waitForSelector('#invoice-preview [data-webill-line]', { timeout: 10000 });
+    must((await page.locator('#invoice-preview [data-webill-line]').first().textContent()).trim() === INVOICE_LINE, 'made-with line');
+    must(await page.locator('.quote-page').count() >= 1, 'quotation pages');
+    must(await page.locator('.invoice-preview-container').count() === 0, 'no invoice sheet');
+    must(!(await page.locator('body').innerText()).includes('SCAN TO PAY'), 'no scan-to-pay');
+  });
+} catch (e) {
+  failed++;
+  console.log(`  FAIL the check could not finish: ${e.message}`);
+} finally {
+  await demo.stop();
+}
+
+console.log(`\nquotation-check: ${passed} passed, ${failed} failed`);
+if (failed) process.exit(1);
