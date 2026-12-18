@@ -167,6 +167,55 @@ try {
     must(q.quoteStatus === 'draft' && !q.convertedTo && !q.sentAt, `fresh: ${q.quoteStatus} ${q.convertedTo} ${q.sentAt}`);
     must(editorPages >= 1, 'the editor PDF was made');
   });
+
+  const openQuotations = async () => {
+    await page.locator('.sidebar, nav').getByText('Quotations', { exact: true }).first().click();
+    await page.waitForSelector('[data-testid="quotations-view"]', { timeout: 10000 });
+    await sleep(800);
+  };
+  await check('11. Quotations is in the menu, and lists them', async () => {
+    await openQuotations();
+    const rows = page.locator('[data-testid="quotations-view"] tr[data-quote]');
+    must(await rows.count() === 2, `two quotations: ${await rows.count()}`);
+    const row2 = await page.locator('tr[data-quote="WFK/QT/26-27/002"]').innerText();
+    for (const t of ['WFK/QT/26-27/002', 'Sharma Electronics', 'Office laptop stands', '04 Nov 2026', '₹']) must(row2.includes(t), `row has ${t}: ${row2}`);
+  });
+
+  await check('12. search and status chips', async () => {
+    must((await page.locator('button[data-status="all"]').innerText()).includes('2'), 'All (2)');
+    must((await page.locator('button[data-status="converted"]').innerText()).includes('1'), 'Converted (1)');
+    await page.fill('#quote-search', '26-27/001');
+    await sleep(400);
+    must(await page.locator('tr[data-quote]').count() === 1 && await page.locator('tr[data-quote="WFK/QT/26-27/001"]').count() === 1, 'search finds 001 only');
+    await page.fill('#quote-search', '');
+    await page.locator('button[data-status="draft"]').click();
+    await sleep(300);
+    must(await page.locator('tr[data-quote]').count() === 1 && await page.locator('tr[data-quote="WFK/QT/26-27/002"]').count() === 1, 'draft chip');
+    await page.locator('button[data-status="all"]').click();
+  });
+
+  await check('13. the status changes in the list and stays', async () => {
+    await page.selectOption('tr[data-quote="WFK/QT/26-27/002"] select', 'accepted');
+    await sleep(800);
+    must((await quotations()).find((b) => b.id === 'WFK/QT/26-27/002').quoteStatus === 'accepted', 'saved');
+    await demo.go(page, 'dashboard');
+    await openQuotations();
+    must(await page.inputValue('tr[data-quote="WFK/QT/26-27/002"] select') === 'accepted', 'still accepted');
+    must(await page.locator('tr[data-quote="WFK/QT/26-27/001"] select').isDisabled(), 'a converted quotation keeps its status');
+  });
+
+  await check('14. Download PDF from the list gives the same quotation PDF', async () => {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('tr[data-quote="WFK/QT/26-27/002"] button[aria-label="Download PDF of WFK/QT/26-27/002"]').click()]);
+    const f = await pdfFacts(dl);
+    must(f.name === 'Quotation WFK-QT-26-27-002 - Sharma Electronics.pdf' && f.text && f.pages === editorPages, `${f.name} ${f.pages}/${editorPages} ${f.text}`);
+  });
+
+  await check('15. New quotation opens the editor as a quotation', async () => {
+    await page.getByRole('button', { name: /New quotation/ }).first().click();
+    await sleep(1500);
+    must(await page.inputValue('#invoice-type') === 'quotation', `type: ${await page.inputValue('#invoice-type')}`);
+    must((await page.inputValue('[data-testid="invoice-number"]')).startsWith('WFK/QT/26-27/'), 'numbered as a quotation');
+  });
 } catch (e) {
   failed++;
   console.log(`  FAIL the check could not finish: ${e.message}`);

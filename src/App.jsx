@@ -47,6 +47,7 @@ const InventoryView = lazy(() => import('./components/InventoryView'));
 const ReportsView = lazy(() => import('./components/ReportsView'));
 const ExpenseTracker = lazy(() => import('./components/ExpenseTracker'));
 const RecurringInvoices = lazy(() => import('./components/RecurringInvoices'));
+const QuotationsView = lazy(() => import('./components/QuotationsView'));
 const ReceiptVoucher = lazy(() => import('./components/ReceiptVoucher'));
 const CashBook = lazy(() => import('./components/CashBook'));
 const GSTReturns = lazy(() => import('./components/GSTReturns'));
@@ -127,7 +128,7 @@ function App() {
       const params = new URLSearchParams(window.location.search);
       const v = params.get('view');
       // v1.10.74 - 'controlpanel' added so ?view=controlpanel deep links work too.
-      const valid = ['dashboard', 'new', 'clients', 'inventory', 'expenses', 'purchases', 'suppliers', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'controlpanel', 'support'];
+      const valid = ['dashboard', 'new', 'quotations', 'clients', 'inventory', 'expenses', 'purchases', 'suppliers', 'recurring', 'receipts', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'controlpanel', 'support'];
       if (v && valid.includes(v)) {
         // Strip the query string so a refresh doesn't keep snapping back to
         // the shortcut target — only the *first* navigation honours it.
@@ -622,10 +623,20 @@ function App() {
     setSidebarAutoHide(on);
     try { localStorage.setItem('freegstbill_sidebarAutoHide', on ? '1' : '0'); } catch { /* private mode */ }
   };
+  // v1.10.90 - Quotations › New quotation: the editor opens as a quotation.
+  const [newType, setNewType] = useState(null);
   const handleNewInvoice = () => {
     setEditorKey((k) => k + 1);
     sessionStorage.removeItem('gst_invoiceDraft');
     setEditingBill(null);
+    setNewType(null);
+    setCurrentView('new');
+  };
+  const handleNewQuotation = () => {
+    setEditorKey((k) => k + 1);
+    sessionStorage.removeItem('gst_invoiceDraft');
+    setEditingBill(null);
+    setNewType('quotation');
     setCurrentView('new');
   };
 
@@ -719,7 +730,7 @@ function App() {
   // If the user just disabled the module backing the current view, kick them to dashboard
   // so they don't land on an empty page after toggling.
   useEffect(() => {
-    const map = { new: 'invoicing', clients: 'clients', inventory: 'inventory', expenses: 'expenses', purchases: 'purchases', suppliers: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook', reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax' };
+    const map = { new: 'invoicing', quotations: 'quotations', clients: 'clients', inventory: 'inventory', expenses: 'expenses', purchases: 'purchases', suppliers: 'purchases', recurring: 'recurring', receipts: 'receipts', cashbook: 'cashBook', reports: 'reports', filing: 'gstReturns', incometax: 'incomeTax' };
     const moduleForView = map[currentView];
     if (moduleForView && !isModuleEnabled(moduleForView, enabledModules)) {
       setCurrentView('dashboard');
@@ -740,6 +751,7 @@ function App() {
     purchases: { icon: ShoppingCart, label: 'Purchases' },
     // v1.10.88 - Purchases, opened on its Suppliers tab.
     suppliers: { icon: Truck, label: 'Suppliers' },
+    quotations: { icon: FileText, label: 'Quotations' },
     recurring: { icon: RefreshCw, label: 'Recurring' },
     receipts: { icon: Receipt, label: 'Receipts' },
     cashbook: { icon: Banknote, label: 'Cash & bank' },
@@ -1273,7 +1285,7 @@ function App() {
           <InvoiceGenerator
             key={editorKey}
             onBack={() => { setEditingBill(null); setCurrentView('dashboard'); }}
-            onNew={handleNewInvoice} profile={profile} editingBill={editingBill}
+            onNew={handleNewInvoice} profile={profile} editingBill={editingBill} startType={editingBill ? null : newType}
           />
         )}
         {/* v1.10.4 — All lazy views under one Suspense boundary. Only the
@@ -1299,6 +1311,10 @@ function App() {
         {(currentView === 'purchases' || currentView === 'suppliers') && (
           <PurchaseBills key={businessKey} onOpenGstReturns={() => setCurrentView('filing')}
             startTab={currentView === 'suppliers' ? 'suppliers' : 'bills'} />
+        )}
+        {currentView === 'quotations' && (
+          <QuotationsView key={businessKey} profile={profile} onNew={handleNewQuotation} onEdit={handleEditInvoice}
+            onDuplicate={handleDuplicateInvoice} onConvert={handleConvertToInvoice} />
         )}
         {currentView === 'recurring' && (
           <RecurringInvoices key={businessKey} onEdit={handleEditInvoice} />

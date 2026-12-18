@@ -716,9 +716,14 @@ export const billMatchesSearch = (bill, query) => {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return true;
   const c = bill?.data?.client || {};
-  return [bill?.clientName, bill?.invoiceNumber, c.phone, c.gstin,
+  // v1.10.90 - also a quotation's subject, and the number typed without its
+  // separators (2627007 or 26-27/007 finds WFK/QT/26-27/007).
+  const plainQ = q.replace(/[^a-z0-9]/g, '');
+  const plainNumber = String(bill?.invoiceNumber || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return [bill?.clientName, bill?.invoiceNumber, c.phone, c.gstin, bill?.data?.details?.subject,
     ...filledOrderDetails(bill?.data?.details || {}).map((f) => f.value)]
-    .some((v) => String(v || '').toLowerCase().includes(q));
+    .some((v) => String(v || '').toLowerCase().includes(q))
+    || (plainQ.length >= 3 && plainNumber.includes(plainQ));
 };
 export const customFieldsOf = (details = {}) => (Array.isArray(details?.customFields) ? details.customFields : [])
   .map((f) => ({ label: String(f?.label || '').trim(), value: String(f?.value || '').trim() }));
@@ -2189,6 +2194,8 @@ export const MENU_ITEMS = [
   // the page itself and the window title still say Dashboard).
   { id: 'dashboard', label: 'Dashboard', module: 'dashboard', core: true, section: 'main', help: 'Your invoices, sales, dues and shortcuts at a glance.' },
   { id: 'new', label: 'New invoice', module: 'invoicing', core: true, section: 'main', help: 'Tax invoices, quotations, credit notes and challans.' },
+  // v1.10.90 - every quotation in one place: find, reuse and download them.
+  { id: 'quotations', label: 'Quotations', module: 'quotations', section: 'main', help: 'Priced offers to clients: find, reuse and download them.' },
   { id: 'clients', label: 'Clients', module: 'clients', core: true, section: 'main', help: 'The people and businesses you bill.' },
   // v1.10.86 - listed in the order of the default menu groups
   // (utils/menuGroups.js): Sales, Stock & buying, Money & reports.
@@ -2870,6 +2877,25 @@ export const quoteStatusOf = (bill, todayISO) => {
   const until = quoteValidUntil(bill);
   if ((saved === 'draft' || saved === 'sent') && until && todayISO && until < todayISO) return 'expired';
   return saved;
+};
+
+// v1.10.90 - the Quotations screen: quotations only, newest first, by search
+// (billMatchesSearch), quotation date (inclusive) and status; and the counts
+// on its status chips.
+const quoteDateOf = (b) => String(b?.invoiceDate || b?.data?.details?.invoiceDate || '').slice(0, 10);
+export const filterQuotations = (bills, { q = '', from = '', to = '', status = 'all' } = {}, todayISO = '') => (bills || [])
+  .filter((b) => b?.invoiceType === 'quotation' && billMatchesSearch(b, q))
+  .filter((b) => { const d = quoteDateOf(b); return (!from || d >= from) && (!to || d <= to); })
+  .filter((b) => !status || status === 'all' || quoteStatusOf(b, todayISO) === status)
+  .sort((a, b) => quoteDateOf(b).localeCompare(quoteDateOf(a)) || String(b.invoiceNumber || '').localeCompare(String(a.invoiceNumber || '')));
+export const quoteStatusCounts = (bills, todayISO) => {
+  const counts = { all: 0, draft: 0, sent: 0, accepted: 0, declined: 0, expired: 0, converted: 0 };
+  for (const b of bills || []) {
+    if (b?.invoiceType !== 'quotation') continue;
+    counts.all++;
+    counts[quoteStatusOf(b, todayISO)]++;
+  }
+  return counts;
 };
 
 // v1.10.84 (#145) - the counter value a hand-typed number stands for, when it

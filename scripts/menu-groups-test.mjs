@@ -41,14 +41,14 @@ eq(orderedMenu(old).length, MENU_ITEMS.length, 'unknown ids ignored, nothing los
 
 console.log('Move inside a group');
 let o = moveItem([], 'recurring', 'sales', 'dashboard');
-eq(items(o, 'sales'), ['recurring', 'dashboard', 'new', 'clients', 'receipts'], 'Recurring dragged to the top of Sales');
+eq(items(o, 'sales'), ['recurring', 'dashboard', 'new', 'quotations', 'clients', 'receipts'], 'Recurring dragged to the top of Sales');
 o = moveItem(o, 'recurring', 'sales', null);
 eq(shape(o), DEFAULT, 'and back to the end');
 eq(shape(moveItem([], 'clients', 'sales', 'clients')), DEFAULT, 'dropped on itself: no change');
 
 console.log('Move across groups');
 o = moveItem([], 'cashbook', 'sales', 'clients');
-eq(items(o, 'sales'), ['dashboard', 'new', 'cashbook', 'clients', 'receipts', 'recurring'], 'Cash book dragged into Sales');
+eq(items(o, 'sales'), ['dashboard', 'new', 'quotations', 'cashbook', 'clients', 'receipts', 'recurring'], 'Cash book dragged into Sales');
 eq(items(o, 'money'), ['expenses', 'reports', 'filing', 'incometax'], 'and gone from Money & reports');
 eq(groupOfItem(o, 'cashbook'), 'sales', 'groupOfItem follows');
 eq(shape(normalOrder(o)), shape(o), 'saved list reads back the same');
@@ -73,21 +73,21 @@ eq(normalOrder(stepGroup([], 'money', 1)), normalOrder([]), 'last group cannot g
 
 console.log('Arrows / keyboard (one step)');
 eq(items(stepItem([], 'new', -1), 'sales').slice(0, 2), ['new', 'dashboard'], 'up one');
-eq(items(stepItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'clients', 'new'], 'down one');
+eq(items(stepItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'quotations', 'new'], 'down one');
 o = stepItem([], 'inventory', -1);
 eq([items(o, 'sales').at(-1), items(o, 'stock')[0]], ['inventory', 'purchases'], 'top of a group: up goes to the end of the group above');
 o = stepItem([], 'recurring', 1);
 eq(items(o, 'stock')[0], 'recurring', 'bottom of a group: down goes to the start of the group below');
 eq(normalOrder(stepItem([], 'dashboard', -1)), normalOrder([]), 'very first item cannot go up');
 eq(normalOrder(stepItem([], 'incometax', 1)), normalOrder([]), 'very last item cannot go down');
-eq(items(moveMenuItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'clients', 'new'], 'Settings -> Features arrows use the same steps');
+eq(items(moveMenuItem([], 'new', 1), 'sales').slice(0, 3), ['dashboard', 'quotations', 'new'], 'Settings -> Features arrows use the same steps');
 o = moveMenuItem(moveItem([], 'cashbook', 'sales'), 'settings', -1);
 eq([groupOfItem(o, 'cashbook'), orderedMenu(o).filter(m => m.section === 'bottom').map(m => m.id)], ['sales', ['settings', 'support']], 'moving a bottom item keeps the groups');
 
 console.log('Switched-off items');
 const shown = (id) => id !== 'receipts'; // Receipts switched off
-eq(items(stepItem([], 'recurring', -1, shown), 'sales'), ['dashboard', 'new', 'recurring', 'clients', 'receipts'], 'up jumps over a hidden item');
-eq(items(stepItem([], 'clients', 1, shown), 'sales'), ['dashboard', 'new', 'receipts', 'recurring', 'clients'], 'down jumps over a hidden item');
+eq(items(stepItem([], 'recurring', -1, shown), 'sales'), ['dashboard', 'new', 'quotations', 'recurring', 'clients', 'receipts'], 'up jumps over a hidden item');
+eq(items(stepItem([], 'clients', 1, shown), 'sales'), ['dashboard', 'new', 'quotations', 'receipts', 'recurring', 'clients'], 'down jumps over a hidden item');
 eq(items(moveItem([], 'reports', 'stock', 'inventory'), 'stock')[0], 'reports', 'a hidden item never blocks a drop');
 
 console.log('Saved list survives anything');
@@ -96,7 +96,7 @@ eq(menuGroups(odd).map(g => g.id), ['money', 'sales', 'stock'], 'duplicate / unk
 eq(menuGroups(odd).flatMap(g => g.items).sort(), [...MAIN].sort(), 'every item once');
 eq([items(odd, 'money').includes('reports'), items(odd, 'sales').includes('reports')], [true, false], 'first place wins');
 eq(MAIN.filter(id => !menuGroups(['group:sales', 'dashboard']).some(g => g.items.includes(id))), [], 'items new in a later version join their default group');
-eq(items(['group:stock', 'group:sales', 'dashboard'], 'sales'), ['dashboard', 'new', 'clients', 'receipts', 'recurring'], 'missing items go to the end of their default group');
+eq(items(['group:stock', 'group:sales', 'dashboard'], 'sales'), ['dashboard', 'new', 'quotations', 'clients', 'receipts', 'recurring'], 'missing items go to the end of their default group');
 
 console.log('v1.10.88: Suppliers added, Expenses moved');
 const grouped87 = ['group:sales', 'dashboard', 'new', 'clients', 'receipts', 'recurring', 'group:stock', 'inventory', 'purchases', 'expenses', 'group:money', 'cashbook', 'reports', 'filing', 'incometax', 'settings', 'support'];

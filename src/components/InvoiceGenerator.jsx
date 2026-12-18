@@ -903,7 +903,7 @@ function fitSpacersToOnePage(container, pageWmm, pageHmm, ps) {
 
 const NO_ITEM_TEXT = Object.fromEntries(ITEM_TEXT_KEYS.map((k) => [k, '']));
 
-export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, editingBill }) {
+export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, editingBill, startType: startTypeProp = null }) {
   const draft = loadDraft();
   const [allProfiles, setAllProfiles] = useState([]);
   const [activeProfile, setActiveProfile] = useState(profileProp);
@@ -1321,6 +1321,16 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   // (the mount load below), so a bill saved without round-off could come back
   // rounded, with a different total, and the Settings switch flipped itself.
   const editingSaved = !!editingBill?.data && !editingBill?._isDuplicate;
+  const quoteTermsFilled = useRef(false);
+  // v1.10.90 - a new quotation starts with the business's default quotation
+  // terms (Settings › Quotations), once, when it has some.
+  const fillQuoteTerms = () => {
+    if (editingSaved || quoteTermsFilled.current) return;
+    const lines = quoteSettingsOf(profile).terms.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    quoteTermsFilled.current = true;
+    setCustomTerms(`<ol>${lines.map((l) => `<li>${escapeXml(l)}</li>`).join('')}</ol>`);
+  };
   // v1.10.89 (#279) - the business whose defaults this invoice's options are:
   // with another one opened since, they are no longer saved as defaults.
   const optionsBiz = useRef(liveBusiness());
@@ -1408,13 +1418,15 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
         // v1.10.86 - a brand-new invoice starts as the server's Settings say
         // (this browser's copy, read when it opened, may be older: a phone).
         const serverStart = serverOpts[START_KEY] || {};
-        const startType = blankNew ? startTypeFor(serverStart, lastTypeAtOpen, typeAllowed) : invoiceType;
+        // v1.10.90 - Quotations › New quotation names the type itself.
+        const startType = blankNew ? (startTypeProp || startTypeFor(serverStart, lastTypeAtOpen, typeAllowed)) : invoiceType;
         const start = blankNew ? startOptionsPatch(serverOpts, startType, lastTypeAtOpen, getBusinessType()) : {};
         const merged = { ...DEFAULT_OPTIONS, ...serverOpts, ...start, ...draftOptions.current };
         // Each only while still as the invoice opened (the answer can come
         // after the user started typing on a slow phone).
         if (blankNew) {
           if (startType !== invoiceType && !typePicked.current) handleTypeChange(startType, { auto: true });
+          else if (startType === 'quotation') fillQuoteTerms();
           setReceivedNow(prev => (prev.amount || prev.mode !== openedPaidMode.current ? prev : { ...prev, mode: startPaidMode(serverStart, prev.mode, PAID_MODES) }));
           const bt = getBusinessType();
           setDetails(prev => (prev.dueDate === startDueDate(prev.invoiceDate, localStart, bt)
@@ -1923,7 +1935,6 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   const quoteValidTill = !isQuote ? '' : (details.validUntil
     || (editingSaved ? details.dueDate || '' : validTillFor(details.invoiceDate || localToday(), quoteSettingsOf(profile).validDays)));
   const [savedOnce, setSavedOnce] = useState(false);
-  const quoteTermsFilled = useRef(false);
   // Its status (Draft until downloaded, printed or shared; a quotation from
   // before v1.10.90 was sent), and, on an invoice, the quotation it came from.
   const [quoteStatus, setQuoteStatusNow] = useState(editingBill && !editingBill._isDuplicate ? (editingBill.quoteStatus || 'sent') : 'draft');
@@ -1981,14 +1992,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     peekedNumber.current = num;
     numberReserved.current = false;
     setDetails(prev => ({ ...prev, invoiceNumber: num }));
-    // v1.10.90 - a new quotation starts with the business's default quotation
-    // terms (Settings › Quotations), once, when it has some.
-    const quoteTerms = type === 'quotation' && !editingSaved && !quoteTermsFilled.current
-      ? quoteSettingsOf(profile).terms.split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
-    if (quoteTerms.length) {
-      quoteTermsFilled.current = true;
-      setCustomTerms(`<ol>${quoteTerms.map((l) => `<li>${escapeXml(l)}</li>`).join('')}</ol>`);
-    }
+    if (type === 'quotation') fillQuoteTerms();
 
     // Auto-set options based on type
     if (type === 'bill-of-supply') {
