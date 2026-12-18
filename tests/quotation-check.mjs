@@ -24,7 +24,7 @@ const quotations = async () => (await api('/api/bills')).filter((b) => b.invoice
 const pdfFacts = async (download) => {
   const bytes = fs.readFileSync(await download.path());
   const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
-  const text = pdf.getPages().every((page) => {
+  const textPages = pdf.getPages().filter((page) => {
     const c = page.node.get(PDFName.of('Contents'));
     return (c instanceof PDFArray ? c.asArray() : [c]).some((r) => {
       const st = pdf.context.lookup(r);
@@ -32,8 +32,8 @@ const pdfFacts = async (download) => {
       const body = st.dict.get(PDFName.of('Filter')) === PDFName.of('FlateDecode') ? zlib.inflateSync(raw) : raw;
       return /\b(Tj|TJ)\b/.test(body.toString('latin1'));
     });
-  });
-  return { pages: pdf.getPageCount(), text, title: pdf.getTitle(), name: download.suggestedFilename() };
+  }).length;
+  return { pages: pdf.getPageCount(), textPages, text: textPages === pdf.getPageCount(), title: pdf.getTitle(), name: download.suggestedFilename() };
 };
 const toolbar = (page, label) => page.locator('.generator-toolbar button', { hasText: label }).first();
 const tab = async (page, label) => { await page.locator('button, [role=tab], a').filter({ hasText: label }).first().click(); await sleep(700); };
@@ -215,6 +215,29 @@ try {
     await sleep(1500);
     must(await page.inputValue('#invoice-type') === 'quotation', `type: ${await page.inputValue('#invoice-type')}`);
     must((await page.inputValue('[data-testid="invoice-number"]')).startsWith('WFK/QT/26-27/'), 'numbered as a quotation');
+  });
+
+  await check('16. the Dashboard downloads the same quotation PDF', async () => {
+    await demo.go(page, 'dashboard');
+    await page.getByRole('button', { name: 'More actions for WFK/QT/26-27/002' }).click();
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.getByText('Download PDF', { exact: true }).last().click()]);
+    const f = await pdfFacts(dl);
+    must(f.name === 'Quotation WFK-QT-26-27-002 - Sharma Electronics.pdf' && f.text && f.pages === editorPages, `${f.name} ${f.pages}/${editorPages} ${f.text}`);
+  });
+
+  await check('17. one merged PDF keeps a quotation as real text', async () => {
+    const inv = (await api('/api/bills')).find((b) => b.data?.fromQuotation === 'WFK/QT/26-27/001');
+    await demo.go(page, 'dashboard');
+    for (const n of ['WFK/QT/26-27/002', inv.invoiceNumber]) await page.locator('tr', { hasText: n }).first().locator('input[type="checkbox"]').check();
+    // (Headless Chrome has no PDF viewer: the print frame from check 7 may
+    // offer its PDF as a download again; wait for the merged file itself.)
+    const [dl] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60000, predicate: (d) => d.suggestedFilename().startsWith('webill-') }),
+      page.getByRole('button', { name: /One merged PDF/ }).click(),
+    ]);
+    const f = await pdfFacts(dl);
+    must(/^webill-invoices-2-/.test(f.name), `file name ${f.name}`);
+    must(f.pages > editorPages && f.textPages >= editorPages, `pages ${f.pages}, text pages ${f.textPages}, quotation pages ${editorPages}`);
   });
 } catch (e) {
   failed++;

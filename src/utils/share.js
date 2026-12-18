@@ -29,6 +29,20 @@ export function invoiceShareMessage(bill, profile, earlierDue = 0) {
   const currency = bill.currency || bill.data?.invoiceOptions?.currency || 'INR';
   const fmt = (n) => formatCurrency(Number(n) || 0, currency);
   const total = Number(bill.totalAmount) || 0;
+  // v1.10.90 - a quotation: what is offered and until when; nothing is owed,
+  // so no amount due, status or UPI ID.
+  if ((bill.invoiceType || bill.data?.invoiceType) === 'quotation') {
+    const d = bill.data?.details || {};
+    const valid = shortDate(d.validUntil || d.dueDate);
+    return [
+      profile?.businessName && `*${profile.businessName}*`,
+      `Client: ${bill.clientName || ''}`,
+      `Quotation: *${bill.invoiceNumber || ''}*`,
+      d.subject && `Subject: ${d.subject}`,
+      `Date: ${shortDate(bill.invoiceDate)}${valid ? `   ·   Valid till: ${valid}` : ''}`,
+      `Total: ${fmt(total)}`,
+    ].filter(Boolean).join('\n');
+  }
   const paidFromList = (bill.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
   const paid = paidFromList > 0 ? paidFromList : (Number(bill.paidAmount) || 0);
   const balance = amountDue(bill) - paid;

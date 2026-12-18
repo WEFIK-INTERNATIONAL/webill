@@ -10,6 +10,9 @@ import { withClientTds, tdsEntryAllowed } from '../utils/tdsTcs';
 import { prepareEInvoices, parseIrpResponse, matchIrnEntries, downloadJson, einvoiceFileName } from '../utils/einvoice';
 import { EInvoiceReport } from './EInvoiceModal';
 import { downloadBlob, openWhatsAppShare, invoiceShareMessage, sendPdfOnWhatsApp } from '../utils/share';
+// v1.10.90 - quotation statuses (a draft downloaded or shared is sent).
+import { setQuoteStatus } from '../store';
+import { quoteStatusOf } from '../utils';
 // v1.10.86 - the single-invoice PDF moved to utils/billPdf.js (Clients uses it too).
 import { addCanvasAsA4Pages, safeBreaks, billPdfBlob, billPdfName } from '../utils/billPdf';
 import PageHeader, { BarButton } from './PageHeader';
@@ -1380,6 +1383,11 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
       }
       window.__fgsbBulkAbort = false;
       let ok = 0;
+      // v1.10.90 - in one merged file a quotation stays real text: invoices
+      // are drawn into `doc` as before (their pages noted), quotations made
+      // on their own, and pdf-lib puts them together in the order chosen.
+      const parts = [];
+      let drawn = 0;
       for (let i = 0; i < sel.length; i++) {
         if (window.__fgsbBulkAbort) break;
         const bill = sel[i];
@@ -1397,6 +1405,10 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             files[name] = new Uint8Array(await (await billPdfBlob(bill)).arrayBuffer());
             ok++;
           } catch { /* skip broken bill silently */ }
+          continue;
+        }
+        if (bill.invoiceType === 'quotation') {
+          try { parts.push({ quote: new Uint8Array(await (await billPdfBlob(bill)).arrayBuffer()) }); ok++; } catch { /* skip broken bill silently */ }
           continue;
         }
         await new Promise((resolve) => {
@@ -1417,7 +1429,10 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
             onclone: (_doc, el) => singleTableLines(el),
           });
           const breaks = safeBreaks(container.firstElementChild || container, canvas);
-          addCanvasAsA4Pages(doc, canvas, ok > 0, breaks);
+          const first = drawn > 0 ? doc.getNumberOfPages() + 1 : 1;
+          addCanvasAsA4Pages(doc, canvas, drawn > 0, breaks);
+          parts.push({ from: first, to: doc.getNumberOfPages() });
+          drawn++;
           ok++;
         } catch { /* skip broken bill silently */ }
         // Yield to the event loop between invoices so the browser can
@@ -1438,8 +1453,18 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
         a.href = url; a.download = `invoices-${ok}-${localToday()}.zip`;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
+      } else if (parts.some((p) => p.quote)) {
+        const { PDFDocument } = await import('pdf-lib');
+        const out = await PDFDocument.create();
+        const drawnDoc = drawn ? await PDFDocument.load(doc.output('arraybuffer')) : null;
+        for (const part of parts) {
+          const src = part.quote ? await PDFDocument.load(part.quote, { updateMetadata: false }) : drawnDoc;
+          const idx = part.quote ? src.getPageIndices() : Array.from({ length: part.to - part.from + 1 }, (_, k) => part.from - 1 + k);
+          for (const page of await out.copyPages(src, idx)) out.addPage(page);
+        }
+        downloadBlob(new Blob([await out.save()], { type: 'application/pdf' }), `webill-invoices-${ok}-${localToday()}.pdf`);
       } else {
-        doc.save(`freegstbill-invoices-${ok}-${localToday()}.pdf`);
+        doc.save(`webill-invoices-${ok}-${localToday()}.pdf`);
       }
       toast(`Exported ${ok} of ${sel.length} invoices`, 'success');
     } catch (e) {
@@ -1487,9 +1512,20 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   // v1.10.86 - the PDF goes along: copied to the clipboard on the PC (Ctrl+V in
   // the chat), the Share sheet on a phone (utils/share.js sendPdfOnWhatsApp).
   // v1.10.81 (#117) - the client's saved number is used.
+  // v1.10.90 - a draft quotation downloaded or shared is sent now.
+  const markQuoteSent = (bill) => {
+    if (bill.invoiceType !== 'quotation' || quoteStatusOf(bill, localToday()) !== 'draft') return;
+    setQuoteStatus(bill.id, 'sent')
+      .then(() => setBills((prev) => prev.map((b) => (b.id === bill.id ? { ...b, quoteStatus: 'sent' } : b))))
+      .catch(() => {});
+  };
   const shareWhatsApp = (bill) => sendPdfOnWhatsApp({
     phone: getClientPhone(bill), toast,
-    prepare: async () => ({ blob: await billPdfBlob(bill), fileName: billPdfName(bill), message: buildShareMessage(bill) }),
+    prepare: async () => {
+      const blob = await billPdfBlob(bill);
+      markQuoteSent(bill);
+      return { blob, fileName: billPdfName(bill), message: buildShareMessage(bill) };
+    },
   });
 
   // v1.10.89 - one invoice as its own PDF: the row's menu, and the bar when one row is ticked.
@@ -1497,6 +1533,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
     setBulkBusy(true);
     try {
       downloadBlob(await billPdfBlob(bill), billPdfName(bill));
+      markQuoteSent(bill);
       toast(`${bill.invoiceNumber} downloaded`, 'success');
     } catch (err) {
       console.error('Invoice download failed:', err);
@@ -1508,7 +1545,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
   const shareEmail = (bill) => {
     // v1.10.24 — same rich payment status as the WhatsApp share (strip
     // markdown asterisks since mailto: doesn't render them).
-    const subject = `Invoice ${bill.invoiceNumber} - ${formatCurrency(bill.totalAmount, bill.currency)}`;
+    const subject = `${bill.invoiceType === 'quotation' ? 'Quotation' : 'Invoice'} ${bill.invoiceNumber} - ${formatCurrency(bill.totalAmount, bill.currency)}`;
     const richBody = buildShareMessage(bill).replace(/\*/g, '');
     const body = `Dear ${bill.clientName},\n\n${richBody}\n\nRegards`;
     // v1.10.74 - fill in the client's email (from the invoice, else the saved
@@ -2254,6 +2291,7 @@ export default function Dashboard({ onNew, onEdit, onPrint, onDuplicate, onConve
           onClose={() => setViewBill(null)}
           onPrint={() => onPrint(viewBill)}
           onDownloadPdf={() => downloadBill(viewBill)}
+          quote={viewBill.invoiceType === 'quotation' ? viewBill : null}
           cancelled={isCancelledBill(viewBill)}
           einvoice={viewBill.einvoice}
           profile={viewBill.data.profile}

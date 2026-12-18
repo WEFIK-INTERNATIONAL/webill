@@ -49,5 +49,24 @@ ok(!invoiceShareMessage(bill, profile).includes('Total due'), 'no earlier dues: 
 const paidEarlier = invoiceShareMessage({ ...bill, status: 'paid', payments: [{ amount: 1180 }] }, profile, 400);
 ok(/Total due from you: .*400\.00/.test(paidEarlier) && paidEarlier.includes('Pay by UPI'), 'this one paid, earlier ones not: total and UPI still shown', paidEarlier);
 
+// v1.10.90 - a quotation: its number, subject, valid till and total; never
+// an amount due, a payment status or a UPI ID (nothing is owed yet).
+{
+  const quote = {
+    invoiceNumber: 'WFK/QT/26-27/001', invoiceType: 'quotation', invoiceDate: '2026-12-10', clientName: 'Asha Design Studio',
+    totalAmount: 69030, status: 'unpaid', quoteStatus: 'sent',
+    data: { details: { validUntil: '2027-01-01', subject: 'Website design and build' }, invoiceOptions: {} },
+  };
+  const msg = invoiceShareMessage(quote, profile);
+  ok(msg.includes('Quotation: *WFK/QT/26-27/001*'), 'quotation: its number', msg);
+  ok(msg.includes('Subject: Website design and build'), 'quotation: its subject', msg);
+  ok(/Valid till: 01 Jan 2027/.test(msg), 'quotation: valid till', msg);
+  ok(msg.includes('Total: ₹69,030.00'), 'quotation: total', msg);
+  ok(!/Invoice|Amount due|UNPAID|Status:|UPI|Due:/.test(msg), 'quotation: no invoice or payment wording', msg);
+  // An old quotation: its due date is its valid till.
+  const old = { ...quote, data: { details: { dueDate: '2026-12-20' }, invoiceOptions: {} } };
+  ok(/Valid till: 20 Dec 2026/.test(invoiceShareMessage(old, profile)), 'old quotation: due date as valid till', invoiceShareMessage(old, profile));
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

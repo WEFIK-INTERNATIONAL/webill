@@ -3,6 +3,7 @@
 // account's WhatsApp button sends the same PDF). The A4 page helpers moved
 // with it; Dashboard's Bulk PDF imports them from here.
 import { INVOICE_TYPES, getPaperSize } from '../utils';
+import { quotationPdfName } from './quote/pdf.js';
 import { singleTableLines } from './invoiceFit';
 
 // v1.10.79 - put a captured invoice on A4 pages. It used to be drawn into one
@@ -50,6 +51,12 @@ export function safeBreaks(el, canvas) {
 }
 
 export async function billPdfBlob(bill) {
+  // v1.10.90 - a quotation is its own real-text PDF (utils/quote), the same
+  // file the editor and the Quotations list make.
+  if (bill.invoiceType === 'quotation') {
+    const { quotationPdfBlob } = await import('./quote/file.js');
+    return quotationPdfBlob(bill, bill.data?.profile || {});
+  }
   const data = bill.data || {};
   const { jsPDF } = await import('jspdf');
   const html2canvas = (await import('./invoiceCanvas')).default;
@@ -93,6 +100,7 @@ export async function billPdfBlob(bill) {
 
 // "Tax Invoice INV-2026-27-0012.pdf": the name the client sees in the chat.
 export function billPdfName(bill) {
+  if (bill.invoiceType === 'quotation') return quotationPdfName(bill);
   const label = INVOICE_TYPES[bill.invoiceType || 'tax-invoice']?.label || 'Invoice';
   return `${label} ${String(bill.invoiceNumber || '').replace(/[\\/:*?"<>|]+/g, '-')}.pdf`;
 }
