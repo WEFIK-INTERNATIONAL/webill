@@ -12,6 +12,8 @@ export const MARGIN = { side: 16 * MM, top: 14 * MM, footer: 16 * MM };
 const LEFT = MARGIN.side;
 const RIGHT = A4.w - MARGIN.side;
 const CW = RIGHT - LEFT;
+// Content stops here; the closing line may use the 14 pt below (never a page of its own).
+const BOTTOM = A4.h - MARGIN.footer - 14;
 const ASC = 0.93; // where the baseline sits below the top of a line, per point of size
 const WHITE = '#FFFFFF';
 
@@ -75,6 +77,104 @@ export const layoutQuotation = (view, fonts) => {
     for (const l of ls) { text(x + PAD, ty, l.t, l.size, { weight: l.weight, color: l.color, tag: 'card' }); ty += l.lh; }
   });
   y += cardH + 16;
+
+  // ---- Items table ----
+  // A row never leaves its name alone at the foot of a page: the name and
+  // two lines of its description move together. A longer description goes
+  // on over the page, under the table head again and "<name> (continued)".
+  const cols = [
+    { key: 'n', label: '#', w: 22 },
+    { key: 'name', label: 'Item & description', w: 0 },
+    ...(view.columns.hsn ? [{ key: 'hsn', label: 'HSN/SAC', w: 52 }] : []),
+    { key: 'qty', label: 'Qty', w: 54, right: true },
+    { key: 'rate', label: 'Rate', w: 68, right: true },
+    ...(view.columns.disc ? [{ key: 'discount', label: 'Disc.', w: 58, right: true }] : []),
+    ...(view.columns.gst ? [{ key: 'gstRate', label: 'GST %', w: 42, right: true }] : []),
+    { key: 'amount', label: 'Amount', w: 76, right: true },
+  ];
+  cols[1].w = CW - cols.reduce((s, col) => s + col.w, 0);
+  let cx = LEFT;
+  for (const col of cols) { col.x = cx; cx += col.w; }
+  const CELL = 6;
+  const descX = cols[1].x + CELL;
+  const descW = cols[1].w - 2 * CELL;
+  const HEAD_H = 20;
+  const TITLE = { size: 9.5, lh: 13.5 };
+  const DESC = { size: 9, lh: 12.6 };
+  const ROW_PAD = 7;
+
+  const tableHead = () => {
+    page.ops.push({ t: 'rect', x: LEFT, y, w: CW, h: HEAD_H, fill: c.brand, r: 3, tag: 'table-head' });
+    for (const col of cols) {
+      const opts = { weight: 'semibold', color: WHITE, tag: 'table-head' };
+      if (col.right) textRight(col.x + col.w - CELL, y + 5.5, col.label, 8.5, opts);
+      else text(col.x + CELL, y + 5.5, col.label, 8.5, opts);
+    }
+    y += HEAD_H;
+  };
+  const descLinesOf = (desc) => desc.flatMap((line) => {
+    const indent = line.level === 0 ? 0 : line.level === 1 ? 11 : 24;
+    const wrapped = wrapRuns(line.runs, descW - indent, DESC.size, fonts);
+    return wrapped.map((runs, i) => ({ runs, indent, bullet: i === 0 && line.level ? (line.level === 1 ? '•' : '–') : '' }));
+  });
+
+  tableHead();
+  view.items.forEach((item, idx) => {
+    const n = idx + 1;
+    const titleLines = wrap(item.name, descW, TITLE.size, 'semibold');
+    const desc = descLinesOf(item.desc);
+    const descGap = desc.length ? 3 : 0;
+    const need = ROW_PAD + titleLines.length * TITLE.lh + descGap + Math.min(2, desc.length) * DESC.lh + ROW_PAD;
+    if (y + need > BOTTOM) { newPage(); tableHead(); }
+    let segTop = y;
+    let segAt = page.ops.length;
+    const closeSegment = () => {
+      if (n % 2 === 0) page.ops.splice(segAt, 0, { t: 'rect', x: LEFT, y: segTop, w: CW, h: y - segTop, fill: c.tint, tag: 'row-bg', row: n });
+      page.ops.push({ t: 'line', x1: LEFT, y1: y, x2: RIGHT, y2: y, color: c.rule, width: 0.6, tag: 'row-rule', row: n });
+    };
+    y += ROW_PAD;
+    for (const col of cols) {
+      if (col.key === 'name') continue;
+      const v = col.key === 'n' ? `${n}.` : String(item[col.key] ?? '');
+      if (!v) continue;
+      const opts = { tag: col.key === 'n' ? 'row-no' : 'row-cell' };
+      if (col.right) textRight(col.x + col.w - CELL, y, v, TITLE.size, opts);
+      else text(col.x + CELL, y, v, TITLE.size, opts);
+      page.ops[page.ops.length - 1].row = n;
+    }
+    for (const t of titleLines) {
+      text(descX, y, t, TITLE.size, { weight: 'semibold', tag: 'row-title' });
+      page.ops[page.ops.length - 1].row = n;
+      y += TITLE.lh;
+    }
+    y += descGap;
+    for (const dl of desc) {
+      if (y + DESC.lh + ROW_PAD > BOTTOM) {
+        y += ROW_PAD;
+        closeSegment();
+        newPage();
+        tableHead();
+        segTop = y;
+        segAt = page.ops.length;
+        y += ROW_PAD;
+        text(descX, y, `${item.name} (continued)`, DESC.size, { weight: 'semibold', color: c.muted, tag: 'row-continued' });
+        page.ops[page.ops.length - 1].row = n;
+        y += TITLE.lh;
+      }
+      if (dl.bullet) {
+        text(descX + dl.indent - 9, y, dl.bullet, DESC.size, { color: c.brand, tag: 'row-bullet' });
+        page.ops[page.ops.length - 1].row = n;
+      }
+      for (const r of dl.runs) {
+        text(descX + dl.indent + r.x, y, r.text, DESC.size, { weight: r.bold ? 'semibold' : 'regular', tag: 'row-desc' });
+        page.ops[page.ops.length - 1].row = n;
+      }
+      y += DESC.lh;
+    }
+    y += ROW_PAD;
+    closeSegment();
+  });
+  y += 12;
 
   // ---- Footer on every page ----
   const n = pages.length;

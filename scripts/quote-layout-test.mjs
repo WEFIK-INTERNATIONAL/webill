@@ -7,7 +7,7 @@ import { openQuoteFonts } from '../src/utils/quote/text.js';
 import { quoteView } from '../src/utils/quote/model.js';
 import { layoutQuotation, A4, MARGIN } from '../src/utils/quote/layout.js';
 import { INVOICE_LINE } from '../src/brand.js';
-import { readFontBytes, demoBusiness, demoQuote, pngDataUrl } from './lib/quote-fixture.mjs';
+import { readFontBytes, demoBusiness, demoQuote, longQuote, pngDataUrl } from './lib/quote-fixture.mjs';
 
 const fonts = openQuoteFonts(readFontBytes());
 const TODAY = '2026-12-17';
@@ -86,6 +86,64 @@ const allTexts = (layout) => layout.pages.flatMap((p) => texts(p));
   const title = (biz) => lay(demoQuote(), biz).pages[0].ops.find((o) => o.tag === 'title').color;
   assert.equal(title(demoBusiness()), '#702BC5');
   assert.equal(title(demoBusiness({ quotation: { colour: '#0E7C66' } })), '#0E7C66');
+}
+
+// ---- Task 4: the items table and its page breaks ----
+const head = (page) => texts(page, 'table-head');
+const rowOps = (page) => page.ops.filter((o) => ['row-title', 'row-desc', 'row-continued'].includes(o.tag));
+{
+  // Columns follow what the quotation has.
+  assert.deepEqual(head(lay(demoQuote()).pages[0]), ['#', 'Item & description', 'HSN/SAC', 'Qty', 'Rate', 'GST %', 'Amount']);
+  assert.deepEqual(head(lay(demoQuote({ data: { invoiceOptions: { showGST: false } } })).pages[0]), ['#', 'Item & description', 'Qty', 'Rate', 'Amount']);
+  const withDisc = demoQuote();
+  withDisc.data.items[1] = { ...withDisc.data.items[1], discount: 10 };
+  assert.deepEqual(head(lay(withDisc).pages[0]), ['#', 'Item & description', 'HSN/SAC', 'Qty', 'Rate', 'Disc.', 'GST %', 'Amount']);
+  // Amounts with the rupee sign and two decimals; quantities with their unit.
+  const cells = texts(lay(demoQuote()).pages[0], 'row-cell');
+  for (const t of ['₹45,000.00', '₹7,500.00', '₹6,000.00', '5 Pages', '18%', '998314']) assert.ok(cells.includes(t), `cell ${t}: ${JSON.stringify(cells)}`);
+  // Item names, and the description's bullets and bold.
+  const p1 = lay(demoQuote()).pages[0];
+  assert.deepEqual(texts(p1, 'row-title'), ['Website design and build', 'Content writing', 'One year of hosting']);
+  const desc = p1.ops.filter((o) => o.tag === 'row-desc');
+  assert.ok(desc.some((o) => o.text === 'Two rounds' && o.weight === 'semibold'), 'bold words print semibold');
+  assert.ok(desc.some((o) => o.text.startsWith('Home, about')), 'bullet text');
+  assert.equal(p1.ops.filter((o) => o.tag === 'row-bullet' && o.row === 1).length, 2, 'two bullets on the first item');
+  // Every second row is shaded.
+  assert.deepEqual([...new Set(p1.ops.filter((o) => o.tag === 'row-bg').map((o) => o.row))], [2]);
+}
+{
+  const L = lay(longQuote());
+  assert.ok(L.pages.length >= 2, `long quotation: ${L.pages.length} pages`);
+  const descCount = {};
+  for (const o of L.pages.flatMap((p) => p.ops)) if (o.tag === 'row-desc') descCount[o.row] = (descCount[o.row] || 0) + 1;
+  L.pages.forEach((p, i) => {
+    const ops = rowOps(p);
+    if (!ops.length) return;
+    const headOp = p.ops.find((o) => o.tag === 'table-head' && o.t === 'rect');
+    assert.ok(headOp && headOp.y < Math.min(...ops.map((o) => o.y)), `page ${i + 1}: the table head is above its rows`);
+    const last = ops[ops.length - 1];
+    assert.ok(last.tag !== 'row-title' || (descCount[last.row] || 0) < 2, `page ${i + 1} does not end on a lone item name`);
+  });
+  // A description that goes on to the next page says so.
+  for (let i = 1; i < L.pages.length; i++) {
+    const prev = rowOps(L.pages[i - 1]);
+    const cur = rowOps(L.pages[i]);
+    if (!prev.length || !cur.length) continue;
+    const carried = prev[prev.length - 1].row === cur[0].row;
+    if (carried) assert.equal(cur[0].tag, 'row-continued', `page ${i + 1} starts with (continued)`);
+    if (carried) assert.ok(cur[0].text.endsWith(' (continued)'));
+  }
+}
+{
+  // One description longer than a page: every line once, in order.
+  const giant = demoQuote({ data: { items: [{ name: 'Large job', description: Array.from({ length: 120 }, (_, i) => `- Line ${i + 1}`).join('\n'), quantity: 1, rate: 1000, taxPercent: 18, hsn: '998314' }] } });
+  const L = lay(giant);
+  assert.ok(L.pages.length >= 3, `giant description: ${L.pages.length} pages`);
+  const lines = L.pages.flatMap((p) => p.ops).filter((o) => o.tag === 'row-desc').map((o) => o.text);
+  assert.deepEqual(lines, Array.from({ length: 120 }, (_, i) => `Line ${i + 1}`));
+  for (const p of L.pages.slice(1)) assert.equal(rowOps(p)[0].tag, 'row-continued');
+  // Nothing runs into the footer.
+  for (const p of L.pages) for (const o of p.ops) if (o.t === 'text' && !['footer', 'page-no', 'made-with', 'closing'].includes(o.tag)) assert.ok(o.y < A4.h - MARGIN.footer, `${o.text} above the footer`);
 }
 
 console.log('quote-layout-test: all passed');
