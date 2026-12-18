@@ -139,14 +139,25 @@ This is free for up to 50 people. With it, a stranger never sees the WEBILL sign
 
 Opening the address now first asks for an email and sends a 6-digit code. Then comes WEBILL's own sign-in.
 
-## 6. Backups
+## 6. Quotation numbers (once)
+
+Sign in, then open **Settings**, the **Invoices** tab, and the **Quotations** box:
+
+1. **Prefix:** `WFK/QT`
+2. **Year in the number:** the short year (`26-27`)
+3. **Separator:** `/` and **Digits:** `3`
+4. Click **Save quotation settings**. **Next quotation** now reads `WFK/QT/26-27/001`.
+
+The setting is kept on the server with the books, so every team member's quotations follow the same series. Each quotation keeps its number once saved, and numbering starts again at 001 every April.
+
+## 7. Backups
 
 - **On the server:** the app keeps a daily backup of the books on the server's disk, as the desktop app does.
 - **Off the server (do one of these):**
   - **In the app:** Settings, then Backups, then the Google Drive backup. If you use your own Google client ID for it, add `https://app.webill.wefik.in` to that client's **Authorized JavaScript origins** in Google Cloud, under **APIs & Services** and then **Credentials**.
   - **Or, once a month:** Settings, then Backups, then export everything, and keep the file on a WEFIK computer.
 
-## 7. Updating, changing the password, problems
+## 8. Updating, changing the password, problems
 
 **Update to the latest code.** This signs everyone out, so save open work first:
 

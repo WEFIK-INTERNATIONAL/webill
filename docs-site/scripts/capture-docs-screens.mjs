@@ -122,6 +122,50 @@ try {
   await page.screenshot({ path: path.join(OUT, 'invoice-lut-export.png'), clip: { x: box.x, y: box.y, width: box.width, height: decl.y + decl.height + 16 - box.y } });
   console.log('  invoice-lut-export.png');
   await page.context().close();
+
+  // v1.10.90 - quotations: the Quotations list (three made-up quotations in
+  // three statuses) and the first page of one, as its PDF draws it.
+  {
+    const all = await (await fetch(`${demo.APP}/api/bills`)).json();
+    const byNo = (n) => all.find((b) => b.invoiceNumber === n);
+    const stand = { name: 'Laptop stand', description: 'Adjustable aluminium stand for every desk.\n- Fits 11 to 17 inch laptops\n- Folds flat for storage\n-- Carry pouch included\n- **Two year** warranty', hsn: '8473', quantity: 10, unit: 'Pcs', rate: 1800, taxPercent: 18, discount: 0 };
+    const cable = { name: 'USB-C cable', description: '- 1 metre, braided\n- Charges and carries data', hsn: '8544', quantity: 10, unit: 'Pcs', rate: 450, taxPercent: 18, discount: 0 };
+    const quotes = [
+      { n: 'KT/QT/26-27/001', from: 'KT/26-27/012', date: '2026-10-05', until: '2026-10-20', status: 'accepted', subject: 'Billing counter set-up' },
+      { n: 'KT/QT/26-27/002', from: 'KT/26-27/011', date: '2026-10-14', until: '2026-10-29', status: 'sent', subject: 'Office laptop stands and cables', items: [stand, cable] },
+      { n: 'KT/QT/26-27/003', from: 'KT/26-27/008', date: '2026-10-19', until: '2026-11-03', status: 'draft', subject: 'Second office: stands and cabling', items: [{ ...stand, quantity: 4 }, { ...cable, quantity: 4 }] },
+    ];
+    for (const q of quotes) {
+      const src = byNo(q.from);
+      if (!src?.data) throw new Error(`demo bill ${q.from} not found`);
+      const items = q.items || src.data.items;
+      const details = { ...src.data.details, invoiceNumber: q.n, invoiceDate: q.date, validUntil: q.until, subject: q.subject, dueDate: undefined };
+      const totals = computeInvoiceTotals({ ...src.data, items, details, showGST: true });
+      const terms = '<ol><li>Prices are valid until the date above.</li><li>Half the amount is paid with the order, the rest on delivery.</li><li>Delivery within ten working days of the order.</li></ol>';
+      const bill = {
+        ...src, id: q.n, invoiceNumber: q.n, invoiceType: 'quotation', invoiceDate: q.date, quoteStatus: q.status, status: 'unpaid', payments: [], paidAmount: 0,
+        totalAmount: totals.total, data: { ...src.data, invoiceType: 'quotation', items, details, totals, customTerms: terms },
+      };
+      delete bill.cancelledAt;
+      const res = await fetch(`${demo.APP}/api/bills`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: demo.APP }, body: JSON.stringify(bill) });
+      if (!res.ok) throw new Error(`saving ${q.n} failed: ${res.status}`);
+    }
+    page = await demo.newPage({ height: 1600 });
+    await page.locator('.sidebar, nav').getByText('Quotations', { exact: true }).first().click();
+    await page.waitForSelector('[data-testid="quotations-view"] tr[data-quote]');
+    await sleep(900);
+    await page.setViewportSize({ width: 1366, height: 800 });
+    await sleep(400);
+    await shot(page, 'app-quotations');
+    await page.setViewportSize({ width: 1366, height: 1600 });
+    await page.getByRole('button', { name: 'Open KT/QT/26-27/002' }).click();
+    const first = page.locator('.quote-page').first();
+    await first.waitFor();
+    await sleep(1200);
+    await first.screenshot({ path: path.join(OUT, 'quotation-pdf.png') });
+    console.log('  quotation-pdf.png');
+    await page.context().close();
+  }
 } finally {
   await demo.stop();
 }

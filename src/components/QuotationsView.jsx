@@ -82,7 +82,7 @@ export default function QuotationsView({ profile, onNew, onEdit, onDuplicate, on
     { label: 'WhatsApp', icon: MessageCircle, tone: 'green', onClick: () => whatsApp(bill) },
   ];
   const statusSelect = (bill, s) => (
-    <select className="form-input" style={{ padding: '0.25rem 0.4rem', fontSize: '0.82rem', width: 'auto', color: STATUS_TONE[s] }}
+    <select className="form-input" style={{ padding: '0.2rem 0.3rem', fontSize: '0.8rem', width: 'auto', minWidth: 0, color: STATUS_TONE[s] }}
       aria-label={`Status of ${bill.invoiceNumber}`} value={QUOTE_STATUSES.includes(bill.quoteStatus) ? bill.quoteStatus : 'sent'}
       disabled={s === 'converted'} title={s === 'converted' ? `Converted to ${bill.convertedTo}` : 'Change the status'}
       onChange={(e) => changeStatus(bill, e.target.value)}>
@@ -150,15 +150,17 @@ export default function QuotationsView({ profile, onNew, onEdit, onDuplicate, on
                     <td>{quoteDate(bill.invoiceDate)}</td>
                     <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{bill.invoiceNumber}</td>
                     <td>{bill.clientName}</td>
-                    <td style={{ maxWidth: 260 }}>{bill.data?.details?.subject || ''}</td>
+                    <td style={{ maxWidth: 200, minWidth: 120, whiteSpace: 'normal' }}>{bill.data?.details?.subject || ''}</td>
                     <td style={{ whiteSpace: 'nowrap', ...validStyle(bill, s) }}>{quoteDate(quoteValidUntil(bill))}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{money(bill)}</td>
                     <td>{statusSelect(bill, s)}{note(bill, s) && <div className="field-hint" style={{ margin: '0.2rem 0 0', color: STATUS_TONE[s] }}>{note(bill, s)}</div>}</td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
                       <button type="button" className="icon-btn" onClick={() => setViewing(bill)} title="Open" aria-label={`Open ${bill.invoiceNumber}`}><Eye size={15} /></button>
                       <button type="button" className="icon-btn" onClick={() => onEdit(bill)} title="Edit" aria-label={`Edit ${bill.invoiceNumber}`}><Pencil size={15} /></button>
                       <button type="button" className="icon-btn" onClick={() => download(bill)} title="Download PDF" aria-label={`Download PDF of ${bill.invoiceNumber}`}><Download size={15} /></button>
                       <ActionsMenu label={`More actions for ${bill.invoiceNumber}`} items={actions(bill, s)} />
+                      </div>
                     </td>
                   </tr>
                 );

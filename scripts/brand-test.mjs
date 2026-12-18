@@ -110,6 +110,24 @@ test('every jsPDF document is stamped', () => {
   assert.deepEqual(missing, []);
 });
 
+// v1.10.90 - quotations are drawn from their own layout (src/utils/quote):
+// the line is on every page, in the PDF's draw list and on screen, where it
+// carries the mark the brand check reads.
+test('every quotation page carries the line', async () => {
+  const { INVOICE_LINE } = await import('../src/brand.js');
+  const { openQuoteFonts } = await import('../src/utils/quote/text.js');
+  const { quoteView } = await import('../src/utils/quote/model.js');
+  const { layoutQuotation } = await import('../src/utils/quote/layout.js');
+  const { pageToSvg } = await import('../src/utils/quote/svg.js');
+  const { readFontBytes, longQuote, demoBusiness } = await import('./lib/quote-fixture.mjs');
+  const layout = layoutQuotation(quoteView(longQuote(), demoBusiness(), {}), openQuoteFonts(readFontBytes()));
+  assert.ok(layout.pages.length >= 2);
+  for (const page of layout.pages) {
+    assert.deepEqual(page.ops.filter((o) => o.tag === 'made-with').map((o) => o.text), [INVOICE_LINE]);
+    assert.match(pageToSvg(page, layout.size), /<text [^>]*data-webill-line[^>]*>Made with WEBILL/);
+  }
+});
+
 test('invoice preview carries the line in both layouts', () => {
   assert.equal(read('src/components/InvoicePreview.jsx').split('<MadeWithLine />').length - 1, 2);
 });

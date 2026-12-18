@@ -10,6 +10,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - planned for Saturday 19 December 2026 (v1.10.90)
 
 ### Added
+- **Quotations:** their own screen and their own document, for teams that
+  send quotations every day.
+  - **A Quotations screen** (Sales menu): every quotation with its date,
+    number, client, subject, valid till, amount and status; search by number,
+    client or subject; filter by year, dates and status; download, duplicate,
+    convert to an invoice or sales order, and share on WhatsApp from the row.
+  - **Numbers in your own format**, such as WFK/QT/26-27/001 (Settings,
+    Invoices, Quotations). A quotation gets its number when first saved and
+    keeps it for good; numbering starts again every April.
+  - **Statuses:** Draft, Sent, Accepted, Declined, and Expired and Converted
+    worked out for you. A draft becomes Sent when its PDF is saved, printed or
+    shared.
+  - **Valid till and Subject** on every quotation, default terms and colour in
+    Settings, and bullets and bold in item descriptions.
+  - **A new quotation document:** real text, not a picture, so it is sharp,
+    searchable and small. Every page has the table heading, the quotation
+    number and "Page 1 of 3"; long descriptions carry on over the page
+    instead of being cut. The preview on screen is the PDF.
+  - Every way of getting a quotation's PDF (editor, Quotations list,
+    Dashboard, WhatsApp, one merged PDF) gives this same file. An invoice made
+    from a quotation says which one.
 - **WEFIK team web copy:** the app can now run on a server and be used from any
   browser, behind a sign-in page. It is on only when the server is given a login
   ID, a password (at least 12 characters) and its web address. Then every page

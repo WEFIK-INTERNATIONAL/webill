@@ -239,6 +239,29 @@ try {
     must(/^webill-invoices-2-/.test(f.name), `file name ${f.name}`);
     must(f.pages > editorPages && f.textPages >= editorPages, `pages ${f.pages}, text pages ${f.textPages}, quotation pages ${editorPages}`);
   });
+
+  await check('18. a quotation saved the old way opens, lists and downloads unchanged', async () => {
+    const bills = await api('/api/bills');
+    const base = bills.find((b) => b.invoiceType === 'tax-invoice' && b.data?.items?.length && !b.data?.fromQuotation);
+    const old = {
+      ...base, id: 'QUO/26-27/0001', invoiceNumber: 'QUO/26-27/0001', invoiceType: 'quotation', status: 'unpaid', payments: [], paidAmount: 0,
+      data: { ...base.data, invoiceType: 'quotation', details: { ...base.data.details, invoiceNumber: 'QUO/26-27/0001', dueDate: '2026-11-30', validUntil: undefined } },
+    };
+    delete old.quoteStatus; delete old.convertedTo; delete old.sentAt;
+    const res = await fetch(`${demo.APP}/api/bills`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: demo.APP }, body: JSON.stringify(old) });
+    must(res.ok, `seeded ${res.status}`);
+    const before = JSON.stringify((await api('/api/bills')).find((b) => b.id === 'QUO/26-27/0001'));
+    await openQuotations();
+    const row = await page.locator('tr[data-quote="QUO/26-27/0001"]').innerText();
+    must(row.includes('30 Nov 2026'), `valid till from its due date: ${row}`);
+    must(await page.inputValue('tr[data-quote="QUO/26-27/0001"] select') === 'sent', 'counts as sent');
+    await page.getByRole('button', { name: 'Edit QUO/26-27/0001' }).click();
+    await sleep(1500);
+    must(await page.inputValue('[data-testid="invoice-number"]') === 'QUO/26-27/0001', 'its number is kept');
+    must(await page.inputValue('#quote-valid-till') === '2026-11-30', 'valid till is its old due date');
+    await page.waitForSelector('#invoice-preview [data-webill-line]', { timeout: 10000 });
+    must(JSON.stringify((await api('/api/bills')).find((b) => b.id === 'QUO/26-27/0001')) === before, 'its file is unchanged until saved');
+  });
 } catch (e) {
   failed++;
   console.log(`  FAIL the check could not finish: ${e.message}`);

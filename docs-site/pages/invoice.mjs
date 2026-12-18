@@ -746,6 +746,103 @@ export default [
 },
 
 // =============================================================================
+// v1.10.90 - quotations: their own document, numbers, statuses and list.
+{
+  slug: 'quotations',
+  title: 'Quotations',
+  lead: 'Priced offers to your clients: make them, give each a number that never changes, find them again, and send them as a PDF.',
+  body: `
+<p>A quotation tells a client what you will supply and for how much, before they agree. It is not a sale: it never counts in your totals, reports or GST returns, and it moves no stock. When the client agrees, you turn it into a tax invoice with one click.</p>
+<figure><img src="${img('app-quotations.png')}" alt="The Quotations list: a search box, a year and two date filters, status buttons with counts, and a table of quotations with their date, number, client, subject, valid till, amount, status and buttons." loading="lazy"><figcaption>The Quotations list.</figcaption></figure>
+
+<section id="make">
+<h2>Making a quotation</h2>
+<ol>
+  <li>Open ${ui('Quotations')} in the sidebar and click ${ui('New quotation')}. You can also open ${ui('New invoice')} and choose <b>Quotation</b> under <b>Type</b>.</li>
+  <li>Under <b>Quotation for</b>, pick or type the client.</li>
+  <li>Add the items. In an item's description, a line that starts with <code>- </code> prints as a bullet, a line that starts with <code>-- </code> as an indented point under it, and words between <code>**</code> print in bold.</li>
+  <li>Under <b>Quotation details</b>, check the <b>Quotation date</b> and <b>Valid till</b>, and write a <b>Subject</b>, such as "Website design and build".</li>
+  <li>Check the terms and notes at the bottom, then click ${ui('Save')}, ${ui('Save PDF')} or ${ui('Print')}.</li>
+</ol>
+<div class="table-wrap"><table>
+  <tr><th>Field</th><th>What it does</th></tr>
+  <tr><td><b>Quotation number</b></td><td>Filled in for you, and given for good the first time the quotation is saved. See <a href="#numbers">Quotation numbers</a>.</td></tr>
+  <tr><td><b>Quotation date</b></td><td>The date on the quotation. Its financial year is the one in the number.</td></tr>
+  <tr><td><b>Valid till</b></td><td>The last day the prices hold. A new quotation is valid for the number of days set in <a href="settings.html#quotations">Settings, Quotations</a> (15 unless you change it), and the date follows the quotation date until you set it yourself. The 7, 15 and 30 days buttons set it in one click.</td></tr>
+  <tr><td><b>Subject</b></td><td>One line saying what the quotation is for. It prints under the number and you can search for it.</td></tr>
+  <tr><td><b>Status</b></td><td>Shown once the quotation is saved. See <a href="#status">Statuses</a>.</td></tr>
+</table></div>
+<p><strong>Terms.</strong> A new quotation starts with the default terms from <a href="settings.html#quotations">Settings, Quotations</a>. Change them on the quotation as you like: they print numbered, one term per line.</p>
+</section>
+
+<section id="numbers">
+<h2>Quotation numbers</h2>
+<p>Each business sets how its quotation numbers look in <a href="settings.html#quotations">Settings, Quotations</a>, for example <b>WFK/QT/26-27/001</b>: a prefix, the financial year and a running number. The setting is kept on the server with your books, so everyone using the books gets numbers in the same series.</p>
+<ul>
+  <li><b>Given on first save.</b> A new quotation shows the next number, and it is reserved when you first save. Two people saving at the same moment never get the same number.</li>
+  <li><b>Never changes.</b> Once saved, the number box is locked and the quotation keeps its number for good, however often you edit it. To make another quotation like it, use <a href="#convert">Duplicate</a>: the copy gets the next number.</li>
+  <li><b>Every April.</b> With the year in the number, numbering starts again at 001 each financial year. The year is the quotation date's, so a quotation dated 31 March counts in the old year even if you save it on 2 April.</li>
+  <li><b>Older quotations</b> keep the numbers they have, such as QUO/2026-27/0001.</li>
+</ul>
+</section>
+
+<section id="document">
+<h2>The quotation PDF</h2>
+<figure><img src="${img('quotation-pdf.png')}" alt="The first page of a quotation: the title Quotation with its number, date, valid till and subject, the business logo at the top right, Quotation From and Quotation For boxes, a purple table of items with descriptions, the totals, and the footer." loading="lazy" style="max-width:min(600px,100%)"><figcaption>The first page of a quotation.</figcaption></figure>
+<p>A quotation has its own design, in the colour set in <a href="settings.html#quotations">Settings, Quotations</a>. The logo, signature and bank account come from <a href="settings.html#company-details">your business details</a>. The preview on the right of the quotation screen is drawn the same way as the PDF, so what you see is the file you send.</p>
+<ul>
+  <li><b>Real text.</b> The text in the PDF can be selected and searched, stays sharp when zoomed, and keeps the file small.</li>
+  <li><b>Every page</b> has a footer with the quotation number, date, client and "Page 1 of 3". On long quotations the table heading is repeated at the top of each page.</li>
+  <li><b>Long descriptions</b> never leave an item's name alone at the bottom of a page. A description that does not fit carries on over the page under the item's name and "(continued)".</li>
+  <li><b>Payment details</b> print as text when the business has a bank account. A quotation has no QR code to pay: nothing is owed yet.</li>
+  <li><b>The same file everywhere.</b> Save PDF, Print and WhatsApp on the quotation, Download PDF in the Quotations list and on the Dashboard, and one merged PDF all give the same quotation PDF.</li>
+</ul>
+</section>
+
+<section id="list">
+<h2>The Quotations list</h2>
+<p>Open ${ui('Quotations')} in the sidebar. Every quotation of the business you are working in is listed, newest first.</p>
+<div class="table-wrap"><table>
+  <tr><th>Column</th><th>What it shows</th></tr>
+  <tr><td><b>Date</b></td><td>The quotation date.</td></tr>
+  <tr><td><b>Number</b></td><td>Its quotation number.</td></tr>
+  <tr><td><b>Client</b> and <b>Subject</b></td><td>Who it is for and what it is for.</td></tr>
+  <tr><td><b>Valid till</b></td><td>In red once the date has passed, in amber in the last three days.</td></tr>
+  <tr><td><b>Amount</b></td><td>The quotation total.</td></tr>
+  <tr><td><b>Status</b></td><td>Change it right there. See <a href="#status">Statuses</a>.</td></tr>
+  <tr><td><b>Buttons</b></td><td>The eye opens the quotation as it prints, the pencil edits it, the arrow downloads its PDF. The ${ui('⋯')} button has Duplicate, Convert to Tax Invoice, Make sales order and WhatsApp.</td></tr>
+</table></div>
+<p><strong>Finding a quotation.</strong> Type in the search box: a quotation number (with or without its slashes, so <b>26-27/007</b> and <b>007</b> both work), a client's name, phone or GSTIN, or words from the subject. Pick a financial year or a from and to date to see one period. The status buttons above the list show only the quotations in that status, with how many there are.</p>
+<p>Quotations are also in the Dashboard's invoice list under <b>All Types</b>, where you can email or delete them.</p>
+</section>
+
+<section id="status">
+<h2>Statuses</h2>
+<div class="table-wrap"><table>
+  <tr><th>Status</th><th>Means</th><th>How it is set</th></tr>
+  <tr><td><b>Draft</b></td><td>Not sent to the client yet.</td><td>A new quotation, until you save its PDF, print it or share it.</td></tr>
+  <tr><td><b>Sent</b></td><td>The client has it.</td><td>By itself when you save the PDF, print or share a draft, or by you. Quotations made before this version count as sent.</td></tr>
+  <tr><td><b>Accepted</b></td><td>The client agreed.</td><td>By you, or by itself when you convert it.</td></tr>
+  <tr><td><b>Declined</b></td><td>The client said no.</td><td>By you.</td></tr>
+  <tr><td><b>Expired</b></td><td>A draft or sent quotation past its valid till date.</td><td>By itself. You can still change the status, for example to Accepted.</td></tr>
+  <tr><td><b>Converted</b></td><td>Made into a tax invoice or sales order.</td><td>By itself. A converted quotation is read-only.</td></tr>
+</table></div>
+<p>Change a status in the Quotations list, or in the <b>Status</b> box on the quotation. Only the status changes: nothing else on the quotation is touched.</p>
+</section>
+
+<section id="convert">
+<h2>Converting and reusing</h2>
+<ul>
+  <li><b>Convert to Tax Invoice</b> (the Quotations list's ${ui('⋯')} button, or the Dashboard) opens a new tax invoice with everything from the quotation. Saving it marks the quotation Converted and Accepted, and the invoice shows "Made from quotation" with its number.</li>
+  <li><b>Make sales order</b> does the same for a sales order, when sales orders are switched on.</li>
+  <li><b>Duplicate</b> opens a copy to change and send to someone else: it gets the next quotation number, today's date, a fresh valid till date, and starts as a Draft.</li>
+</ul>
+<div class="note tip"><strong>Something wrong?</strong><p>The numbers do not follow your format: check the prefix in <a href="settings.html#quotations">Settings, Quotations</a> and save it there. The preview says the quotation font could not be loaded: reload the page. The total in words is missing: it is written in words for rupee quotations only.</p></div>
+</section>
+`,
+},
+
+// =============================================================================
 {
   slug: 'invoice-options',
   title: 'Customise: what prints and how',

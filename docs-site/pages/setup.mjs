@@ -255,6 +255,21 @@ export default [
 <p>Its invoices then run <code>KS/26-27/0502</code>, <code>0503</code>… whatever the other businesses do. It starts with the short year, so its credit notes, <code>KS-CN/26-27/0001</code>, fit the 16 characters. Its receipts follow its numbering too, and it keeps its numbering when you change its name or add its GSTIN. ${ui('Shared numbering')} puts it back on the shared series after asking; invoices it already made keep their numbers.</p>
 </section>
 
+<section id="quotations">
+<h2>Quotations</h2>
+<p>In ${ui('Settings')}, the ${ui('Invoices')} tab, the <b>Quotations</b> box sets how quotations are numbered and what a new one starts with. It has its own ${ui('Save quotation settings')} button.</p>
+<div class="table-wrap"><table>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td><b>Prefix</b></td><td>The start of every quotation number, such as <b>WFK/QT</b>. Leave it empty to keep the numbers quotations had before.</td></tr>
+  <tr><td><b>Year in the number</b></td><td>None, the full year (2026-27) or the short year (26-27). With a year, numbering starts again at 1 every April.</td></tr>
+  <tr><td><b>Separator</b> and <b>Digits</b></td><td>The character between the parts, and how many digits the running number has (3 gives 001).</td></tr>
+  <tr><td><b>Valid for (days)</b></td><td>How long a new quotation is valid from its date. You can change it on each quotation.</td></tr>
+  <tr><td><b>Colour</b></td><td>The colour of the quotation's title, table heading and total. ${ui('Reset')} goes back to the WEBILL purple.</td></tr>
+  <tr><td><b>Default terms</b></td><td>One term per line. They fill in on every new quotation, where you can change them.</td></tr>
+</table></div>
+<p><b>Next quotation</b> shows the number the next quotation will get. A quotation keeps its number once saved, so changing the format here changes only quotations made after it. See <a href="quotations.html#numbers">Quotation numbers</a>.</p>
+</section>
+
 <section id="number-customize">
 <h3>Customise prefix, separator &amp; padding</h3>
 <p>Click ${ui('⚙ Customise prefix, separator &amp; padding')} under the format to open it. The defaults are fine for most businesses.</p>
