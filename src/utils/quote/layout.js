@@ -174,7 +174,95 @@ export const layoutQuotation = (view, fonts) => {
     y += ROW_PAD;
     closeSegment();
   });
-  y += 12;
+  y += 14;
+
+  // ---- Totals, total in words, payment details, signature: kept together ----
+  const RCOL = 222;
+  const rx = RIGHT - RCOL;
+  const leftW = CW - RCOL - 20;
+  const ROW_H = 15;
+  const GRAND_H = 28;
+  const words = view.words ? wrap(view.words, leftW, 9) : [];
+  const payH = view.payment ? 2 * PAD + 15 + view.payment.length * 12.5 : 0;
+  const leftH = (words.length ? 13 + words.length * 12.6 + 12 : 0) + payH;
+  const sig = view.signature.image ? (() => {
+    const k = Math.min(130 / view.signature.image.w, 42 / view.signature.image.h);
+    return { w: view.signature.image.w * k, h: view.signature.image.h * k };
+  })() : null;
+  const sigH = 14 + (sig ? sig.h + 6 : 32) + 12;
+  const rightH = view.totals.length * ROW_H + 6 + GRAND_H + 16 + sigH;
+  if (y + Math.max(leftH, rightH) > BOTTOM) newPage();
+  const groupTop = y;
+  if (words.length) {
+    text(LEFT, y, 'Total in words', 8, { weight: 'semibold', color: c.muted, tag: 'words' });
+    y += 13;
+    for (const ln of words) { text(LEFT, y, ln, 9, { tag: 'words' }); y += 12.6; }
+    y += 12;
+  }
+  if (view.payment) {
+    page.ops.push({ t: 'rect', x: LEFT, y, w: leftW, h: payH, fill: c.tint, r: 6, tag: 'payment' });
+    let py = y + PAD;
+    text(LEFT + PAD, py, 'Payment details', 9, { weight: 'semibold', color: c.brand, tag: 'payment' });
+    py += 15;
+    for (const [label, value] of view.payment) {
+      text(LEFT + PAD, py, label, 8.5, { color: c.muted, tag: 'payment' });
+      text(LEFT + PAD + 62, py, value, 8.5, { tag: 'payment' });
+      py += 12.5;
+    }
+  }
+  let ry = groupTop;
+  for (const row of view.totals) {
+    text(rx, ry, row.label, 9, { color: c.muted, tag: 'totals' });
+    textRight(RIGHT, ry, row.value, 9, { tag: 'totals' });
+    ry += ROW_H;
+  }
+  ry += 6;
+  page.ops.push({ t: 'rect', x: rx, y: ry, w: RCOL, h: GRAND_H, fill: c.brand, r: 4, tag: 'grand' });
+  text(rx + 10, ry + 8, view.grand.label, 11, { weight: 'semibold', color: WHITE, tag: 'grand' });
+  textRight(RIGHT - 10, ry + 6.5, view.grand.value, 14, { weight: 'bold', color: WHITE, tag: 'grand' });
+  ry += GRAND_H + 16;
+  if (view.signature.forName) textRight(RIGHT, ry, `For ${view.signature.forName}`, 9, { weight: 'semibold', tag: 'signature' });
+  ry += 14;
+  if (sig) {
+    page.ops.push({ t: 'image', x: RIGHT - sig.w, y: ry, w: sig.w, h: sig.h, src: view.signature.image.src, tag: 'signature' });
+    ry += sig.h + 6;
+  } else ry += 32;
+  page.ops.push({ t: 'line', x1: RIGHT - 130, y1: ry - 2, x2: RIGHT, y2: ry - 2, color: c.rule, width: 0.8, tag: 'signature' });
+  textRight(RIGHT, ry, 'Authorised Signatory', 8.5, { color: c.muted, tag: 'signature' });
+  y = groupTop + Math.max(leftH, rightH) + 18;
+
+  // ---- Notes, then numbered terms (a term keeps two lines together) ----
+  const flow = (heading, tag, blocks) => {
+    if (!blocks.length) return;
+    const first = blocks[0].lines;
+    if (y + 19 + Math.min(2, first.length) * DESC.lh > BOTTOM) newPage();
+    text(LEFT, y, heading, 12, { weight: 'semibold', color: c.brand, tag });
+    y += 19;
+    blocks.forEach((b, i) => {
+      if (y + Math.min(2, b.lines.length) * DESC.lh > BOTTOM) newPage();
+      if (b.num) {
+        text(LEFT, y, b.num, 9, { color: c.muted, tag });
+        Object.assign(page.ops[page.ops.length - 1], { term: i + 1, num: true });
+      }
+      for (const ln of b.lines) {
+        if (y + DESC.lh > BOTTOM) newPage();
+        text(LEFT + (b.num ? 20 : 0), y, ln, 9, { tag });
+        if (b.num) page.ops[page.ops.length - 1].term = i + 1;
+        y += DESC.lh;
+      }
+      y += 3;
+    });
+    y += 10;
+  };
+  flow('Notes', 'notes', view.notes.map((t) => ({ lines: wrap(t, CW, 9) })));
+  flow('Terms and Conditions', 'terms', view.terms.map((t, i) => ({ num: `${i + 1}.`, lines: wrap(t, CW - 20, 9) })));
+
+  // ---- The closing line: on the last page, in the space kept above the footer if need be ----
+  if (view.closing) {
+    const size = Math.min(9, (9 * CW) / Math.max(1, width(view.closing, 9)));
+    const lw = width(view.closing, size);
+    text(LEFT + (CW - lw) / 2, Math.min(y, BOTTOM + 1), view.closing, size, { color: c.muted, align: 'center', tag: 'closing' });
+  }
 
   // ---- Footer on every page ----
   const n = pages.length;

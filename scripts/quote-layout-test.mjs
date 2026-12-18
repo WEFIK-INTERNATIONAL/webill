@@ -146,4 +146,68 @@ const rowOps = (page) => page.ops.filter((o) => ['row-title', 'row-desc', 'row-c
   for (const p of L.pages) for (const o of p.ops) if (o.t === 'text' && !['footer', 'page-no', 'made-with', 'closing'].includes(o.tag)) assert.ok(o.y < A4.h - MARGIN.footer, `${o.text} above the footer`);
 }
 
+// ---- Task 5: totals, payment details, signature, notes, terms, closing ----
+const pageOfTag = (L, tag) => L.pages.findIndex((p) => p.ops.some((o) => o.tag === tag));
+{
+  // West Bengal client of a Karnataka business: IGST only.
+  const L = lay(demoQuote());
+  const p = L.pages[pageOfTag(L, 'totals')];
+  const tot = texts(p, 'totals');
+  for (const t of ['Subtotal', '₹58,500.00', 'IGST', '₹10,530.00']) assert.ok(tot.includes(t), `totals have ${t}: ${JSON.stringify(tot)}`);
+  assert.ok(!tot.includes('CGST') && !tot.includes('Discount'), 'no CGST, no zero discount');
+  assert.deepEqual(texts(p, 'grand'), ['Total (INR)', '₹69,030.00']);
+  assert.equal(p.ops.find((o) => o.tag === 'grand' && o.t === 'rect').fill, '#702BC5');
+  assert.deepEqual(texts(p, 'words'), ['Total in words', 'Sixty Nine Thousand and Thirty Rupees Only']);
+  // Kept together on one page.
+  for (const tag of ['words', 'payment', 'totals', 'grand', 'signature']) assert.equal(pageOfTag(L, tag), pageOfTag(L, 'totals'), `${tag} with the totals`);
+  // Payment details as text, never a QR code.
+  const pay = texts(p, 'payment');
+  for (const t of ['Payment details', 'A/c No.', '000111222333', 'IFSC', 'DEMO0000123', 'UPI ID', 'kavyatech@upi']) assert.ok(pay.includes(t), `payment has ${t}`);
+  assert.ok(!L.pages.some((pg) => pg.ops.some((o) => o.t === 'image' && o.tag === 'payment')));
+  assert.deepEqual(texts(p, 'signature'), ['For Kavya Tech Solutions', 'Authorised Signatory']);
+}
+{
+  // A Karnataka client: CGST and SGST. A US dollar quotation says so.
+  const local = lay(demoQuote({ data: { client: { state: 'Karnataka' }, details: { placeOfSupply: 'Karnataka' } } }));
+  const tot = local.pages.flatMap((p) => texts(p, 'totals'));
+  assert.ok(tot.includes('CGST') && tot.includes('SGST') && !tot.includes('IGST'), JSON.stringify(tot));
+  assert.equal(lay(demoQuote({ currency: 'USD' })).pages.flatMap((p) => texts(p, 'grand'))[0], 'Total (USD)');
+  // A signature image.
+  const biz = demoBusiness({ signature: pngDataUrl(120, 40) });
+  const signed = lay(demoQuote({ data: { profile: biz } }), biz);
+  assert.equal(signed.pages.flatMap((p) => p.ops).filter((o) => o.t === 'image' && o.tag === 'signature').length, 1);
+}
+{
+  // Notes, then numbered terms; a term never leaves one line alone at a page end.
+  const L = lay(longQuote());
+  const all = L.pages.flatMap((p, i) => p.ops.map((o) => ({ ...o, page: i })));
+  const termTexts = all.filter((o) => o.tag === 'terms' && o.t === 'text').map((o) => o.text);
+  assert.ok(termTexts.includes('Terms and Conditions'));
+  for (let i = 1; i <= 14; i++) assert.ok(termTexts.includes(`${i}.`), `term ${i} numbered`);
+  for (let i = 0; i < L.pages.length - 1; i++) {
+    const here = all.filter((o) => o.page === i && o.tag === 'terms' && o.term && !o.num);
+    if (!here.length) continue;
+    const k = here[here.length - 1].term;
+    const continues = all.some((o) => o.page === i + 1 && o.term === k && !o.num);
+    if (continues) assert.ok(here.filter((o) => o.term === k).length >= 2, `term ${k} leaves at least two lines on page ${i + 1}`);
+  }
+  const noted = lay(demoQuote({ data: { customNotes: '<p>Prices exclude travel outside the city.</p>' } }));
+  const n = noted.pages.flatMap((p) => texts(p, 'notes'));
+  assert.deepEqual(n, ['Notes', 'Prices exclude travel outside the city.']);
+  const plain = lay(demoQuote({ data: { customTerms: 'First term\nSecond term' } })).pages.flatMap((p) => texts(p, 'terms'));
+  assert.deepEqual(plain, ['Terms and Conditions', '1.', 'First term', '2.', 'Second term']);
+}
+{
+  // The closing line: on the last page, never a page of its own.
+  for (const bill of [demoQuote(), longQuote()]) {
+    const L = lay(bill);
+    const last = L.pages[L.pages.length - 1];
+    assert.deepEqual(texts(last, 'closing'), ['For any questions about this quotation, write to hello@kavyatech.example or call +91 98450 00000.']);
+    assert.ok(last.ops.some((o) => !['footer', 'page-no', 'made-with', 'closing'].includes(o.tag)), 'the last page has more than the closing line');
+    assert.equal(L.pages.slice(0, -1).flatMap((p) => texts(p, 'closing')).length, 0);
+  }
+  const quiet = demoBusiness({ email: '', phone: '' });
+  assert.equal(lay(demoQuote({ data: { profile: quiet } }), quiet).pages.flatMap((p) => texts(p, 'closing')).length, 0);
+}
+
 console.log('quote-layout-test: all passed');
