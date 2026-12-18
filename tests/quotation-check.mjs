@@ -4,7 +4,10 @@
 // preview drawn from the quotation layout.
 //
 // Run: `npm run build && node tests/quotation-check.mjs`
+import fs from 'fs';
+import zlib from 'zlib';
 import { setTimeout as sleep } from 'timers/promises';
+import { PDFDocument, PDFName, PDFArray } from 'pdf-lib';
 import { startDemoApp } from './demo-app.mjs';
 import { INVOICE_LINE } from '../src/brand.js';
 
@@ -17,6 +20,22 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
 const demo = await startDemoApp();
 const api = async (url) => (await fetch(demo.APP + url)).json();
 const quotations = async () => (await api('/api/bills')).filter((b) => b.invoiceType === 'quotation');
+// A downloaded PDF: its pages, and whether its pages hold text (not a picture).
+const pdfFacts = async (download) => {
+  const bytes = fs.readFileSync(await download.path());
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  const text = pdf.getPages().every((page) => {
+    const c = page.node.get(PDFName.of('Contents'));
+    return (c instanceof PDFArray ? c.asArray() : [c]).some((r) => {
+      const st = pdf.context.lookup(r);
+      const raw = Buffer.from(st.contents);
+      const body = st.dict.get(PDFName.of('Filter')) === PDFName.of('FlateDecode') ? zlib.inflateSync(raw) : raw;
+      return /\b(Tj|TJ)\b/.test(body.toString('latin1'));
+    });
+  });
+  return { pages: pdf.getPageCount(), text, title: pdf.getTitle(), name: download.suggestedFilename() };
+};
+const toolbar = (page, label) => page.locator('.generator-toolbar button', { hasText: label }).first();
 const tab = async (page, label) => { await page.locator('button, [role=tab], a').filter({ hasText: label }).first().click(); await sleep(700); };
 
 try {
@@ -94,6 +113,59 @@ try {
     must(await page.locator('.quote-page').count() >= 1, 'quotation pages');
     must(await page.locator('.invoice-preview-container').count() === 0, 'no invoice sheet');
     must(!(await page.locator('body').innerText()).includes('SCAN TO PAY'), 'no scan-to-pay');
+  });
+
+  let editorPages = 0;
+  await check('6. Save PDF gives a real-text quotation PDF and marks it sent', async () => {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), toolbar(page, /Save PDF/).click()]);
+    const f = await pdfFacts(dl);
+    must(f.name === 'Quotation WFK-QT-26-27-001 - Sharma Electronics.pdf', `file name: ${f.name}`);
+    must(f.pages >= 1 && f.text, `pages ${f.pages}, text ${f.text}`);
+    must(f.title === 'Quotation WFK/QT/26-27/001', `title ${f.title}`);
+    editorPages = f.pages;
+    await sleep(600);
+    const [q] = await quotations();
+    must(q.quoteStatus === 'sent' && q.sentAt, `sent: ${q.quoteStatus}`);
+  });
+
+  await check('7. Print prints that same PDF', async () => {
+    await toolbar(page, /^\s*Print\s*$/).click();
+    await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => String(f.src).startsWith('blob:')), null, { timeout: 15000 });
+  });
+
+  await check('8. the status can be changed in the editor', async () => {
+    await page.selectOption('#quote-status', 'accepted');
+    await sleep(800);
+    const [q] = await quotations();
+    must(q.quoteStatus === 'accepted', `status: ${q.quoteStatus}`);
+  });
+
+  await check('9. converting it: the invoice says which quotation it came from', async () => {
+    await demo.go(page, 'dashboard');
+    const row = page.locator('tr', { hasText: 'WFK/QT/26-27/001' }).first();
+    await row.getByTitle('Convert to Tax Invoice').click();
+    await sleep(1500);
+    await toolbar(page, /^\s*Save\s*$/).click();
+    await sleep(2000);
+    const bills = await api('/api/bills');
+    const inv = bills.find((b) => b.data?.fromQuotation === 'WFK/QT/26-27/001');
+    must(inv && inv.invoiceType === 'tax-invoice', 'an invoice from the quotation');
+    const q = bills.find((b) => b.id === 'WFK/QT/26-27/001');
+    must(q.convertedTo === inv.id && q.quoteStatus === 'accepted', `quotation: ${q.convertedTo} ${q.quoteStatus}`);
+  });
+
+  await check('10. duplicating it: a new number, a fresh date and validity, a draft', async () => {
+    await demo.go(page, 'dashboard');
+    await page.getByRole('button', { name: 'More actions for WFK/QT/26-27/001' }).click();
+    await page.getByText('Duplicate', { exact: true }).first().click();
+    await sleep(1500);
+    await toolbar(page, /^\s*Save\s*$/).click();
+    await sleep(2000);
+    const q = (await quotations()).find((b) => b.id === 'WFK/QT/26-27/002');
+    must(q, `the copy: ${(await quotations()).map((b) => b.id)}`);
+    must(q.data.details.invoiceDate === '2026-10-20' && q.data.details.validUntil === '2026-11-04', `dates: ${q.data.details.invoiceDate} ${q.data.details.validUntil}`);
+    must(q.quoteStatus === 'draft' && !q.convertedTo && !q.sentAt, `fresh: ${q.quoteStatus} ${q.convertedTo} ${q.sentAt}`);
+    must(editorPages >= 1, 'the editor PDF was made');
   });
 } catch (e) {
   failed++;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Printer, Download, Loader, ZoomIn, ZoomOut } from 'lucide-react';
 import InvoicePreview from './InvoicePreview';
+import QuotationPages from './QuotationPages';
 import HelpButton from './HelpButton';
 import { getPaperSize } from '../utils';
 
@@ -32,6 +33,8 @@ export default function PrintPreviewModal({
   profile, client, details, items, totals, invoiceType,
   title = 'Print preview', note, help = 'dashboard#print-preview', // v1.10.89 - no onPrint: only to look at (Settings)
   customTerms, customNotes, extraSections, invoiceOptions, cancelled = false, einvoice = null, madeAt = null, payments = null,
+  // v1.10.90 - a quotation shows its own pages (QuotationPages), as its PDF.
+  quote = null, business = null,
 }) {
   const [printing, setPrinting] = useState(false);
   // #100: zoom slider, kept between opens. null = the default size for the
@@ -160,6 +163,11 @@ export default function PrintPreviewModal({
           padding: '1.25rem 0.75rem',
           background: 'var(--bg-secondary)',
         }}>
+          {quote ? (
+            <div style={{ width: `${(794 * zoomPct) / 100}px`, maxWidth: '100%', margin: '0 auto' }}>
+              <QuotationPages bill={quote} business={business || profile} />
+            </div>
+          ) : (
           <div style={{
             background: '#fff',
             padding: '0.5rem',
@@ -177,6 +185,7 @@ export default function PrintPreviewModal({
               extraSections={extraSections} options={invoiceOptions} cancelled={cancelled} einvoice={einvoice} madeAt={madeAt} payments={payments}
             />
           </div>
+          )}
         </div>
 
         {/* Actions */}

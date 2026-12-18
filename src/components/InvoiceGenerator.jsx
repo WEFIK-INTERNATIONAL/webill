@@ -67,6 +67,11 @@ import { placeAt } from '../utils/invoiceCards';
 import { quoteSettingsOf, validTillFor } from '../utils';
 import { escapeXml } from '../utils/quote/svg';
 import QuotationPages from './QuotationPages';
+import { quotationPdf, quotationPdfName } from '../utils/quote/pdf';
+import { loadQuoteFontBytes } from '../utils/quote/fonts';
+import { setQuoteStatus } from '../store';
+import { QUOTE_STATUSES } from '../utils';
+import { downloadBlob } from '../utils/share';
 
 // Load draft from sessionStorage
 function loadDraft() {
@@ -1803,7 +1808,8 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           // v1.10.85 (#135) - a conversion keeps the sales order it belongs to
           // (salesOrderNo, set by utils/salesOrders.js dispatchDraft or copied
           // from a challan); a plain Duplicate is a new sale of its own.
-          const { salesOrderNo: _so, ...ownDetails } = d.details || {};
+          // v1.10.90 - and a copy of a quotation is valid from its new date.
+          const { salesOrderNo: _so, validUntil: _validUntil, ...ownDetails } = d.details || {};
           setDetails({ ...(convertType ? d.details : ownDetails), invoiceNumber: num, invoiceDate: localToday() });
           numberReserved.current = false;
         });
@@ -1918,6 +1924,12 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     || (editingSaved ? details.dueDate || '' : validTillFor(details.invoiceDate || localToday(), quoteSettingsOf(profile).validDays)));
   const [savedOnce, setSavedOnce] = useState(false);
   const quoteTermsFilled = useRef(false);
+  // Its status (Draft until downloaded, printed or shared; a quotation from
+  // before v1.10.90 was sent), and, on an invoice, the quotation it came from.
+  const [quoteStatus, setQuoteStatusNow] = useState(editingBill && !editingBill._isDuplicate ? (editingBill.quoteStatus || 'sent') : 'draft');
+  const fromQuotation = editingBill?._convertToType
+    ? (editingBill.invoiceType === 'quotation' ? editingBill.id : undefined)
+    : (!editingBill?._isDuplicate ? editingBill?.data?.fromQuotation : undefined);
   // v1.10.88 - how CGST and SGST are split (GST_SPLIT_EXACT for new documents);
   // a saved invoice keeps the split it was made with, so its figures never move.
   const gstSplit = isIssuedInvoice ? editingBill.data?.invoiceOptions?.gstSplit : GST_SPLIT_EXACT;
@@ -2920,6 +2932,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       // v1.10.90 - a quotation starts as a draft and keeps the status it has
       // on the server (the Quotations list changes it on its own).
       ...(invoiceType === 'quotation' ? { quoteStatus: serverCopy?.quoteStatus || (ownBill && editingBill?.quoteStatus) || 'draft' } : {}),
+      ...(invoiceType === 'quotation' && (serverCopy?.sentAt || (ownBill && editingBill?.sentAt)) ? { sentAt: serverCopy?.sentAt || editingBill.sentAt } : {}),
       ...(billCreatedAt ? { createdAt: billCreatedAt } : {}),
       invoiceNumber: finalInvoiceNumber,
       invoiceDate: details.invoiceDate,
@@ -2944,7 +2957,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       ...((serverCopy?.einvoice || einvoice) ? { einvoice: serverCopy?.einvoice || einvoice } : {}),
       // v1.10.83 - the "TDS certificate received" tick from Reports › TDS & TCS.
       ...(ownBill && (serverCopy?.tdsCertificate || editingBill.tdsCertificate) ? { tdsCertificate: true } : {}),
-      data: { profile, client: billClient, details: { ...details, invoiceNumber: finalInvoiceNumber, ...(invoiceType === 'quotation' && quoteValidTill ? { validUntil: quoteValidTill } : {}) }, items: billItems, totals, invoiceType, customTerms, customNotes, internalNote, extraSections, invoiceOptions: invoiceOptionsWithSnapshot, taxInclusive,
+      data: { ...(fromQuotation ? { fromQuotation } : {}), profile, client: billClient, details: { ...details, invoiceNumber: finalInvoiceNumber, ...(invoiceType === 'quotation' && quoteValidTill ? { validUntil: quoteValidTill } : {}) }, items: billItems, totals, invoiceType, customTerms, customNotes, internalNote, extraSections, invoiceOptions: invoiceOptionsWithSnapshot, taxInclusive,
         termsPresetId, termsTemplateId: selectedTermsId,
         // A converted quotation/proforma/challan's stock moved to its invoice:
         // its own record stays empty, or a save would take the stock twice.
@@ -3236,7 +3249,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
         for (const id of markSources) {
           const source = all.find((b) => b.id === id);
           if (source) {
-            await saveBill({ ...source, convertedTo: savedNumber, ...(source.data ? { data: { ...source.data, stockApplied: {} } } : {}) }, { overwrite: true });
+            await saveBill({ ...source, convertedTo: savedNumber, ...(source.invoiceType === 'quotation' ? { quoteStatus: 'accepted' } : {}), ...(source.data ? { data: { ...source.data, stockApplied: {} } } : {}) }, { overwrite: true });
           }
         }
       } catch {
@@ -4296,13 +4309,18 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   };
 
   const executePrint = async () => {
-    if (!printRef.current) return;
+    if (!printRef.current && !isQuote) return;
     setSaving(true);
     try {
       // Printing hands the client a numbered invoice, so it is saved first,
       // like Save & Download (it used to print without saving at all).
       const saved = await saveForOutput();
       if (!saved) return;
+      if (isQuote) {
+        printViaIframe((await quotationPdfFor(saved)).blob);
+        markQuoteSent(saved);
+        return;
+      }
       await printPreview();
     } catch (err) {
       console.error('Print failed', err);
@@ -4352,13 +4370,13 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   }, [printOnOpen]);
 
   const directPrint = async () => {
-    if (!printRef.current) return;
+    if (!printRef.current && !isQuote) return;
     // v1.10.58 (#47) — same gate as Save: printing persists the bill and
     // reserves an invoice number, so a blank one must not get through here
     // either.
     const problem = validateForSave();
     if (problem) { showProblem(problem); return; }
-    if (isThermalPaper()) {
+    if (isThermalPaper() && !isQuote) {
       // Thermal → show the preview modal. Actual print fires from the
       // modal's Print button via executePrint. User can Cancel there
       // if the preview looks wrong.
@@ -4392,8 +4410,14 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
   // the invoice but left the old PDF in Saved Invoices. If this invoice was
   // ever downloaded or printed, Save now rebuilds that PDF too (no download).
   const refreshSavedPdf = async (savedNumber) => {
-    if (!hasOutput.current || !printRef.current) return;
+    if (!hasOutput.current || (!printRef.current && !isQuote)) return;
     try {
+      if (isQuote) {
+        const { blob, fileName } = await quotationPdfFor(savedNumber);
+        await saveToInvoicesFolder(blob, fileName);
+        toast('The PDF in Saved Invoices is updated too', 'info');
+        return;
+      }
       const pdf = await buildPDF({ archive: true });
       await saveToInvoicesFolder(pdf.output('blob'), `${typeConfig.prefix}_${savedNumber.replace(/\//g, '-')}.pdf`);
       toast('The PDF in Saved Invoices is updated too', 'info');
@@ -4403,8 +4427,23 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     }
   };
 
+  // v1.10.90 - a quotation's PDF: real text, from the same layout as its
+  // preview (utils/quote), under the number it was just saved as.
+  const quotationPdfFor = async (savedNumber) => {
+    const bill = { ...quoteDraft, id: savedNumber, invoiceNumber: savedNumber,
+      data: { ...quoteDraft.data, details: { ...quoteDraft.data.details, invoiceNumber: savedNumber } } };
+    const bytes = await quotationPdf({ bill, business: profile, fontBytes: await loadQuoteFontBytes(), today: localToday() });
+    return { blob: new Blob([bytes], { type: 'application/pdf' }), fileName: quotationPdfName(bill) };
+  };
+  // Downloaded, printed or shared: a draft quotation is sent now.
+  const markQuoteSent = (id) => {
+    if (!isQuote || quoteStatus !== 'draft' || !id) return;
+    setQuoteStatusNow('sent');
+    setQuoteStatus(id, 'sent').catch(() => {});
+  };
+
   const generatePDF = async () => {
-    if (!printRef.current) return;
+    if (!printRef.current && !isQuote) return;
     // v1.10.58 (#47) — same gate as Save: printing persists the bill and
     // reserves an invoice number, so a blank one must not get through here
     // either.
@@ -4416,6 +4455,19 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
       // Save first so the PDF shows the number the invoice was saved under.
       const savedNumber = await saveForOutput();
       if (!savedNumber) return;
+      if (isQuote) {
+        const { blob, fileName } = await quotationPdfFor(savedNumber);
+        downloadBlob(blob, fileName);
+        saveToInvoicesFolder(blob, fileName).catch(() => {});
+        toast(`Quotation downloaded & saved to Saved Invoices/${client?.name || 'General'}/`, 'success');
+        uploadToGoogleDrive(blob, fileName);
+        markQuoteSent(savedNumber);
+        const qps = getPrintSettings();
+        if (qps.autoPrintOnSave || invoiceOptions.clientAutoPrint) {
+          try { printViaIframe(blob); } catch { /* the PDF is downloaded already */ }
+        }
+        return;
+      }
       const pdf = await buildPDF();
       const fileName = `${typeConfig.prefix}_${savedNumber.replace(/\//g, '-')}.pdf`;
       pdf.save(fileName);
@@ -4460,7 +4512,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
     // v1.10.86 - the PDF goes along (copied for Ctrl+V in the chat on the PC,
     // the Share sheet on a phone). Like Save PDF, the invoice is saved first,
     // so the PDF and the message carry the number it was saved under.
-    if (!printRef.current) return;
+    if (!printRef.current && !isQuote) return;
     const problem = validateForSave();
     if (problem) { showProblem(problem); return; }
     sendPdfOnWhatsApp({ phone: client?.phone, toast, prepare: async () => {
@@ -4476,12 +4528,14 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
           status: editingBill?._isDuplicate ? '' : editingBill?.status,
           data: { details, invoiceOptions, totals },
         };
-        const pdf = await buildPDF();
+        const quotePdf = isQuote ? await quotationPdfFor(savedNumber) : null;
+        const pdf = quotePdf ? null : await buildPDF();
+        if (quotePdf) markQuoteSent(savedNumber);
         // v1.10.87 (#226, review) - total due with their other unpaid invoices and
         // the opening balance still owed, as the Invoices list and Clients page count it.
         const receiptsNow = savedClientNow ? await getAllReceipts().catch(() => []) : [];
         const opening = savedClientNow ? openingDue(savedClientNow, allBillsForCredit, receiptsNow || [], profile).due : 0;
-        return { blob: pdf.output('blob'), fileName: `${typeConfig.prefix}_${savedNumber.replace(/\//g, '-')}.pdf`, message: invoiceShareMessage(bill, profile, clientTotalDue(bill, allBillsForCredit, profile, opening).earlier) };
+        return { blob: quotePdf ? quotePdf.blob : pdf.output('blob'), fileName: quotePdf ? quotePdf.fileName : `${typeConfig.prefix}_${savedNumber.replace(/\//g, '-')}.pdf`, message: invoiceShareMessage(bill, profile, clientTotalDue(bill, allBillsForCredit, profile, opening).earlier) };
       } finally { setSaving(false); }
     } });
   };
@@ -5626,6 +5680,23 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
                 <input type="date" className="form-input" value={details.invoiceDate} data-testid="invoice-date"
                   onChange={(e) => setDetails({ ...details, invoiceDate: e.target.value })} />
               </div>
+              {!isQuote && fromQuotation && (
+                <p className="field-hint full-width" style={{ margin: 0 }}>Made from quotation {fromQuotation}</p>
+              )}
+              {isQuote && (editingSaved || savedOnce) && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="quote-status">Status</label>
+                  <select id="quote-status" className="form-input" value={quoteStatus} disabled={!!editingBill?.convertedTo || readOnlyDoc}
+                    title={editingBill?.convertedTo ? `Converted to ${editingBill.convertedTo}` : 'Draft, sent to the client, accepted or declined'}
+                    onChange={async (e) => {
+                      const next = e.target.value;
+                      try { await setQuoteStatus(savedId.current, next); setQuoteStatusNow(next); toast(`Quotation marked ${next}`, 'success'); }
+                      catch { toast('Could not change the status. Try again.', 'error'); }
+                    }}>
+                    {QUOTE_STATUSES.map((st) => <option key={st} value={st}>{st[0].toUpperCase() + st.slice(1)}</option>)}
+                  </select>
+                </div>
+              )}
               {isQuote && (
                 <div className="form-group full-width">
                   <label className="form-label" htmlFor="quote-subject">Subject</label>
@@ -6605,6 +6676,7 @@ export default function InvoiceGenerator({ onBack, onNew, profile: profileProp, 
         onClose={() => setShowPrintPreview(false)}
         onPrint={printFromPreview}
         onDownloadPdf={generatePDF}
+        quote={isQuote ? quoteDraft : null}
         cancelled={editingBill?.status === 'cancelled'}
         einvoice={einvoice}
         profile={profile}
