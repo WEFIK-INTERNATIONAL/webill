@@ -2552,17 +2552,12 @@ try {
     await page.evaluate(() => { sessionStorage.removeItem('gst_editingBill'); sessionStorage.removeItem('gst_invoiceDraft'); });
   }
 
-  // ---- v1.10.80: Support page payment note names the business ------------
-  {
-    const prof80 = await page.evaluate(async () => (await fetch('/api/profile')).json());
-    await page.evaluate(() => { sessionStorage.removeItem('gst_editingBill'); sessionStorage.removeItem('gst_invoiceDraft'); sessionStorage.setItem('gst_currentView', 'support'); });
-    await page.reload({ waitUntil: 'networkidle' });
-    await sleep(2500);
-    await dismissFirstRun(page);
-    const noteText = await page.getByText(/^Payment note:/).first().innerText().catch(() => '');
-    const expected = ('WEBILL support - ' + String(prof80.businessName || '').replace(/[^A-Za-z0-9 .-]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 50).trim();
-    check('v80 the UPI payment note names the business', !!prof80.businessName && noteText.includes(expected), noteText);
-  }
+  // v1.10.80's check that the Support page's UPI payment note named the
+  // business is gone with the note. WEBILL removed the donation subsystem
+  // when it became a WEFIK product: it carried the previous author's personal
+  // UPI ID, which was not ours to rebrand and not something an internal
+  // billing tool should ask for. There is nothing left on that page to assert
+  // against, so the check goes rather than being quietly weakened.
 
   // ---- v1.10.84 (#177): tick products and delete them in one go -----------
   {
