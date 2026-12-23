@@ -164,7 +164,7 @@ copyFileSync(join(REPO_ROOT, 'src', 'utils', 'expensePayment.js'), join(SYSTEM, 
 // v1.10.86 - productUpdates.js (PR #215 price-update route), termsDefaults.js
 // (seeded terms), pdfClipboard.js (WhatsApp: copy the PDF on the PC).
 // v1.10.88 - transfers.js: Cash & bank transfers, checked on save (#245).
-for (const f of ['purchasePayments.js', 'purchaseOrders.js', 'appHome.js', 'serverLock.js', 'setupDownload.js', 'makeDir.js', 'phoneAccess.js', 'selfSignedCert.js', 'pairPage.js', 'periodLock.js', 'transfers.js', 'installKind.js', 'productUpdates.js', 'termsDefaults.js', 'pdfClipboard.js']) {
+for (const f of ['purchasePayments.js', 'purchaseOrders.js', 'appHome.js', 'serverLock.js', 'setupDownload.js', 'makeDir.js', 'phoneAccess.js', 'selfSignedCert.js', 'pairPage.js', 'periodLock.js', 'transfers.js', 'installKind.js', 'productUpdates.js', 'termsDefaults.js', 'pdfClipboard.js', 'userAccounts.js', 'updateLine.js']) {
   copyFileSync(join(REPO_ROOT, 'src', 'utils', f), join(SYSTEM, 'src', 'utils', f));
 }
 
@@ -312,8 +312,16 @@ assertServerImportsResolve();
 // so on every install since then the button did nothing whatsoever - no
 // error, no window. Nothing in the packaged app may depend on a protocol we
 // do not register (see ERR-019).
+//
+// Matched as URLs, not as bare substrings. The app's own CustomEvent names
+// are "webill:data-saved", "webill:signed-out" and so on — before the rebrand
+// the events used a different prefix (fgsb:) from the protocol
+// (freegstbill:), so a substring test could tell them apart. It cannot any
+// more, and flagging every event name would have made this check noise that
+// gets switched off. A protocol link always has the "//"; an event name never
+// does. "webill-update:" stays an exact match: it was only ever a protocol.
 function assertNoDeadProtocolLinks() {
-  const PROTOCOLS = ['webill-update:', 'webill:'];
+  const PROTOCOLS = [/webill-update:/, /webill:\/\//];
   const offenders = [];
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -322,7 +330,8 @@ function assertNoDeadProtocolLinks() {
       if (!/[.](js|jsx|html|css)$/i.test(entry.name)) continue;
       const text = readFileSync(p, 'utf8');
       for (const proto of PROTOCOLS) {
-        if (text.includes(proto)) offenders.push(`    ${p.replace(SYSTEM, '_system')}  ->  ${proto}`);
+        const hit = proto.exec(text);
+        if (hit) offenders.push(`    ${p.replace(SYSTEM, '_system')}  ->  ${hit[0]}`);
       }
     }
   };
@@ -373,7 +382,14 @@ try {
   console.error('  ❌ Zip step failed:', e.message);
   process.exit(1);
 }
-if (process.platform === 'win32') markScriptsExecutable(zipPath);
+// Every platform, not only Windows. This ran under win32 alone because that
+// is where releases used to be cut, and tar.exe stores 0666. Building on
+// Linux instead, the archiver takes the mode off the disk — and git stores a
+// file as 0644 unless its executable bit is committed, so one checkout
+// without it shipped a macOS launcher that would not start. Setting the mode
+// in the archive makes the ZIP correct whatever built it; it is idempotent,
+// so it costs nothing where the disk mode was already right.
+markScriptsExecutable(zipPath);
 assertPortableZip(zipPath);
 
 /**
